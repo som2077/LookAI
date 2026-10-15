@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "skills": {
+    "ci-security-scanning-with-strix": {
+      "source": "usestrix/strix",
+      "sourceType": "github",
+      "skillPath": "skills/ci-security-scanning-with-strix/SKILL.md",
+      "computedHash": "251d8c761c00f9dcc02dc04ed824798e71927ccff2b43ee1134b7cd87feee951"
+    },
+    "fix-security-vulnerabilities-with-strix": {
+      "source": "usestrix/strix",
+      "sourceType": "github",
+      "skillPath": "skills/fix-security-vulnerabilities-with-strix/SKILL.md",
+      "computedHash": "7f2f0c2409964b1613c91d487f896e5cb3956479193a725edde3a6d59e5a05a5"
+    },
+    "folder-structure": {
+      "source": "citypaul/.dotfiles",
+      "sourceType": "github",
+      "skillPath": "claude/.claude/skills/folder-structure/SKILL.md",
+      "computedHash": "5ef7ad706ada30a78c08a0d4b8b42e1c891fa9cafccb1048c039f9f9236b993d"
+    },
+    "impeccable": {
+      "source": "pbakaus/impeccable",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "computedHash": "d4f0d4ff9f1ebfd86fd3cdde3caf7b73234f2281e5bbeb2d4eb905b274ae7208"
+    },
+    "managed-pentesting-with-strix": {
+      "source": "usestrix/strix",
+      "sourceType": "github",
+      "skillPath": "skills/managed-pentesting-with-strix/SKILL.md",
+      "computedHash": "3b54e25e38adf6e7a37104f07c5804f14f8c79f83bf8727d1c98870c4f642550"
+    },
+    "penetration-testing-with-strix": {
+      "source": "usestrix/strix",
+      "sourceType": "github",
+      "skillPath": "skills/penetration-testing-with-strix/SKILL.md",
+      "computedHash": "f65355bf171237f70e83e87c90a441ed3d426df2402a6d095f62c6f7ca982a2a"
+    },
+    "screensdesign-data": {
+      "source": "screensdesign-com/screensdesign-agent-skill",
+      "sourceType": "github",
+      "skillPath": "screensdesign-data/SKILL.md",
+      "computedHash": "3c7b6ae555542ff57548269b9d9bb50f0928b1a180da2e3eb88b158f857cf221"
+    }
+  }
+}

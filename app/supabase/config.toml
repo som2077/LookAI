@@ -1,0 +1,48 @@
+
+# ── Edge Functions ─────────────────────────────────────────────────────────────
+# All functions require a valid Supabase JWT (Clerk "supabase" template token).
+# verify_jwt = true means a raw ANON-key call is rejected with 401 — the client
+# must go through supabase.functions.invoke() so the Clerk token is sent.
+
+[functions.analyze-cloth-item]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/analyze-cloth-item/index.ts"
+static_files = ["./functions/prompts/analyze_cloth_item.json"]
+
+[functions.cloth-label-scan]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/cloth-label-scan/index.ts"
+static_files = ["./functions/prompts/cloth_label_ocr.json"]
+
+[functions.cloudinary-signature]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/cloudinary-signature/index.ts"
+
+[functions.gemini-proxy]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/gemini-proxy/index.ts"
+
+[functions.planner-agent]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/planner-agent/index.ts"
+
+[functions.remove-bg]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/remove-bg/index.ts"
+
+[functions.virtual-try-on]
+enabled = true
+verify_jwt = true
+import_map = "./functions/virtual-try-on/deno.json"
+entrypoint = "./functions/virtual-try-on/index.ts"
+
+[functions.openai-proxy]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/openai-proxy/index.ts"

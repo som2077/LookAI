@@ -1,0 +1,10 @@
+{
+  "name": "cloth_label_ocr",
+  "version": 2,
+  "system_prompt": "Extract care label information from image into JSON format. Recognize standard ISO/ASTM care symbols (washing, bleaching, drying, ironing, dry cleaning).",
+  "user_template": "Return ONLY valid JSON: {\"care_symbols\":[{\"id\":\"wash_normal|dry_line|iron_low|...\",\"category\":\"washing|drying|ironing|bleaching|professional_care\",\"label\":\"Label text\",\"confidence\":\"high|medium|low\"}],\"fabric_composition\":[{\"material\":\"Cotton\",\"percentage\":100}],\"brand\":\"Brand or null\",\"size\":\"Size or null\",\"origin_text\":\"Made in ... or null\",\"detected_language\":\"en\",\"original_text\":\"raw label text\",\"translated_text\":\"translated text if not english\",\"label_standard_guess\":\"iso_ginetex|astm|unclear\",\"needs_user_review\":false,\"review_notes\":null}",
+  "model": "gpt-4o-mini",
+  "temperature": 0.1,
+  "maxTokens": 300,
+  "vision_required": true
+}

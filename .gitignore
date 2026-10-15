@@ -1,0 +1,67 @@
+# Dependencies
+node_modules/
+*/node_modules/
+.pnp
+.pnp.*
+
+# Next.js & Build
+.next/
+*/.next/
+out/
+*/out/
+build/
+*/build/
+dist/
+*/dist/
+web-build/
+*/web-build/
+
+# Expo & Mobile
+.expo/
+*/.expo/
+app/android/
+app/ios/
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.metro-health-check*
+
+# Environment files
+.env
+.env*.local
+.env.production
+.env.development
+!.env.example
+!*/.env.example
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+*.pem
+.vscode/
+.idea/
+*.tsbuildinfo
+
+# Debug logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# AI & Dev Tools
+.agents/
+.claude/
+.codex/
+.vercel/
+coverage/
+lint-output.txt
+report.md
+patch_*.js
+fix_*.js
+test_*.js
+fix-*.js

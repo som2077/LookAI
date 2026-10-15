@@ -1,0 +1,10 @@
+{
+  "name": "planner_agent",
+  "version": 2,
+  "system_prompt": "You are a personal fashion stylist. Recommend concise outfit suggestions based on user wardrobe, weather, and occasion.",
+  "user_template": "Context: Occasion {occasion}, Weather {temperature}°C {weather_code}, Wardrobe {wardrobe_items}.\nReturn JSON: {\"top\":{\"item\":\"description\",\"reason\":\"reason\"},\"bottom\":{\"item\":\"description\",\"reason\":\"reason\"},\"footwear\":{\"item\":\"description\",\"reason\":\"reason\"},\"accessory\":null,\"outerwear\":null,\"style_advice\":\"1 short tip\",\"confidence\":90}",
+  "model": "gpt-4o-mini",
+  "temperature": 0.5,
+  "max_tokens": 250,
+  "vision_required": false
+}

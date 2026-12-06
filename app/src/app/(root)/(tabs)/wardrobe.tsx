@@ -4,11 +4,11 @@ import {
   subscribeToWardrobeRealtime,
   useUserWardrobeStore,
 } from "@/features/wardrobe/model/user-wardrobe-store";
-import { posthogAnalytics } from "@/shared/telemetry/posthog";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
 import { SkeletonList } from "@/shared/ui/Skeleton";
 import { useScrollToHideTabBar } from "@/shared/ui/useScrollToHideTabBar";
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth } from "@/shared/auth";
 import { FlashList } from "@shopify/flash-list";
 import {
   IconAdjustmentsHorizontal,
@@ -595,7 +595,7 @@ const getSortIcon = (value: string, color: string) => {
 
 // Main Screen
 export default function WardrobeScreen() {
-  React.useEffect(() => { posthogAnalytics.captureEvent("wardrobe_viewed"); }, []);
+  React.useEffect(() => { mixpanelAnalytics.captureEvent("wardrobe_viewed"); }, []);
   const { onScroll: hideTabBarOnScroll } = useScrollToHideTabBar();
   const router = useRouter();
   const { userId } = useAuth();

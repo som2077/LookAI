@@ -1,8 +1,8 @@
 import { useOnboardingState } from "@/features/onboarding/model/onboarding-store";
 import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
-import { createSupabaseClient } from "@/shared/supabase/client";
-import analytics from "@/shared/telemetry/analytics";
-import { useAuth, useUser } from "@clerk/clerk-expo";
+import { supabase } from "@/shared/supabase/client";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
+import { useAuth, useUser } from "@/shared/auth";
 import { IconInfoCircle, IconUpload, IconX } from "@tabler/icons-react-native";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
@@ -22,7 +22,7 @@ const BUCKET = "full-length-pics";
 export default function FullLengthPicsScreen() {
   const router = useRouter();
   const { fromProfile } = useLocalSearchParams<{ fromProfile?: string }>();
-  const { getToken, userId } = useAuth();
+  const { userId } = useAuth();
   const { user } = useUser();
   const { completeOnboarding } = useOnboardingState();
   const [selectedImages, setSelectedImages] = useState<
@@ -70,10 +70,6 @@ export default function FullLengthPicsScreen() {
 
     setUploading(true);
     try {
-      const supabase = createSupabaseClient(() =>
-        getToken({ template: "supabase2" }),
-      );
-
       for (const asset of selectedImages) {
         const ext = (
           asset.mimeType?.split("/")[1] ??
@@ -102,7 +98,7 @@ export default function FullLengthPicsScreen() {
         }
       }
 
-      analytics().logEvent("onboarding_step_completed", {
+      mixpanelAnalytics.captureEvent("onboarding_step_completed", {
         step: "full-length-pics",
       });
       if (fromProfile === "true") {
@@ -122,7 +118,7 @@ export default function FullLengthPicsScreen() {
 
   const handleSkip = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    analytics().logEvent("onboarding_step_completed", { step: "full-length-pics" });
+    mixpanelAnalytics.captureEvent("onboarding_step_completed", { step: "full-length-pics" });
     if (fromProfile === "true") {
       router.back();
     } else {

@@ -1,7 +1,7 @@
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { fetchSupabaseRows } from "@/shared/supabase/use-supabase-query";
 import { getStartOfWeek, toLocalDateString } from "@/shared/utils/date";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 import { useEffect, useState } from "react";
 /**
  * Fetches the current week (Mon-Sun) active days from Supabase streak_logs.

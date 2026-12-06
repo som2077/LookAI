@@ -1,18 +1,17 @@
-import PostHog from 'posthog-react-native';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Mixpanel } from "mixpanel-react-native";
 
-// --- TYPE DEFINITIONS ---
-// Strongly typed event map matching the exact specification requirements.
 export type AnalyticsEventMap = {
   // Onboarding
-  onboarding_started: { source?: string };
+  onboarding_started: { source?: string } | undefined;
   onboarding_step_viewed: { step: string; step_number: number; total_steps: number };
-  onboarding_step_completed: { step: string; step_number: number };
+  onboarding_step_completed: { step: string; step_number?: number };
   style_preference_selected: { selected_style: string };
   body_profile_completed: { source?: string };
   photo_uploaded: { photo_count: number };
   onboarding_skipped: undefined;
   profile_created: undefined;
-  onboarding_completed: { photo_count: number; total_steps: number };
+  onboarding_completed: { photo_count?: number; total_steps?: number } | undefined;
 
   // Home
   home_viewed: undefined;
@@ -31,12 +30,13 @@ export type AnalyticsEventMap = {
 
   // Scan & Add
   scan_started: { source?: string };
-  scan_type_selected: { scan_type: 'camera' | 'gallery' };
+  scan_type_selected: { scan_type: "camera" | "gallery" };
   clothing_photo_captured: { source?: string };
   clothing_analysis_started: { scan_type: string };
   clothing_analysis_completed: { category?: string; duration_ms: number };
   clothing_analysis_failed: { error_category: string; duration_ms: number; retry_count?: number };
-  wardrobe_item_added: { source: 'scan' | 'manual' | 'ai'; category?: string };
+  wardrobe_item_added: { source: "scan" | "manual" | "ai"; category?: string };
+  cloth_added: { category?: string };
 
   // Cloth Label
   cloth_label_started: { source?: string };
@@ -114,90 +114,99 @@ export type AnalyticsEventMap = {
   ai_usage_section_viewed: undefined;
 };
 
-// Internal client instance
-let _client: PostHog | null = null;
+let _client: Mixpanel | null = null;
+let _initPromise: Promise<void> | null = null;
 
-// --- INITIALIZATION ---
-export function initPostHog() {
-  const key = process.env.EXPO_PUBLIC_POSTHOG_API_KEY;
-  if (!key) {
-    console.warn('[Analytics] PostHog API key missing, telemetry disabled.');
-    return;
+/**
+ * Initialize Mixpanel in pure-JS mode backed by AsyncStorage so it works
+ * uniformly across Android, iOS, Expo Go, and Web without extra native linking.
+ */
+export function initMixpanel(): Promise<void> {
+  if (_initPromise) return _initPromise;
+
+  const token = process.env.EXPO_PUBLIC_MIXPANEL_TOKEN?.trim();
+  if (!token) {
+    console.warn("[Analytics] Mixpanel token missing, telemetry disabled.");
+    return Promise.resolve();
   }
 
-  _client = new PostHog(key, {
-    host: process.env.EXPO_PUBLIC_POSTHOG_HOST ?? 'https://app.posthog.com',
-    flushAt: 20,
-    flushInterval: 30000,
-    enableSessionReplay: false, // Disabled by default for privacy, enable via feature flag if needed.
-    sessionReplayConfig: {
-      maskAllTextInputs: true,
-      maskAllImages: true,
-    }
-  });
+  try {
+    const client = new Mixpanel(token, false, false, AsyncStorage);
+    _client = client;
+    _initPromise = client
+      .init(false, {
+        app_version: process.env.EXPO_PUBLIC_APP_VERSION || "unknown",
+      })
+      .catch((err) => {
+        console.warn("[Analytics] Mixpanel init failed:", err);
+      });
+    return _initPromise;
+  } catch (err) {
+    console.warn("[Analytics] Mixpanel construction failed:", err);
+    _client = null;
+    return Promise.resolve();
+  }
 }
 
-// --- CENTRALIZED API ---
-export const posthogAnalytics = {
-  /**
-   * Capture a strictly typed product event.
-   */
+async function withClient(fn: (client: Mixpanel) => void | Promise<void>) {
+  if (!_client) return;
+  try {
+    if (_initPromise) await _initPromise;
+    await fn(_client);
+  } catch (err) {
+    console.warn("[Analytics] Mixpanel call failed:", err);
+  }
+}
+
+export const mixpanelAnalytics = {
+  /** Capture a strictly typed product event. */
   captureEvent: <K extends keyof AnalyticsEventMap>(
     eventName: K,
-    ...args: AnalyticsEventMap[K] extends undefined ? [] : [AnalyticsEventMap[K]]
+    ...args: AnalyticsEventMap[K] extends undefined
+      ? []
+      : undefined extends AnalyticsEventMap[K]
+        ? [Exclude<AnalyticsEventMap[K], undefined>?]
+        : [AnalyticsEventMap[K]]
   ) => {
-    const properties = args[0] || {};
-    try {
-      _client?.capture(eventName, properties);
-    } catch (e) {
-      // Analytics must never crash the app
-      console.warn(`[Analytics] Failed to capture event ${eventName}`);
-    }
+    const properties = (args[0] ?? {}) as Record<string, unknown>;
+    void withClient((client) => {
+      client.track(eventName, properties);
+    });
   },
 
-  /**
-   * Track screen views natively
-   */
+  /** Track screen views. */
   screen: (screenName: string) => {
-    try {
-      _client?.screen(screenName);
-    } catch (e) {
-      console.warn('[Analytics] Failed to capture screen view');
-    }
+    void withClient((client) => {
+      client.track("screen_viewed", { screen_name: screenName });
+    });
   },
 
-  /**
-   * Set the distinct ID of the user. Only use stable User IDs, never PII.
-   */
-  identifyUser: (userId: string, userProperties?: Record<string, string | number | boolean>) => {
-    try {
-      _client?.identify(userId, userProperties);
-    } catch (e) {
-      console.warn('[Analytics] Failed to identify user');
-    }
+  /** Associate subsequent events with a stable user ID (never PII). */
+  identifyUser: (
+    userId: string,
+    userProperties?: Record<string, string | number | boolean>,
+  ) => {
+    void withClient(async (client) => {
+      await client.identify(userId);
+      if (userProperties && Object.keys(userProperties).length > 0) {
+        client.getPeople().set(userProperties);
+      }
+    });
   },
 
-  /**
-   * Set user properties without changing identity. (e.g. subscription_status)
-   */
-  setUserProperties: (properties: Record<string, string | number | boolean>) => {
-    try {
-      // Usually done via identify in PostHog, or using capture('$set')
-      _client?.capture('$set', { $set: properties });
-    } catch (e) {
-      console.warn('[Analytics] Failed to set user properties');
-    }
+  /** Update user profile properties without re-identifying. */
+  setUserProperties: (
+    properties: Record<string, string | number | boolean>,
+  ) => {
+    void withClient((client) => {
+      client.getPeople().set(properties);
+    });
   },
 
-  /**
-   * Reset user identity (call on logout / deletion)
-   */
+  /** Clear user identity (call on logout / deletion). */
   resetUser: () => {
-    try {
-      _client?.reset();
-    } catch (e) {
-      console.warn('[Analytics] Failed to reset user');
-    }
-  }
+    void withClient((client) => {
+      client.reset();
+    });
+  },
 };
-

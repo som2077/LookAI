@@ -1,7 +1,7 @@
 import { ContinueButton } from "@/features/onboarding/ui/onboarding/ContinueButton";
 import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
 import { useRouter } from "expo-router";
-import analytics from "@/shared/telemetry/analytics";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import Animated, {
@@ -64,7 +64,7 @@ export default function ComparisonScreen() {
   }));
 
   const handleContinue = () => {
-    analytics().logEvent("onboarding_step_completed", { step: "comparison" });
+    mixpanelAnalytics.captureEvent("onboarding_step_completed", { step: "comparison" });
     router.push("/(root)/onboarding/where-did-you-hear" as any);
   };
 

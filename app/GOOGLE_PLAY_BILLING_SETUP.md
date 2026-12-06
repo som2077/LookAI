@@ -1,4 +1,14 @@
-# Google Play Billing – Complete Setup Guide
+# Google Play Billing – Legacy Setup Guide (Deprecated)
+
+> ⚠️ **DEPRECATED:** Look AI has migrated all subscription and Google Play / App Store billing to **RevenueCat** (`react-native-purchases` + `react-native-purchases-ui`) in [`src/features/payments/model/useRevenueCat.ts`](src/features/payments/model/useRevenueCat.ts).
+>
+> - `react-native-iap` has been removed from `package.json`.
+> - The `verify-purchase` and `billing-webhook` Supabase Edge Functions were deleted.
+> - The `entitlements`, `purchase_tokens`, and `billing_events` tables were dropped in migration `20260808010000`.
+>
+> **Current configuration:** Set `EXPO_PUBLIC_REVENUECAT_GOOGLE_KEY` (and `EXPO_PUBLIC_REVENUECAT_APPLE_KEY` for iOS) in `app/.env` and link your Play Console / App Store Connect products to the `"pro"` entitlement in the RevenueCat dashboard.
+>
+> The historical notes below are kept only for reference.
 
 ## 1. Prerequisites
 

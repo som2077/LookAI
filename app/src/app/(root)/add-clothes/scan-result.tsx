@@ -14,7 +14,7 @@ import {
   IconStarFilled,
 } from "@tabler/icons-react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth } from "@/shared/auth";
 import { usePremiumLimits } from "@/features/payments/model/usePremiumLimits";
 import { useOutfitAnalysisStore } from "@/features/ai-styling/model/outfit-analysis-store";
 import { useStreakSync } from "@/features/streaks/api/useStreakSync";
@@ -35,7 +35,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { captureFeatureError, addAppBreadcrumb } from "@/shared/telemetry/sentry";
 
 type ScanResultParams = {
   photoUri?: string;
@@ -209,7 +208,6 @@ export default function ScanResultScreen() {
       }
 
       try {
-        addAppBreadcrumb('scan_and_add', 'Started processing image for scan result');
         setLoading(true);
 
         let aiImageUri = photoUri;
@@ -284,8 +282,6 @@ export default function ScanResultScreen() {
           isFavorite: false,
         });
       } catch (err: any) {
-        const isTimeout = err.message?.toLowerCase().includes('timeout');
-        captureFeatureError(err, 'scan_and_add', 'process_scan', isTimeout ? 'ai_timeout' : 'ai_generation_failed');
         console.error("Failed to process scan:", err);
       } finally {
         setLoading(false);

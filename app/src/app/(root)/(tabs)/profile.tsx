@@ -11,11 +11,11 @@ import {
   requestUserPermission,
 } from "@/shared/notifications/firebase-service";
 import { useSupabase } from "@/shared/supabase/use-supabase";
-import { posthogAnalytics } from "@/shared/telemetry/posthog";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
 import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
 import { useScrollToHideTabBar } from "@/shared/ui/useScrollToHideTabBar";
-import { useAuth, useUser } from "@clerk/clerk-expo";
+import { useAuth, useUser } from "@/shared/auth";
 import {
   IconBellFilled as IconBell,
   IconLogout,
@@ -365,7 +365,7 @@ const ProfileScreenUI = ({
       <CardContainer>
         <Pressable
           onPress={() => {
-            posthogAnalytics.captureEvent('upgrade_clicked', { source: 'profile_banner' });
+            mixpanelAnalytics.captureEvent("upgrade_clicked", { source: "profile_banner" });
             router.push("/(root)/subscription" as never);
           }}
           style={{

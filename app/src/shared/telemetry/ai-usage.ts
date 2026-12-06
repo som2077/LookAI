@@ -12,11 +12,11 @@
  *   - Runs in the background — `void trackAiUsage(...)` is the typical call.
  *   - Resolves the current user via Clerk; the resulting row's user_id
  *     matches the (auth.jwt() ->> 'sub') predicate used by RLS.
- *   - Also fires an `ai_usage_tracked` PostHog event for cross-referencing
+ *   - Also fires an `ai_usage_tracked` Mixpanel event for cross-referencing
  *     in the analytics dashboard.
  */
 import { getSupabaseGlobalUserId, supabase } from "@/shared/supabase/client";
-import { posthogAnalytics } from "@/shared/telemetry/posthog";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 
 export type AiFeatureKey =
   | "style_chat"
@@ -60,7 +60,7 @@ export async function trackAiUsage(
       return;
     }
 
-    posthogAnalytics.captureEvent("ai_usage_tracked", {
+    mixpanelAnalytics.captureEvent("ai_usage_tracked", {
       feature_key: featureKey,
     });
   } catch (err) {

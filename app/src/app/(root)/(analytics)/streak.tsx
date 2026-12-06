@@ -1,5 +1,5 @@
 import { useStreakStore } from "@/features/streaks/model/useStreakStore";
-import { posthogAnalytics } from "@/shared/telemetry/posthog";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
 import { IconArrowLeft, IconShare2 } from "@tabler/icons-react-native";
 import { Image as ExpoImage } from "expo-image";
@@ -207,7 +207,7 @@ function MilestoneItem({
 export default function StreakScreen() {
   React.useEffect(() => {
     useStreakStore.getState().checkStreakValidity();
-    posthogAnalytics.captureEvent("streak_viewed", {
+    mixpanelAnalytics.captureEvent("streak_viewed", {
       streak_days: useStreakStore.getState().currentStreak,
     });
   }, []);

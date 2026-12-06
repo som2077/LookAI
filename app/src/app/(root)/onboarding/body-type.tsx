@@ -6,10 +6,10 @@ import {
 import { ContinueButton } from "@/features/onboarding/ui/onboarding/ContinueButton";
 import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
 import { useSupabase } from "@/shared/supabase/use-supabase";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
-import analytics from "@/shared/telemetry/analytics";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { useMemo, useState } from "react";
 import { FlatList, Text, TouchableOpacity, View } from "react-native";
 
@@ -84,7 +84,7 @@ export default function BodyTypesScreen() {
   }, [gender]);
 
   const handleContinue = async () => {
-    analytics().logEvent("onboarding_step_completed", { step: "body-type" });
+    mixpanelAnalytics.captureEvent("onboarding_step_completed", { step: "body-type" });
     if (!selectedBodyType) return;
     setBodyType(selectedBodyType);
     if (fromProfile === "true") {

@@ -21,8 +21,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { captureFeatureError, addAppBreadcrumb } from "@/shared/telemetry/sentry";
-import { posthogAnalytics } from "@/shared/telemetry/posthog";
 import Svg, { Path } from "react-native-svg";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -265,7 +263,7 @@ export default function AddClothesCameraScreen() {
       });
       if (photo?.uri) navigateToResult(photo.uri, activeMode);
     } catch (e) {
-      captureFeatureError(e, 'scan_and_add', 'capture', 'unknown', { active_mode: activeMode });
+      console.error("Camera capture error:", e);
     } finally {
       setCapturing(false);
     }

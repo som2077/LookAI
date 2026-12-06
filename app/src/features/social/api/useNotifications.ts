@@ -1,4 +1,4 @@
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth } from "@/shared/auth";
 import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { debounce } from "@/shared/utils/timing";

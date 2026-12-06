@@ -1,5 +1,5 @@
 import { useWeatherStore } from "@/features/weather/model/weather-store";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";

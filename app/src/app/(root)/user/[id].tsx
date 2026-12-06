@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 import { IconArrowDownLeft, IconArrowDownRight, IconArrowUpLeft, IconArrowUpRight, IconChevronLeft, IconLayoutGrid, IconLink } from "@tabler/icons-react-native";
 import React, { useMemo } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";

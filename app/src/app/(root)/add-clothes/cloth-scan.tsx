@@ -1,12 +1,11 @@
-import { captureFeatureError, addAppBreadcrumb } from "@/shared/telemetry/sentry";
-import { posthogAnalytics } from "@/shared/telemetry/posthog";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import {
   ClothAnalysisResult,
   saveClothToWardrobe,
 } from "@/features/wardrobe/api/saveClothToWardrobe";
 import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-store";
 import { useSupabase } from "@/shared/supabase/use-supabase";
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth } from "@/shared/auth";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
@@ -42,9 +41,7 @@ export default function ClothScanScreen() {
   const cameraRef = React.useRef<any>(null);
 
   const startAnalysis = async (base64Image: string) => {
-    addAppBreadcrumb('scan_and_add', 'Started clothing analysis');
     setIsLoading(true);
-    const startTime = Date.now();
     try {
       setProgressText("⬆️ Uploading & Analyzing...");
 
@@ -66,8 +63,7 @@ export default function ClothScanScreen() {
       setFormState(result.form_fields || {});
       setProgressText("✅ Ready to save");
     } catch (error: any) {
-      const isTimeout = error.message?.toLowerCase().includes('timeout');
-      captureFeatureError(error, 'scan_and_add', 'analyze', isTimeout ? 'ai_timeout' : 'ai_generation_failed', { duration_ms: (Date.now() - startTime).toString() });
+      console.error("Analysis error:", error);
       Alert.alert("Analysis Error", error.message);
     } finally {
       setIsLoading(false);
@@ -111,7 +107,7 @@ export default function ClothScanScreen() {
     let targetUserId = userId;
     if (!targetUserId) {
       const { data: { user } } = await supabase.auth.getUser();
-      targetUserId = user?.id;
+      targetUserId = user?.id ?? null;
     }
 
     if (!targetUserId) {
@@ -135,7 +131,7 @@ export default function ClothScanScreen() {
     setIsLoading(false);
 
     if (success) {
-      posthogAnalytics.captureEvent("wardrobe_item_added", { source: "scan", category: formState.category || "Top" });
+      mixpanelAnalytics.captureEvent("wardrobe_item_added", { source: "scan", category: formState.category || "Top" });
       addItem({
         id: itemId,
         userId: targetUserId,
@@ -171,7 +167,7 @@ export default function ClothScanScreen() {
         },
       ]);
     } else {
-      captureFeatureError(new Error(error || "Failed to save cloth"), 'scan_and_add', 'save_to_wardrobe', 'network_error');
+      console.error("Save error:", error || "Failed to save cloth");
       Alert.alert("Save Error", error || "Failed to save cloth to database");
     }
   };

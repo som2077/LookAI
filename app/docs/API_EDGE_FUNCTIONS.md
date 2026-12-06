@@ -1,8 +1,8 @@
 # Look AI — Edge Functions API Reference
 
-> **Status:** Living reference · **Last updated:** 2026-08-14
+> **Status:** Living reference · **Last updated:** 2026-12-06
 
-This document describes all Supabase Edge Functions used by the Look AI app, including their purpose, inputs, outputs, rate limits, and usage patterns.
+This document describes all **10** Supabase Edge Functions configured in `app/supabase/config.toml` and `app/supabase/functions/`, including their purpose, inputs, outputs, AI models, rate limits, and client calling patterns.
 
 ---
 
@@ -11,729 +11,382 @@ This document describes all Supabase Edge Functions used by the Look AI app, inc
 - [Overview](#overview)
 - [Common Patterns](#common-patterns)
 - [Function Reference](#function-reference)
-  - [gemini-proxy](#gemini-proxy)
+  - [style-chat](#style-chat)
+  - [openai-proxy](#openai-proxy)
   - [planner-agent](#planner-agent)
   - [analyze-cloth-item](#analyze-cloth-item)
   - [cloth-label-scan](#cloth-label-scan)
   - [remove-bg](#remove-bg)
   - [virtual-try-on](#virtual-try-on)
   - [cloudinary-signature](#cloudinary-signature)
+  - [delete-account](#delete-account)
+  - [gemini-proxy (Legacy)](#gemini-proxy-legacy)
 - [Rate Limiting](#rate-limiting)
-- [Calling from the App](#calling-from-the-app)
+- [Prompts Directory](#prompts-directory)
 - [Local Development](#local-development)
 
 ---
 
 ## Overview
 
-Edge functions are Deno-based serverless functions deployed on Supabase. They act as a secure proxy layer between the app and external services (Gemini, remove.bg, fal.ai, Cloudinary), and implement rate limiting via Upstash Redis.
+Edge Functions run on Supabase's Deno runtime and act as the authenticated server-side boundary between the Expo client and external APIs (**OpenAI**, **remove.bg**, **fal.ai**, **Cloudinary**, **Open-Meteo**), plus rate limiting via **Upstash Redis**.
 
-```
-┌─────────────┐     ┌──────────────────────┐     ┌──────────────────┐
-│   App       │────▶│  Supabase Edge       │────▶│  External API    │
-│  (Expo)     │     │  Function (Deno)     │     │  (Gemini, etc.)  │
-└─────────────┘     └──────────────────────┘     └──────────────────┘
-                            │
-                      ┌─────▼─────┐
-                      │ Upstash   │
-                      │ Redis     │
-                      │ (Rate     │
-                      │  Limit)   │
-                      └───────────┘
+```text
+┌─────────────┐     ┌──────────────────────────┐     ┌────────────────────────┐
+│  Expo App   │────▶│  Supabase Edge Function  │────▶│ External APIs / DB     │
+│ (Supabase   │     │ (verify_jwt = true +     │     │ OpenAI · fal.ai ·      │
+│  Auth JWT)  │     │  Upstash Rate Limit)     │     │ remove.bg · Cloudinary │
+└─────────────┘     └──────────────────────────┘     │ Open-Meteo · Postgres  │
+                                                     └────────────────────────┘
 ```
 
-All functions are deployed with:
+Deploy all active functions:
 
 ```bash
-supabase functions deploy <function-name>
-```
-
-And secrets are set with:
-
-```bash
-supabase secrets set KEY1=val1 KEY2=val2
+supabase functions deploy style-chat openai-proxy planner-agent analyze-cloth-item cloth-label-scan remove-bg virtual-try-on cloudinary-signature delete-account
 ```
 
 ---
 
 ## Common Patterns
 
-### JWT Verification
+### JWT Verification (`supabase/config.toml`)
 
-Functions can be configured to verify the incoming JWT:
+All **10** functions in `supabase/config.toml` have `verify_jwt = true`, meaning requests must carry a valid Supabase Auth user session JWT (sent automatically by `supabase.functions.invoke()` or explicitly via `Authorization: Bearer <access_token>`). Most functions also extract `userId` via `getUserIdFromJwt(authHeader)` from `_shared/rate-limit.ts`.
 
-```toml
-# supabase/functions/<name>/config.toml
-[functions.<name>]
-  verify_jwt = true   # Requires valid JWT from the caller
-```
+### Shared Helpers (`supabase/functions/_shared/`)
 
-When `verify_jwt = true`, the function receives the decoded JWT claims in `request.auth`.
-
-### CORS Configuration
-
-```toml
-# supabase/functions/<name>/config.toml
-[functions.<name>.cors]
-  allow_origins = ["*"]   # Or specific origins
-```
-
-### Function Invocation
-
-From the app (using Supabase JS client):
-
-```typescript
-const { data, error } = await supabase.functions.invoke('gemini-proxy', {
-  body: {
-    prompt: 'Analyze this clothing item...',
-    image_url: 'https://res.cloudinary.com/...',
-  },
-});
-```
-
-Or via raw fetch:
-
-```typescript
-const response = await fetch(
-  `https://<project>.supabase.co/functions/v1/gemini-proxy`,
-  {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-     Authorization: `Bearer ${jwt}`,
-    },
-    body: JSON.stringify({ prompt, image_url }),
-  }
-);
-```
+- `rate-limit.ts`: `checkRateLimit(fnName, userId, limit, windowSeconds)`, `getUserIdFromJwt()`, `rateLimitBody()`.
+- `validate.ts`: `readJsonBody()`, `isObject()`, `isString()`, `isRequiredString()`, `asEnum()`, `ValidationError`, `validationErrorResponse()`.
+- `fetch-with-timeout.ts`: `fetchWithTimeout()` with configurable timeouts, retries, and `TimeoutError`.
+- `prompt-loader.ts`: Loads and interpolates prompt JSON templates from `supabase/functions/prompts/`.
+- `supabase-client.ts`: `createUserClient(url, anonKey, bearerToken)` for RLS-enforced queries inside functions.
+- `weather.ts`: `fetchWeather()` & `fetchWeatherAt()` powered by **Open-Meteo** (no API key needed).
+- `careSymbols.ts`: Care symbol dictionary used by label scanning.
 
 ---
 
 ## Function Reference
 
-### gemini-proxy
+### style-chat
 
-**Purpose**: Proxies requests to Google Gemini `generateContent` API. Provides a server-side proxy so the API key is never exposed to the client.
+**Purpose**: Powers the generative-UI `Style Chat` screen (`src/app/(root)/(ai-features)/style-chat.tsx`). Supports three modes on the same endpoint:
 
-**Path**: `supabase/functions/gemini-proxy/index.ts`
+1. **`POST /functions/v1/style-chat` (Chat Completion / Streaming)**:
+   - Fetches the user's last 24h state (`wardrobe_items`, `logged_outfits`, `planned_events`, `streak_logs`, `user_profiles`) via `recent_context.ts` / `wardrobe.ts` (capped at `4,000` chars).
+   - Injects device GPS coordinates (`userLocation: { lat, lon, locality }`) as `<user_location>…</user_location>`.
+   - Forces OpenAI model **`gpt-4o-mini`**, `max_tokens: 800`, `parallel_tool_calls: false`, `stop: ["\n\n\n"]`, and `prompt_cache_key: "style-chat:<userId>"`.
+   - Streams SSE (`text/event-stream`) when `stream: true`.
+2. **`GET /functions/v1/style-chat?action=weather`**:
+   - Accepts `lat` + `lon` (+ optional `locality`) or `city` (+ optional `date`).
+   - Returns a live `WeatherSnapshot` + 6-hour forecast from **Open-Meteo** (`_shared/weather.ts`).
+3. **`POST /functions/v1/style-chat?action=resolve-outfit`**:
+   - Accepts `{ occasion, outfits: [{ label, style_note, why, score, items: [{ id }] }] }`.
+   - Resolves item IDs against `wardrobe_items` using the caller's JWT (RLS enforces ownership) and returns verified names, colors, categories, and image URLs.
 
-**Rate Limit**: 30 requests / minute / user
+**Path**: `supabase/functions/style-chat/index.ts`  
+**Config**: `verify_jwt = true`  
+**Rate Limit**: `30/min/user` (chat & weather), `60/min/user` (`resolve-outfit`)  
+**Required Secrets**: `OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`
 
-**Config**:
-```toml
-# config.toml
-verify_jwt = false
-```
+---
 
-**Input** (POST body):
+### openai-proxy
+
+**Purpose**: General-purpose proxy to OpenAI's `/v1/chat/completions` endpoint (supports both JSON responses and SSE streaming). Used by `useStylistRuntime.ts` (`stylist-chat.tsx`), `ai-vision.ts`, and `ai-scan.ts`.
+
+**Path**: `supabase/functions/openai-proxy/index.ts`  
+**Config**: `verify_jwt = true`  
+**Rate Limit**: `30/min/user`  
+**Allowed Models**: `gpt-4o-mini`, `gpt-4o`  
+**Required Secrets**: `OPENAI_API_KEY`
+
+**Input** (`POST` JSON):
+
 ```typescript
-interface GeminiProxyInput {
-  prompt: string;           // The text prompt to send to Gemini
-  image_url?: string;       // Optional image URL for vision models
-  model?: string;           // Gemini model name (default: 'gemini-2.0-flash')
-  maxTokens?: number;       // Max response tokens
+interface OpenAIProxyInput {
+  model: "gpt-4o-mini" | "gpt-4o";
+  body: Record<string, unknown>; // Forwarded to OpenAI /v1/chat/completions (supports stream: true)
 }
 ```
 
-**Output**:
-```typescript
-interface GeminiProxyOutput {
-  candidates: Array<{
-    content: {
-      parts: Array<{
-        text: string;
-      }>;
-    };
-  }>;
-  usageMetadata: {
-    promptTokenCount: number;
-    candidatesTokenCount: number;
-    totalTokenCount: number;
-  };
-}
-```
-
-**Usage example**:
-```typescript
-const { data, error } = await supabase.functions.invoke('gemini-proxy', {
-  body: {
-    prompt: 'Describe this outfit in 3 sentences.',
-    image_url: 'https://res.cloudinary.com/demo/image/upload/wardrobe/shirt.jpg',
-    model: 'gemini-2.0-flash',
-  },
-});
-
-if (error) {
-  console.error('Gemini proxy error:', error);
-} else {
-  console.log('Gemini response:', data.candidates[0].content.parts[0].text);
-}
-```
+**Output**: Returns OpenAI's JSON completion payload or `text/event-stream` SSE stream when `body.stream === true`.
 
 ---
 
 ### planner-agent
 
-**Purpose**: Gemini-powered outfit planning chat. Takes user context (style preferences, body type, occasion, weather) and returns a structured outfit plan in JSON mode.
+**Purpose**: Step-based outfit planning assistant used by `src/app/(root)/(ai-features)/planner-chat.tsx`, powered by OpenAI **`gpt-4o-mini`**.
 
-**Path**: `supabase/functions/planner-agent/index.ts`
+**Path**: `supabase/functions/planner-agent/index.ts`  
+**Config**: `verify_jwt = true`  
+**Rate Limit**: `30/min/user`  
+**Required Secrets**: `OPENAI_API_KEY`
 
-**Rate Limit**: 30 requests / minute / user
+**Input** (`POST` JSON):
 
-**Config**:
-```toml
-# config.toml
-verify_jwt = false
-```
-
-**Input** (POST body):
 ```typescript
 interface PlannerAgentInput {
-  userId: string;                  // Clerk user ID (for context)
-  stylePreferences: string[];      // User's style preferences
-  bodyType?: string;               // Body type
-  occasion?: string;               // Occasion for the outfit
-  weatherContext?: {               // Weather data from Open-Meteo
-    temperature: number;
-    humidity: number;
-    windSpeed: number;
-    weatherCode: number;
+  step:
+    | "weather_text"
+    | "ask_occasion"
+    | "parse_occasion"
+    | "suggest_outfit"
+    | "no_wardrobe"
+    | "plan_saved";
+  context?: {
+    date?: string;
+    time?: string;
+    occasion?: string;
+    weather?: { tempC?: number; condition?: string; rainPct?: number };
+    clothes?: Array<{ category?: string; primary_color?: string; primaryColor?: string; color?: string }>;
   };
-  wardrobeContext?: string[];      // Available wardrobe items (category/name)
-  conversationHistory?: string[];  // Previous messages in the chat
+  user_message?: string;
 }
 ```
 
-**Output** (JSON mode — structured outfit plan):
+**Output**:
+
 ```typescript
-interface PlannerAgentOutput {
-  outfit: {
-    top: { category: string; reason: string };
-    bottom: { category: string; reason: string };
-    footwear: { category: string; reason: string };
-    accessory?: { category: string; reason: string };
-  };
-  styleAdvice: string;        // General style advice for the occasion
-  confidence: number;         // 0-100 confidence in the recommendation
-  reasoning: string;          // Explanation of why this outfit works
-}
-```
-
-**Notes**:
-- The planner does **not** persist recommendations to the database (see `ai_recommendations` table — currently not written by any edge function)
-- Returns structured JSON for easy parsing on the client
-
-**Usage example**:
-```typescript
-const { data, error } = await supabase.functions.invoke('planner-agent', {
-  body: {
-    userId: 'user_2xxxxxxxxxx',
-    stylePreferences: ['casual', 'minimalist', 'streetwear'],
-    bodyType: 'athletic',
-    occasion: 'date_night',
-    weatherContext: { temperature: 22, humidity: 45, windSpeed: 5, weatherCode: 0 },
-    wardrobeContext: ['cotton shirt', 'denim jeans', 'white sneakers', 'leather jacket'],
-  },
-});
-
-if (error) throw error;
-
-console.log('Recommended outfit:', data.outfit);
-console.log('Style advice:', data.styleAdvice);
+// Standard steps:
+{ success: true, text: string }
+// parse_occasion step:
+{ success: true, occasion: string }
 ```
 
 ---
 
 ### analyze-cloth-item
 
-**Purpose**: Analyzes a clothing item from an image. Performs a multi-step process: Cloudinary upload → Gemini vision analysis → remove.bg background removal. Returns structured metadata about the clothing item.
+**Purpose**: End-to-end clothing scan pipeline used by `src/app/(root)/add-clothes/cloth-scan.tsx`. Uploads the original photo to Cloudinary, removes the background via **remove.bg** (supporting multiple keys), uploads the transparent PNG to Cloudinary, and classifies the garment using **OpenAI Vision (`gpt-4o-mini`, `detail: "low"`)** with `prompts/analyze_cloth_item.json`.
 
-**Path**: `supabase/functions/analyze-cloth-item/index.ts`
+**Path**: `supabase/functions/analyze-cloth-item/index.ts`  
+**Config**: `verify_jwt = true`, `static_files = ["./functions/prompts/analyze_cloth_item.json"]`  
+**Rate Limit**: `5/min/user`  
+**Required Secrets**: `OPENAI_API_KEY`, `REMOVEBG_API_KEY` (or `REMOVEBG_API_KEYS`), `CLOUDINARY_URL` (or `EXPO_PUBLIC_CLOUDINARY_*` + `CLOUDINARY_API_SECRET`)
 
-**Rate Limit**: 5 requests / minute / user
+**Input** (`POST` JSON):
 
-**Config**:
-```toml
-# config.toml
-verify_jwt = false
-```
-
-**Why the low rate limit?** This function makes up to 4 Gemini API calls + 1 remove.bg call per invocation, making it expensive. The 5/min limit prevents abuse.
-
-**Input** (POST body):
 ```typescript
 interface AnalyzeClothItemInput {
-  imageBase64: string;        // Base64-encoded image data
-  customName?: string;        // Optional user-provided name
+  base64Image: string; // Raw base64 or data:image/... URI
 }
 ```
-
-**Process**:
-1. Upload the image to Cloudinary (signed upload via `cloudinary-signature`)
-2. Send the Cloudinary URL to Gemini for clothing analysis (category, colors, fabric, fit, style)
-3. Send the image to remove.bg for background removal (optional, based on config)
-4. Return structured metadata
 
 **Output**:
+
 ```typescript
 interface AnalyzeClothItemOutput {
-  category: string;           // e.g. 'top', 'bottoms', 'footwear'
-  subCategory?: string;       // e.g. 'shirt', 'pants', 'sneakers'
-  primaryColor: string;       // Dominant color name
-  colorHex?: string;          // Hex code of dominant color
-  secondaryColors?: string[];// Additional colors detected
-  pattern?: string;           // e.g. 'solid', 'striped', 'plaid'
-  fabricGuess?: string;       // e.g. 'cotton', 'polyester', 'denim'
-  fit?: string;               // e.g. 'slim', 'regular', 'oversized'
-  sleeveType?: string;        // e.g. 'short', 'long', 'sleeveless'
-  neckType?: string;          // e.g. 'round', 'v-neck', 'collared'
-  style?: string[];           // Style tags
-  occasion?: string[];        // Suggested occasions
-  formalityScore?: number;    // 1-10 formality estimate
-  confidence: number;         // AI confidence 0-100
-  imageUrl: string;           // Cloudinary URL of the analyzed image
-  bgRemovedUrl?: string;      // Cloudinary URL with background removed (if processed)
+  success: boolean;
+  original_url: string | null;
+  bg_removed_url: string | null;
+  form_fields: {
+    name: string;
+    category: string;
+    subCategory: string;
+    occasion: string;
+    season: string;
+    color: string;
+    colorHex: string;
+    brand: string;
+    careInstructions: string;
+    notes: string;
+  };
+  raw_ai_vision: Record<string, unknown>;
+  raw_ai_flash: Record<string, unknown>;
 }
-```
-
-**Usage example**:
-```typescript
-// From the app's scanning flow
-const { data, error } = await supabase.functions.invoke('analyze-cloth-item', {
-  body: {
-    imageBase64: base64EncodedImage,
-    customName: 'My favorite shirt',
-  },
-});
-
-if (error) throw error;
-
-// data contains structured clothing metadata ready for wardrobe insertion
 ```
 
 ---
 
 ### cloth-label-scan
 
-**Purpose**: OCR scanning of clothing care labels. Uses Gemini to extract text from care label images and parse care instructions, brand, size, and fabric composition.
+**Purpose**: OCR and ISO/ASTM care-symbol extraction for clothing care labels using **OpenAI Vision (`gpt-4o-mini`, `detail: "low"`)** and `prompts/cloth_label_ocr.json`.
 
-**Path**: `supabase/functions/cloth-label-scan/index.ts`
+**Path**: `supabase/functions/cloth-label-scan/index.ts`  
+**Config**: `verify_jwt = true`, `static_files = ["./functions/prompts/cloth_label_ocr.json"]`  
+**Rate Limit**: `10/min/user`  
+**Required Secrets**: `OPENAI_API_KEY`
 
-**Rate Limit**: 10 requests / minute / user
+**Input** (`POST` JSON — either field required):
 
-**Config**:
-```toml
-# config.toml
-verify_jwt = false
-```
-
-**Input** (POST body):
 ```typescript
 interface ClothLabelScanInput {
-  imageBase64: string;        // Base64-encoded care label image
+  base64Image?: string;
+  imageUrl?: string;
 }
 ```
 
 **Output**:
+
 ```typescript
-interface ClothLabelScanOutput {
-  brand?: string;              // Brand name extracted from label
-  size?: string;               // Size text (e.g. 'M', '42 EU')
-  fabricComposition?: {        // Fabric breakdown
-    material: string;
-    percentage: number;
-  }[];
-  careSymbols?: string[];      // Care symbol descriptions
-  washInstruction?: string;    // Washing instructions
-  dryInstruction?: string;     // Drying instructions
-  ironInstruction?: string;    // Ironing instructions
-  bleachInstruction?: string;  // Bleach instructions
-  dryCleanInstruction?: string;// Dry cleaning instructions
-  originalText?: string;       // Raw extracted text from the label
-  translatedText?: string;     // Translated text (if multilingual)
-  labelStandardGuess?: string; // e.g. 'ISO 3758', 'GINETEX'
+{
+  success: true,
+  result: {
+    care_symbols?: Array<{ id: string; category: string; label: string; confidence: string }>;
+    fabric_composition?: Array<{ material: string; percentage: number }>;
+    brand?: string | null;
+    size?: string | null;
+    origin_text?: string | null;
+    detected_language?: string;
+    original_text?: string;
+    translated_text?: string;
+    label_standard_guess?: string;
+    needs_user_review?: boolean;
+    review_notes?: string | null;
+  }
 }
-```
-
-**Usage example**:
-```typescript
-const { data, error } = await supabase.functions.invoke('cloth-label-scan', {
-  body: {
-    imageBase64: scannedLabelBase64,
-  },
-});
-
-// Save to saved_labels table via the app's API layer
 ```
 
 ---
 
 ### remove-bg
 
-**Purpose**: Background removal proxy for remove.bg API. Accepts an image, sends it to remove.bg, and returns the processed image URL.
+**Purpose**: Background removal proxy backed by **remove.bg** (`https://api.remove.bg/v1.0/removebg`) with automatic multi-key rotation (`REMOVEBG_API_KEYS` / `REMOVEBG_API_KEY`). Used as fallback in `src/features/scanning/api/cloudinary-upload.ts`.
 
-**Path**: `supabase/functions/remove-bg/index.ts`
+**Path**: `supabase/functions/remove-bg/index.ts`  
+**Config**: `verify_jwt = true`  
+**Rate Limit**: `10/min/user` (1 remove.bg credit per successful call)  
+**Required Secrets**: `REMOVEBG_API_KEY` or `REMOVEBG_API_KEYS`
 
-**Rate Limit**: 10 requests / minute / user
+**Input** (`POST` JSON):
 
-**Each request = 1 remove.bg credit** (charged to the account linked in the API key).
-
-**Config**:
-```toml
-# config.toml
-verify_jwt = false
-```
-
-**Input** (POST body):
 ```typescript
 interface RemoveBgInput {
-  imageBase64: string;         // Base64-encoded image
-  size?: 'preview' | 'regular' | 'hd';  // Output size (default: 'regular')
+  base64Image: string;
 }
 ```
 
 **Output**:
+
 ```typescript
-interface RemoveBgOutput {
-  resultImageUrl: string;      // Cloudinary URL of the bg-removed image
-  status: 'success' | 'failed';
-  error?: string;              // If status is 'failed'
-}
-```
-
-**Process**:
-1. Image is uploaded to Cloudinary (temporary)
-2. remove.bg API is called with the image
-3. Result is uploaded back to Cloudinary
-4. Return the Cloudinary URL
-
-**Usage example**:
-```typescript
-const { data, error } = await supabase.functions.invoke('remove-bg', {
-  body: {
-    imageBase64: imageBase64,
-    size: 'regular',
-  },
-});
-
-// data.resultImageUrl can be stored in wardrobe_items.image_url
+{ result_b64: string }
 ```
 
 ---
 
 ### virtual-try-on
 
-**Purpose**: Virtual try-on using fal.ai's try-on model. Takes a garment image and a model image, generates a composite showing the garment on the model.
+**Purpose**: Virtual try-on image generation via **fal.ai** (`https://fal.run/fal-ai/fashn/tryon/v1.6`), invoked by `src/app/(root)/(ai-features)/outfit.tsx` after uploading images to the `try-on-uploads` Supabase Storage bucket.
 
-**Path**: `supabase/functions/virtual-try-on/index.ts`
+**Path**: `supabase/functions/virtual-try-on/index.ts`  
+**Config**: `verify_jwt = true`, `import_map = "./functions/virtual-try-on/deno.json"`  
+**Rate Limit**: `5/min/user`  
+**Required Secrets**: `FAL_KEY`
 
-**Rate Limit**: 5 requests / minute / user
+**Input** (`POST` JSON):
 
-**Config**:
-```toml
-# config.toml
-verify_jwt = true    # Requires valid Clerk JWT — more strictly protected
-```
-
-**Why the low rate limit?** fal.ai is a paid service, and each call consumes credits. 5/min is a conservative limit to prevent runaway bills.
-
-**Input** (POST body):
 ```typescript
 interface VirtualTryOnInput {
-  garmentImageBase64: string;  // Garment image (clothing item)
-  modelImageBase64: string;    // Model/pose image (person to try on)
-  poseType?: 'standing_front' | 'standing_side' | 'sitting';  // Default: 'standing_front'
+  person_image_url: string;
+  garment_image_url: string;
+  garment_photo_type?: "model" | "flat-lay";       // default: "model"
+  garment_category?: "tops" | "bottoms" | "footwear"; // footwear maps to "auto" for fal.ai
 }
 ```
 
 **Output**:
+
 ```typescript
-interface VirtualTryOnOutput {
-  resultImageUrl?: string;     // Cloudinary URL of the try-on result (if successful)
-  status: 'pending' | 'processing' | 'completed' | 'failed';
-  errorMessage?: string;       // If status is 'failed'
-  jobId?: string;              // fal.ai job ID for tracking
-}
-```
-
-**Process**:
-1. Garment and model images are uploaded to Cloudinary
-2. fal.ai try-on API is called
-3. Result is uploaded to Cloudinary
-4. A row is inserted into `virtual_try_on_generations` table
-5. Return the result URL
-
-**Database write**: This function writes to `virtual_try_on_generations`:
-```sql
-INSERT INTO virtual_try_on_generations (user_id, garment_item_id, garment_image_url, model_image_url, result_image_url, status)
-VALUES (..., ..., ..., ..., ..., 'completed')
-```
-
-**Usage example**:
-```typescript
-const { data, error } = await supabase.functions.invoke('virtual-try-on', {
-  body: {
-    garmentImageBase64: shirtBase64,
-    modelImageBase64: modelBase64,
-    poseType: 'standing_front',
-  },
-});
-
-// data.status will be 'completed' when the try-on is done
-// data.resultImageUrl holds the Cloudinary URL
+{ resultUrl: string }
 ```
 
 ---
 
 ### cloudinary-signature
 
-**Purpose**: Generates signed upload parameters for Cloudinary. Cloudinary requires signed uploads to prevent unauthorized uploads; this function keeps the API secret server-side.
+**Purpose**: Generates SHA-1 upload and delete signatures server-side so `CLOUDINARY_API_SECRET` does not have to live in the client bundle. Used by `src/features/scanning/api/cloudinary-upload.ts`.
 
-**Path**: `supabase/functions/cloudinary-signature/index.ts`
+**Path**: `supabase/functions/cloudinary-signature/index.ts`  
+**Config**: `verify_jwt = true`  
+**Rate Limit**: `20/min/user`  
+**Required Secrets**: `CLOUDINARY_API_SECRET`
 
-**Rate Limit**: Not rate-limited (low-cost, stateless)
+**Input** (`POST` JSON):
 
-**Config**:
-```toml
-# config.toml
-verify_jwt = false
-```
-
-**Input** (POST body):
 ```typescript
 interface CloudinarySignatureInput {
-  folder?: string;        // Cloudinary folder for the upload
-  transformation?: string; // Optional transformation string
+  paramsToSign: string; // Alphabetically sorted query params, e.g. "eager=...&timestamp=..."
 }
 ```
 
 **Output**:
+
 ```typescript
-interface CloudinarySignatureOutput {
-  signature: string;      // Cloudinary signature
-  timestamp: number;      // Unix timestamp
-  cloudName: string;      // Cloud name (public)
-  apiKey: string;         // API key (public)
-}
+{ signature: string }
 ```
 
-**Usage example**:
-```typescript
-// The app uses these params to construct a signed upload URL
-const { data, error } = await supabase.functions.invoke('cloudinary-signature', {
-  body: { folder: 'lookai/wardrobe' },
-});
+---
 
-// Then use data.signature + data.timestamp with Cloudinary's upload API
+### delete-account
+
+**Purpose**: Permanently deletes the authenticated user from Supabase Auth (`supabaseAdmin.auth.admin.deleteUser(user.id)`), invoked at the end of `useDeleteAccount()` (`src/features/profile/api/useDeleteAccount.ts`) after Cloudinary, Storage, database rows, and local stores are purged.
+
+**Path**: `supabase/functions/delete-account/index.ts`  
+**Config**: `verify_jwt = true`  
+**Rate Limit**: None  
+**Required Secrets**: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
+
+**Output**:
+
+```typescript
+{ success: true }
 ```
+
+---
+
+### gemini-proxy (Legacy)
+
+**Purpose**: Legacy proxy to Google Gemini `generateContent` (`generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`). Retained in `supabase/functions/gemini-proxy/index.ts` (`verify_jwt = true`, rate limit `30/min/user`, allowed models `gemini-2.5-flash-lite`, `gemini-2.5-flash`, `gemini-2.0-flash`, `gemini-2.0-flash-lite`, `gemini-1.5-flash`, `gemini-1.5-pro`), **but currently unused by any client screen or service** since AI features moved to OpenAI (`style-chat`, `openai-proxy`, `analyze-cloth-item`, `cloth-label-scan`, `planner-agent`).
 
 ---
 
 ## Rate Limiting
 
-All functions (except `cloudinary-signature`) use a shared rate-limiting helper at `supabase/functions/_shared/rate-limit.ts`.
+All AI/media Edge Functions call `checkRateLimit()` from `supabase/functions/_shared/rate-limit.ts` backed by **Upstash Redis** REST (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`):
 
-### Rate Limit Table
+- **Key format**: `rl:<functionName>:<userId>`
+- **Window**: Fixed 60-second window using `INCR` + `EXPIRE`.
+- **Fail-open**: If Upstash env vars are missing or an Upstash call fails, requests pass through so rate-limiting never causes an outage.
+- **Response on limit**: HTTP `429` with `Retry-After: 60` and `{ "error": "Rate limit exceeded for <fn>. Please retry in 60s." }`.
 
-| Function | Rate Limit (per user/min) | Notes |
-|----------|--------------------------|-------|
-| `gemini-proxy` | 30 | Standard Gemini call |
-| `planner-agent` | 30 | Chat context makes multiple calls |
-| `analyze-cloth-item` | 5 | Multi-step: up to 4 Gemini + 1 remove.bg |
-| `cloth-label-scan` | 10 | Single OCR call |
-| `remove-bg` | 10 | Each call = 1 remove.bg credit |
-| `virtual-try-on` | 5 | fal.ai paid service |
-
-### Rate Limit Mechanism
-
-```typescript
-// Conceptual implementation (supabase/functions/_shared/rate-limit.ts)
-import { createClient } from 'https://redis.js.org';
-
-const redis = createClient({
-  url: Deno.env.get('UPSTASH_REDIS_REST_URL')!,
-  token: Deno.env.get('UPSTASH_REDIS_REST_TOKEN')!,
-});
-
-export async function checkRateLimit(
-  functionName: string,
-  jwtSub: string,
-  limit: number
-): Promise<{ allowed: boolean; retryAfter: number }> {
-  const key = `rl::${functionName}::${jwtSub}`;
-  
-  const count = await redis.incr(key);
-  
-  if (count === 1) {
-    // First request in window — set expiry
-    await redis.expire(key, 60);
-  }
-  
-  if (count > limit) {
-    const ttl = await redis.ttl(key);
-    return { allowed: false, retryAfter: ttl };
-  }
-  
-  return { allowed: true, retryAfter: 0 };
-}
-```
-
-### Fail-Open Design
-
-The rate limiter is **fail-open**: if Upstash Redis is unavailable or misconfigured, requests are allowed through. This ensures the rate limiter never becomes a single point of failure that blocks all function calls.
-
-```typescript
-try {
-  const result = await checkRateLimit(fnName, jwtSub, limit);
-  if (!result.allowed) {
-    return new Response('Rate limit exceeded', {
-      status: 429,
-      headers: { 'Retry-After': result.retryAfter.toString() },
-    });
-  }
-} catch (error) {
-  // Upstash unavailable — fail open, allow the request
-  console.warn('Rate limit check failed, allowing request:', error);
-}
-```
+| Function | Limit (req / min / user) |
+| --- | --- |
+| `style-chat` (chat & weather) | 30 |
+| `style-chat` (`resolve-outfit`) | 60 |
+| `openai-proxy` | 30 |
+| `planner-agent` | 30 |
+| `gemini-proxy` (legacy) | 30 |
+| `cloudinary-signature` | 20 |
+| `cloth-label-scan` | 10 |
+| `remove-bg` | 10 |
+| `analyze-cloth-item` | 5 |
+| `virtual-try-on` | 5 |
 
 ---
 
-## Calling from the App
+## Prompts Directory
 
-### Recommended Pattern
+Prompt configurations are stored as versioned JSON files under `supabase/functions/prompts/` and loaded via `_shared/prompt-loader.ts`:
 
-Use `supabase.functions.invoke()` for type-safe, clean function calls:
-
-```typescript
-// In features/scanning/api/analyzeItem.ts
-import { supabase } from '../../../shared/supabase/client';
-
-interface AnalyzeResult {
-  category: string;
-  primaryColor: string;
-  imageUrl: string;
-  // ... etc
-}
-
-export async function analyzeClothingItem(
-  imageBase64: string,
-  customName?: string
-): Promise<AnalyzeResult> {
-  const { data, error } = await supabase.functions.invoke('analyze-cloth-item', {
-    body: { imageBase64, customName },
-  });
-
-  if (error) {
-    throw new Error(`Analyze failed: ${error.message}`);
-  }
-
-  return data as AnalyzeResult;
-}
-```
-
-### Error Handling
-
-Edge function errors come in the Supabase error format:
-
-```typescript
-try {
-  const { data, error } = await supabase.functions.invoke('gemini-proxy', {
-    body: { prompt: 'test' },
-  });
-
-  if (error) {
-    // error.message contains the function's error response
-    // error.status contains the HTTP status code
-    console.error(`Function error ${error.status}: ${error.message}`);
-  }
-} catch (err) {
-  // Network errors, timeout, etc.
-  console.error('Function call failed:', err);
-}
-```
-
-### Rate Limit Handling
-
-When a function returns 429, the `Retry-After` header indicates when to retry:
-
-```typescript
-if (error?.status === 429) {
-  const retryAfter = parseInt(error.headers['retry-after'] ?? '60');
-  console.warn(`Rate limited. Retry after ${retryAfter}s.`);
-  // Implement backoff in the app
-}
-```
+- `prompts/analyze_cloth_item.json`
+- `prompts/cloth_label_ocr.json`
+- `prompts/fit_check_analysis.json`
+- `prompts/openai_proxy.json`
+- `prompts/planner_agent.json`
 
 ---
 
 ## Local Development
 
-### Serving a Function Locally
-
 ```bash
-# Start the function locally with hot reload
-supabase functions serve gemini-proxy
-
-# Test with curl
-curl -X POST http://localhost:54321/functions/v1/gemini-proxy \
-  -H "Content-Type: application/json" \
-  -d '{"prompt": "test", "image_url": "https://example.com/image.jpg"}'
-```
-
-### Running All Functions Locally
-
-```bash
-# Serve all functions
+# Serve all Edge Functions locally
 supabase functions serve
+
+# Serve a single function
+supabase functions serve style-chat
 ```
 
-This starts a local server for each function. They're available at `http://localhost:54321/functions/v1/<function-name>`.
+Set `EXPO_PUBLIC_SUPABASE_URL=http://localhost:54321` in `app/.env` to route `supabase.functions.invoke()` and `style-chat` requests to your local Supabase instance.
 
-### Testing with the App Locally
-
-1. Start Supabase local: `supabase start`
-2. Serve functions: `supabase functions serve`
-3. Point the app to the local Supabase instance (set `EXPO_PUBLIC_SUPABASE_URL=http://localhost:54321` in `.env`)
-4. The app will call the locally-served functions
-
-### Debugging
-
-Add `console.log` statements in the function code — they appear in the `supabase functions serve` terminal output:
-
-```typescript
-// In supabase/functions/gemini-proxy/index.ts
-console.log('Received prompt:', request.body.prompt);
-console.log('JWT sub:', request.user?.sub);
-```
-
-For production debugging, use the Supabase dashboard → Functions → Logs.
-
----
-
-## Deprecation Notes
-
-### Removed Functions
-
-The following functions were **removed** and should not be called:
-
-| Function | Reason | Removed |
-|----------|--------|---------|
-| `verify-purchase` | Replaced by RevenueCat | 2026-08-08 |
-| `billing-webhook` | Replaced by RevenueCat | 2026-08-08 |
-
-If your code still references these, remove the calls. They will return 404.
-
----
-
-## Security Considerations
-
-1. **Never expose API keys in the client**: All external API calls (Gemini, remove.bg, fal.ai) go through edge functions so keys stay server-side.
-
-2. **JWT verification**: Functions that modify user data (`virtual-try-on`) have `verify_jwt = true`. This ensures the caller is authenticated.
-
-3. **Input validation**: All functions should validate inputs before processing. Large images, unexpected fields, and malformed data should be rejected.
-
-4. **Rate limiting**: All expensive functions are rate-limited to prevent abuse and runaway bills.
-
-5. **CORS**: Configure `config.toml` CORS settings appropriately. Don't use `allow_origins = ["*"]` for functions that require authentication.
+> **Deprecated/Removed functions**: `verify-purchase` and `billing-webhook` were removed when billing moved to RevenueCat.

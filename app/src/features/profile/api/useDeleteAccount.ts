@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { useAuth, useUser } from "@clerk/clerk-expo";
+import { useAuth, useUser } from "@/shared/auth";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import {
   deleteFromCloudinary,
@@ -270,14 +270,22 @@ export function useDeleteAccount() {
       }
 
       // ─────────────────────────────────────────────────────────────
-      // STAGE 5: Clerk User Account Deletion & Session Cleanup
+      // STAGE 5: Supabase Auth User Deletion & Session Cleanup
       // ─────────────────────────────────────────────────────────────
       try {
-        await user.delete();
-      } catch (clerkErr: any) {
-        console.warn("Clerk user.delete() error, attempting signOut:", clerkErr);
+        const { error: fnError } = await supabase.functions.invoke(
+          "delete-account",
+        );
+        if (fnError) {
+          console.warn(
+            "delete-account edge function failed, falling back to signOut:",
+            fnError,
+          );
+        }
+      } catch (authErr: any) {
+        console.warn("Supabase account deletion warning:", authErr);
+      } finally {
         await signOut();
-        throw clerkErr;
       }
     } catch (err: any) {
       console.error("Account deletion failed:", err);

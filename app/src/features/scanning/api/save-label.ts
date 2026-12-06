@@ -1,7 +1,6 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { uploadToCloudinary } from "@/shared/cloudinary/client";
 import { LabelAnalysis } from "./ai-scan";
-import { captureFeatureError, addAppBreadcrumb } from "@/shared/telemetry/sentry";
 
 export interface SaveLabelParams {
   supabase: SupabaseClient;
@@ -16,8 +15,6 @@ export const saveLabelToDatabase = async ({
   photoUri,
   analysis,
 }: SaveLabelParams): Promise<boolean> => {
-  addAppBreadcrumb('cloth_label', 'Started saving cloth label to database');
-  
   if (analysis.is_valid_apparel === false) {
     console.warn("Attempted to save an invalid label. Aborting save.");
     return false;
@@ -48,7 +45,6 @@ export const saveLabelToDatabase = async ({
 
     return true;
   } catch (error) {
-    captureFeatureError(error, 'cloth_label', 'save_to_database', 'network_error');
     console.error("Error saving label:", error);
     return false;
   }

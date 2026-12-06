@@ -1,4 +1,4 @@
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth } from "@/shared/auth";
 import { Redirect, Stack } from "expo-router";
 
 export default function AuthRoutesLayout() {

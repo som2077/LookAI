@@ -2,9 +2,9 @@ import { useOnboardingState } from "@/features/onboarding/model/onboarding-store
 import { ContinueButton } from "@/features/onboarding/ui/onboarding/ContinueButton";
 import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
 import { useSupabase } from "@/shared/supabase/use-supabase";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import analytics from "@/shared/telemetry/analytics";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
 
@@ -22,7 +22,7 @@ export default function NicknameScreen() {
   const [isChecking, setIsChecking] = useState(false);
 
   const handleContinue = async () => {
-    analytics().logEvent("onboarding_step_completed", { step: "nickname" });
+    mixpanelAnalytics.captureEvent("onboarding_step_completed", { step: "nickname" });
     if (!nickname.trim() || !username.trim()) return;
 
     setUsernameError("");

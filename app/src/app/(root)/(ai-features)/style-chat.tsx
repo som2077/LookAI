@@ -18,7 +18,7 @@
 //     is suppressed inside the chat — the card's own title is
 //     the user-facing header).
 
-import { useAuth, useUser } from '@clerk/clerk-expo';
+import { useAuth, useUser } from '@/shared/auth';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -165,7 +165,7 @@ function ChatBody({
 }) {
   const insets = useSafeAreaInsets();
 
-  const { getToken, isSignedIn, isLoaded } = useAuth();
+  const { getToken, session, isSignedIn, isLoaded } = useAuth();
   const { user } = useUser();
   const { supabase } = useSupabase();
   const { syncStreak } = useStreakSync();
@@ -180,7 +180,7 @@ function ChatBody({
         return;
       }
       try {
-        const t = await getToken({ template: 'supabase2' });
+        const t = session?.access_token ?? (await getToken());
         if (!cancelled) setAuthToken(t ?? null);
       } catch {
         if (!cancelled) setAuthToken(null);
@@ -189,7 +189,7 @@ function ChatBody({
     return () => {
       cancelled = true;
     };
-  }, [isLoaded, isSignedIn, getToken]);
+  }, [isLoaded, isSignedIn, session?.access_token, getToken]);
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return;

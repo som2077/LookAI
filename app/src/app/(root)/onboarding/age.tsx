@@ -1,7 +1,7 @@
 import { useSupabase } from "@/shared/supabase/use-supabase";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 import { router, useLocalSearchParams } from "expo-router";
-import analytics from "@/shared/telemetry/analytics";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { Text, View } from "react-native";
 
 import { useOnboardingState } from "@/features/onboarding/model/onboarding-store";
@@ -40,7 +40,7 @@ export default function AgeScreen() {
       <View className="px-5">
         <ContinueButton
           onPress={async () => {
-            analytics().logEvent("onboarding_step_completed", { step: "age" });
+            mixpanelAnalytics.captureEvent("onboarding_step_completed", { step: "age" });
             if (fromProfile === "true") {
               if (user) await completeOnboarding(user.id, supabase);
               router.back();

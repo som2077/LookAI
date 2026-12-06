@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import analytics from "@/shared/telemetry/analytics";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 
 const getStartedLogo = require("@/assets/images/getStartedLogo.png");
 
@@ -46,7 +46,7 @@ export default function GetStartedScreen() {
           <View className="w-full">
             <TouchableOpacity
               onPress={() => {
-                analytics().logEvent('onboarding_started');
+                mixpanelAnalytics.captureEvent("onboarding_started");
                 router.push("/(auth)/sign-in" as Href);
               }}
               activeOpacity={0.9}

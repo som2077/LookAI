@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { invalidateSupabaseCache } from "@/shared/supabase/use-supabase-query";
 import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-store";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 
 export function useLogWears() {
   const { supabase } = useSupabase();

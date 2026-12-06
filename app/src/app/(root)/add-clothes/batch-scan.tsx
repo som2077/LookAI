@@ -26,7 +26,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { usePremiumLimits } from "@/features/payments/model/usePremiumLimits";
 import { useStreakSync } from "@/features/streaks/api/useStreakSync";
 import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-store";
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth } from "@/shared/auth";
 
 import {
   BatchItem,

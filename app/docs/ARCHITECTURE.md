@@ -1,8 +1,8 @@
 # Look AI — Architecture Documentation
 
-> **Status:** Living reference · **Last updated:** 2026-08-14
+> **Status:** Living reference · **Last updated:** 2026-12-06
 
-This document provides a detailed technical architecture overview of the Look AI application, complementing the high-level summary in the main README.
+This document provides a technical architecture overview of the Look AI mobile application (`app/`), detailing every SDK, service, storage layer, AI pipeline, and security control currently in use.
 
 ---
 
@@ -10,44 +10,48 @@ This document provides a detailed technical architecture overview of the Look AI
 
 - [System Overview](#system-overview)
 - [Client Architecture](#client-architecture)
+- [Authentication Flow (Supabase Auth)](#authentication-flow-supabase-auth)
 - [Backend Architecture (Supabase)](#backend-architecture-supabase)
+- [AI & Generative UI Architecture](#ai--generative-ui-architecture)
 - [Edge Functions](#edge-functions)
-- [State Management](#state-management)
-- [Auth Flow](#auth-flow)
-- [Image Pipeline](#image-pipeline)
+- [State Management & Local Persistence](#state-management--local-persistence)
+- [Image & Media Pipeline](#image--media-pipeline)
+- [Weather, Location & Device Context](#weather-location--device-context)
+- [Analytics, AI Usage & Error Handling](#analytics-ai-usage--error-handling)
+- [Notifications & Audio Feedback](#notifications--audio-feedback)
+- [Monetization (RevenueCat)](#monetization-revenuecat)
 - [Realtime Architecture](#realtime-architecture)
 - [Security Model](#security-model)
+- [Performance Optimizations & Scalability](#performance-optimizations--scalability)
 
 ---
 
 ## System Overview
 
-Look AI follows a **Screaming Architecture** (Feature-Sliced Design) with a React Native / Expo client communicating with a Supabase backend. The system is designed for offline-first resilience, minimal client-side network waste, and scalable realtime features.
+Look AI follows a **Feature-Sliced / Screaming Architecture** on React Native / Expo (SDK 54, React Native 0.81.5, Hermes, New Architecture + React Compiler enabled) paired with a **Supabase** backend and external AI/media providers.
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                    React Native / Expo                  │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌─────────┐ │
-│  │  (auth)  │  │  (root)  │  │ features │  │ shared  │ │
-│  │ routes   │  │ routes   │  │ domains  │  │ utils   │ │
-│  └──────────┘  └──────────┘  └──────────┘  └─────────┘ │
-│                        │                                │
-│              Expo Router (file-based)                  │
-└────────────────────────┼────────────────────────────────┘
-                         │
-              ┌──────────▼──────────┐
-              │   Supabase Client   │
-              │  (with caching +    │
-              │   in-flight dedup)  │
-              └──────────┬──────────┘
-                         │
-    ┌────────────────────┼────────────────────┐
-    │                    │                    │
-┌───▼───┐    ┌──────────▼──────┐    ┌───────▼──────┐
-│Storage│    │  PostgreSQL +   │    │   Edge        │
-│(MMKV/ │    │  RLS + Realtime │    │   Functions    │
-│Secure)│    │  + Storage      │    │  (Deno)       │
-└───────┘    └─────────────────┘    └───────────────┘
+```text
+┌──────────────────────────────────────────────────────────────────────────┐
+│                        React Native / Expo Client                        │
+│   Expo Router v6 · NativeWind v4 · Reanimated v4 · FlashList · Zustand   │
+│  ┌────────────┐  ┌────────────┐  ┌──────────────┐  ┌──────────────────┐  │
+│  │  (auth)/   │  │  (root)/   │  │  features/   │  │     shared/      │  │
+│  └────────────┘  └────────────┘  └──────────────┘  └──────────────────┘  │
+└──────┬──────────────────┬─────────────────┬──────────────────┬───────────┘
+       │                  │                 │                  │
+       ▼                  ▼                 ▼                  ▼
+┌─────────────┐  ┌────────────────┐  ┌─────────────┐  ┌──────────────────┐
+│AsyncStorage │  │   Supabase     │  │ Open-Meteo  │  │  Mixpanel / FCM  │
+│& SecureStore│  │Auth·DB·Storage │  │  (Weather)  │  │  & RevenueCat    │
+└─────────────┘  │Realtime·EdgeFn │  └─────────────┘  └──────────────────┘
+                 └────────┬───────┘
+                          │
+        ┌─────────────────┼─────────────────┬──────────────────┐
+        ▼                 ▼                 ▼                  ▼
+┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────────┐
+│    OpenAI    │  │   fal.ai     │  │  remove.bg   │  │    Cloudinary    │
+│gpt-4o-mini/4o│  │fashn/tryon1.6│  │ (BG Cutout)  │  │(Images & CDN)    │
+└──────────────┘  └──────────────┘  └──────────────┘  └──────────────────┘
 ```
 
 ---
@@ -56,52 +60,93 @@ Look AI follows a **Screaming Architecture** (Feature-Sliced Design) with a Reac
 
 ### Directory Structure
 
-```
+```text
 src/
-├── app/                          # Expo Router file-based navigation
-│   ├── (auth)/                  # Unauthenticated routes
-│   │   ├── sign-in/
-│   │   ├── otp/
-│   │   └── _layout.tsx
-│   └── (root)/                  # Authenticated workspace
-│       ├── _layout.tsx          # Main tab layout + streak sync
-│       ├── index.tsx            # Home dashboard
-│       ├── wardrobe.tsx         # Digital closet (masonry grid)
-│       ├── outfits.tsx          # AI outfit generation
-│       ├── calendar.tsx         # Outfit calendar
-│       ├── planner-chat.tsx     # AI planner chat
-│       ├── notifications.tsx    # In-app notifications
-│       ├── profile.tsx          # User profile & settings
-│       └── (ai-features)/       # AI sub-routes
-│           └── ...
-├── features/                    # Isolated business domains
-│   ├── wardrobe/
-│   │   ├── api/                 # Server queries & mutations
-│   │   ├── components/          # Feature-specific UI
-│   │   ├── hooks/               # Feature hooks
-│   │   └── types.ts
-│   ├── outfits/
-│   ├── payments/
-│   ├── scanning/
-│   ├── streaks/
-│   ├── community/
-│   └── profile/
-└── shared/                      # Cross-feature utilities
-    ├── ui/                      # Design system components
-    ├── supabase/               # Client + cached query layer
-    ├── realtime/               # Singleton Realtime manager
-    ├── storage/                # MMKV / secure-store wrappers
-    ├── cloudinary/             # Image upload services
-    └── navigation/             # Navigation helpers
+├── app/                          # Expo Router v6 file-based navigation
+│   ├── (auth)/                   # Unauthenticated routes (sign-in, email OTP)
+│   ├── (root)/                   # Authenticated workspace
+│   │   ├── _layout.tsx           # Stack layout + daily app_open streak log
+│   │   ├── (tabs)/               # Swipeable MaterialTopTabs + CustomTabBar
+│   │   │   ├── index.tsx         # Home dashboard
+│   │   │   ├── wardrobe.tsx      # Digital closet (FlashList 3-col grid & grouped view)
+│   │   │   ├── explore.tsx       # Community feed
+│   │   │   └── profile.tsx       # Profile, AI usage summary, settings
+│   │   ├── (ai-features)/        # style-chat, stylist-chat, planner-chat, outfit (VTO), outfit-suggestion, history, look-ai
+│   │   ├── (analytics)/          # streak, score
+│   │   ├── (social)/             # trend-feed
+│   │   ├── (subscription)/       # subscription paywall, manage-subscription
+│   │   ├── (wardrobe)/           # saved, wardrobe-highlights
+│   │   ├── add-clothes/          # camera, batch-scan, cloth-scan, scanning, scan-result, label-result, fitcheck-result, form
+│   │   ├── log-outfit/           # camera, analyzing, confirm, details, info, success
+│   │   ├── onboarding/           # gender, age, height, body-type, style-preference, full-length-pics, nickname, comparison, trust, setup-account
+│   │   ├── ai-usage/[feature].tsx# Per-feature AI usage history
+│   │   ├── calendar.tsx          # Outfit calendar & planned outfits
+│   │   ├── create-outfit.tsx     # Interactive outfit collage canvas (view-shot export)
+│   │   ├── plan-outfit.tsx       # Calendar & date picker scheduling
+│   │   ├── cloth-details/[id].tsx
+│   │   ├── post/[id].tsx, user/[id].tsx, notifications.tsx, scan-history.tsx, wardrobe-selection.tsx
+│   ├── api/                      # Expo web/SSR API route (affiliate-products RapidAPI proxy)
+│   ├── _layout.tsx               # Root providers (GestureHandler, AuthProvider, SafeArea, Onboarding, ErrorBoundary, Toast)
+│   └── get-started.tsx
+├── components/
+│   ├── ai-elements/              # Streaming chat UI components & markdown rendering
+│   └── chat/                     # Generative cards (WeatherCard, OutfitSuggestionCard, StreakCard, CalendarDateCard, InlineDatePickerCard, CompareCard, RecentOutfitsCard, LoggedOutfitConfirmCard)
+├── features/                     # Isolated business domains
+│   ├── ai-styling/               # WeatherOutfitCard, OutfitAnalyzingCard, chat history, outfit analysis store
+│   ├── calendar/                 # Calendar plan store
+│   ├── chat/                     # PreparedOpenAI transport, messageWindow, useStylistRuntime, useChatLocation
+│   ├── onboarding/               # Onboarding Zustand store & UI
+│   ├── outfits/                  # Collage canvas items, user outfits store, local reminders
+│   ├── payments/                 # useRevenueCat, usePremiumLimits, PaywallScreen
+│   ├── profile/                  # useProfile, useAiUsage, useAiUsageHistory, useDeleteAccount
+│   ├── scanning/                 # OpenAI vision/label/fitcheck APIs, Cloudinary + remove.bg pipeline, scan history
+│   ├── shopping/                 # Shopping feature boundary
+│   ├── social/                   # Community posts, notifications, TrendFeed
+│   ├── streaks/                  # Streak store, weekly activity, Supabase streak sync
+│   ├── wardrobe/                 # Wardrobe store, wear logs, ring stats, summary, batch banner
+│   └── weather/                  # Open-Meteo + expo-location weather store
+└── shared/                       # Cross-feature infrastructure
+    ├── api/                      # http.ts request() wrapper + ApiError normalization
+    ├── auth/                     # AuthContext (Supabase Auth provider, useAuth, useUser)
+    ├── cloudinary/               # Signed upload client + cloudinaryUrl() transform presets
+    ├── config/                   # env.ts validator, fonts (BricolageGrotesque, TikTokSans, SansitaOne), streak constants
+    ├── constants/                # Asset URLs, occasion icons
+    ├── hooks/                    # useDebounce, useThrottle, useRefreshOnFocus
+    ├── notifications/            # Firebase FCM service + expo-audio/expo-haptics notification chime
+    ├── realtime/                 # Singleton Supabase Realtime subscription manager
+    ├── services/                 # Provider interfaces & Web/Dev fallbacks
+    ├── storage/                  # User-namespaced AsyncStorage & SecureStore wrappers
+    ├── supabase/                 # Supabase client, database types, 30s cached query + dedup layer
+    ├── telemetry/                # Mixpanel pure-JS analytics + trackAiUsage()
+    ├── ui/                       # Design system components, CustomTabBar, AddActionMenu, ErrorStateView, Toast
+    └── utils/                    # Date, platform, timing helpers
 ```
 
 ### Key Design Principles
 
-1. **Feature Isolation**: `features/` folders cannot arbitrarily import from each other. Cross-feature communication goes through `shared/` interfaces or state management.
+1. **Feature Isolation**: `features/` domains encapsulate their own API calls, stores, and UI components, communicating across features only via `shared/` or Zustand stores.
+2. **Bundler Optimization (`metro.config.js`)**: `@tabler/icons-react-native` is aliased directly to its pre-built CommonJS bundle, `inlineRequires: true` enables lazy module loading, and heavy viewers like `react-native-image-zoom-viewer` are loaded with `React.lazy`.
+3. **Deferred Startup Work**: RevenueCat initialization, FCM token sync, onboarding store hydration, and connectivity probes are deferred via `InteractionManager.runAfterInteractions()` so they never delay initial paint.
 
-2. **Screaming Architecture**: Code is organized by business domain, not file type. A wardrobe feature's API, components, hooks, and types all live together.
+---
 
-3. **Zero Dead Weight**: Unused dependencies are removed continuously. Native OS capabilities (Expo Crypto, native image pickers) are preferred over JS polyfills.
+## Authentication Flow (Supabase Auth)
+
+Look AI uses **Supabase Auth** (`@supabase/supabase-js`) wrapped by `src/shared/auth/AuthContext.tsx` (Clerk has been completely removed).
+
+```text
+┌────────────────────┐     ┌────────────────────┐     ┌─────────────────────┐
+│   Sign-In / Email  │────▶│   Supabase Auth    │────▶│    PostgreSQL       │
+│  (Google / OTP)    │     │  (JWT + Refresh)   │     │ RLS (auth.jwt()->>'sub') │
+└────────────────────┘     └────────────────────┘     └─────────────────────┘
+```
+
+1. **Google OAuth (`src/app/(auth)/sign-in.tsx`)**: Starts OAuth via `supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo, skipBrowserRedirect: true } })`, opens the session in `expo-web-browser` with redirect scheme `look-ai://auth/callback` (`expo-linking`), and exchanges the authorization code (`exchangeCodeForSession`) or sets tokens (`setSession`).
+2. **Email OTP (`src/app/(auth)/email.tsx`)**: Passwordless sign-in via `supabase.auth.signInWithOtp` and 6-digit `supabase.auth.verifyOtp` with a 30-second resend cooldown.
+3. **Session Persistence (`src/shared/supabase/client.ts`)**: Persisted in `@react-native-async-storage/async-storage` (`SupabaseAuthStorage`) because `expo-secure-store` enforces a 2KB per-item ceiling that full JWT + refresh + metadata payloads can exceed.
+4. **Foreground Auto-Refresh**: `AuthProvider` calls `supabase.auth.startAutoRefresh()` only while `AppState` is `"active"` and stops it when backgrounded.
+5. **User-Scoped Local Storage**: On sign-in / sign-out, `syncStoresWithUser(userId)` resets and rehydrates user-namespaced Zustand stores, and `clearRealtimeSubscriptions(supabase)` tears down active Realtime channels.
+6. **Account Deletion (`useDeleteAccount.ts` + `delete-account` Edge Function)**: Removes Cloudinary assets, Supabase Storage files, database rows, local AsyncStorage keys, logs out of RevenueCat, and calls `delete-account` (`supabaseAdmin.auth.admin.deleteUser()`).
 
 ---
 
@@ -109,291 +154,135 @@ src/
 
 ### Database Design
 
-The database follows a **user-centric** model where `user_profiles` is the root entity. All other tables foreign-key to `user_profiles(user_id)`.
+`user_profiles` is the root entity (`user_id TEXT UNIQUE NOT NULL`, referencing the user's Supabase Auth UUID stored as text). All tables use PostgreSQL **Row-Level Security (RLS)** checking `(auth.jwt() ->> 'sub')::text = user_id::text` (or parent `EXISTS` checks). See [`DATABASE.md`](../DATABASE.md) for the complete 24-table schema, triggers, RPCs, and migration history.
 
-**Key tables:**
+### Cached Fetch Layer (`src/shared/supabase/use-supabase-query.ts`)
 
-| Table | Purpose | RLS Policy |
-|-------|---------|------------|
-| `user_profiles` | Root user record (Clerk sub) | Public SELECT, owner write |
-| `wardrobe_items` | Digital closet items | Owner-only |
-| `logged_outfits` | Worn outfit records | Owner-only |
-| `wear_logs` | Per-item wear history | Owner-only |
-| `outfit_items` | Outfit ↔ wardrobe junction | Parent-EXISTS |
-| `ai_recommendations` | AI outfit suggestions | Owner-only |
-| `fit_check_analyses` | AI fit-check results | Owner-only |
-| `virtual_try_on_generations` | VTO job tracking | Owner-only |
-| `saved_labels` | Care label scan results | Owner-only |
-| `user_gamification` | Streak & style score counters | Owner-only |
-| `streak_logs` | Daily activity records | Owner-only |
-| `planned_events` | Scheduled occasions | Owner-only |
-| `community_posts` | Social feed posts | Public SELECT, owner write |
-| `post_reactions` | Emoji reactions | Public SELECT, owner write |
-| `post_likes` | Simple likes | Owner-only |
-| `post_saves` | Bookmarked posts | Public SELECT, owner write |
-| `post_comments` | Post comments | Public SELECT, owner write |
-| `notifications` | In-app notifications | Owner-only |
-| `badges` / `user_badges` | Badge system (currently unused) | Public / owner |
-| `analytics_logs` | Error telemetry | Public INSERT, SR only read |
+- **30-second module-level cache** (`15s` override on community feed pages) keyed by `userId::table::select::suffix`.
+- **In-flight deduplication**: Concurrent mounts share a single network request.
+- **Explicit cache invalidation**: `invalidateSupabaseCache()` clears stale entries after mutations.
 
-### Row-Level Security (RLS)
+---
 
-RLS is the primary security layer. Policies use the Clerk JWT `sub` claim:
+## AI & Generative UI Architecture
 
-```sql
--- Pattern for owner-only tables
-CREATE POLICY "Owner SELECT" ON wardrobe_items
-  FOR SELECT USING ((auth.jwt() ->> 'sub')::text = user_id::text);
+All active AI features run on **OpenAI** (`gpt-4o-mini` and `gpt-4o`) and **fal.ai** (`fal-ai/fashn/tryon/v1.6`), routed through Supabase Edge Functions (with an optional direct OpenAI fast-path in `ai-scan.ts` if `EXPO_PUBLIC_OPENAI_API_KEY` is supplied).
 
-CREATE POLICY "Owner INSERT" ON wardrobe_items
-  FOR INSERT WITH CHECK ((auth.jwt() ->> 'sub')::text = user_id::text);
-```
+| Feature | Client Entry | Backend / Model | Notes |
+| --- | --- | --- | --- |
+| **Style Chat** | `src/app/(root)/(ai-features)/style-chat.tsx` (`react-native-gen-ui`) | `style-chat` → OpenAI `gpt-4o-mini` | Streams SSE via `PreparedOpenAI` (`chatTransport.ts`); injects 24h DB context + GPS `<user_location>`; capped at 800 output tokens + `prompt_cache_key` + `parallel_tool_calls: false` |
+| **Stylist Chat** | `src/app/(root)/(ai-features)/stylist-chat.tsx` (`@assistant-ui/react-native`) | `openai-proxy` → OpenAI `gpt-4o-mini` | Local runtime (`useStylistRuntime.ts`) with Zod-converted tool schemas (`zod-to-json-schema`) |
+| **Planner Chat** | `src/app/(root)/(ai-features)/planner-chat.tsx` | `planner-agent` → OpenAI `gpt-4o-mini` | Step-whitelisted planner (`weather_text`, `ask_occasion`, `parse_occasion`, `suggest_outfit`, `no_wardrobe`, `plan_saved`) |
+| **Cloth Scan (Full / Batch)** | `ai-scan.ts`, `cloth-scan.tsx`, `scan-result.tsx`, `usePendingBatchStore.ts` | `analyze-cloth-item` / `openai-proxy` → `gpt-4o-mini` | Vision (`detail: "low"`) with 512px CDN transform + JSON schema extraction |
+| **Quick Scan** | `ai-vision.ts`, `add-clothes/scanning.tsx` | `openai-proxy` → `gpt-4o-mini` | Structured clothing classification |
+| **Care Label OCR** | `ai-scan.ts`, `label-result.tsx` | `cloth-label-scan` / `openai-proxy` → `gpt-4o-mini` / `gpt-4o` | Extracts ISO/ASTM care symbols and conversational instructions |
+| **Fit Check** | `ai-scan.ts`, `fitcheck-result.tsx` | `openai-proxy` → `gpt-4o-mini` | Scores outfit on 5 dimensions using user body profile (`vision` 768px transform) |
+| **Multi-Item Outfit Builder** | `ai-scan.ts` (`analyzeMultiClothingWardrobe`) | `openai-proxy` → `gpt-4o-mini` | Evaluates up to 5 wardrobe images at once |
+| **Virtual Try-On** | `src/app/(root)/(ai-features)/outfit.tsx` | `virtual-try-on` → **fal.ai** `fashn/tryon/v1.6` | Composites garment onto user model photo (`tops`, `bottoms`, `footwear` → `auto`) |
 
-**Critical note**: The legacy `auth.uid()` based policies were removed (they throw `ERROR 22P02` for Clerk's text `user_...` IDs). All policies now use `(auth.jwt() ->> 'sub')::text`.
-
-### Indexes
-
-Hot-path indexes exist on all query-heavy columns:
-
-- `(user_id, category)` on `wardrobe_items` — category filtering
-- `(user_id, wear_count DESC)` — "most worn" stats
-- `(user_id, date DESC)` on `logged_outfits` — calendar fetches
-- `(created_at DESC)` on `community_posts` — feed ordering
-- GIN indexes on `season` / `occasion` arrays — array containment filters
+> **Note on Gemini:** `supabase/functions/gemini-proxy` remains in the repository as a legacy proxy supporting Gemini models, but no active client code calls it.
 
 ---
 
 ## Edge Functions
 
-All edge functions are Deno-based, deployed via `supabase functions deploy`. They sit behind Upstash Redis rate limiting.
+All **10** Deno Edge Functions are configured in `supabase/config.toml` with **`verify_jwt = true`**, requiring an authenticated Supabase user JWT, and protected by fail-open Upstash Redis rate limiting (`supabase/functions/_shared/rate-limit.ts`).
 
-### Function Inventory
-
-| Function | Purpose | Rate Limit | Tables Touched |
-|----------|---------|------------|----------------|
-| `gemini-proxy` | Proxy Gemini `generateContent` API | 30/min/user | — |
-| `planner-agent` | Gemini outfit planner (JSON mode) | 30/min/user | — (no writes) |
-| `analyze-cloth-item` | Clothing analysis (upload + Gemini + remove.bg) | 5/min/user | `wardrobe_items` (via app) |
-| `cloth-label-scan` | Care label OCR via Gemini | 10/min/user | `saved_labels` (via app) |
-| `cloudinary-signature` | Server-side signed upload params | — | — |
-| `remove-bg` | remove.bg background removal proxy | 10/min/user | — |
-| `virtual-try-on` | fal.ai virtual try-on | 5/min/user | `virtual_try_on_generations` |
-
-### Rate Limiting
-
-Rate limiting uses a fixed-window Upstash Redis counter pattern:
-
-```typescript
-// _shared/rate-limit.ts (conceptual)
-const key = `rl::${functionName}::${jwtSub}`;
-const limit = getLimit(functionName); // e.g. 30 for gemini-proxy
-
-// Fixed window: reset after 60s
-const count = await redis.incr(key);
-if (count > limit) {
-  await redis.expire(key, 60);
-  throw new Error('Rate limit exceeded');
-}
-```
-
-**Fail-open design**: If Upstash is unavailable or misconfigured, requests pass through. This prevents the rate-limiter from becoming a single point of failure.
+| Function | Purpose | Rate Limit | External Service |
+| --- | --- | --- | --- |
+| `style-chat` | Generative AI stylist chat, `?action=weather`, `?action=resolve-outfit` | 30/min (60/min resolve) | OpenAI `gpt-4o-mini`, Open-Meteo, Supabase DB |
+| `openai-proxy` | Streaming/JSON proxy for `gpt-4o-mini` & `gpt-4o` | 30/min | OpenAI API |
+| `planner-agent` | Step-based outfit planning prompts | 30/min | OpenAI `gpt-4o-mini` |
+| `analyze-cloth-item` | Upload + `remove.bg` + OpenAI Vision clothing analysis | 5/min | Cloudinary, remove.bg, OpenAI `gpt-4o-mini` |
+| `cloth-label-scan` | Care label OCR & symbol extraction | 10/min | OpenAI `gpt-4o-mini` |
+| `remove-bg` | Background removal proxy with multi-key rotation | 10/min | remove.bg API |
+| `virtual-try-on` | Virtual try-on image generation | 5/min | fal.ai (`fashn/tryon/v1.6`) |
+| `cloudinary-signature` | SHA-1 upload/destroy signature generator | 20/min | Cloudinary |
+| `delete-account` | Deletes authenticated user via Supabase Admin API | — | Supabase Auth Admin |
+| `gemini-proxy` | Legacy Gemini `generateContent` proxy (currently unused by client) | 30/min | Google Gemini API |
 
 ---
 
-## State Management
+## State Management & Local Persistence
 
-### Zustand v5
+Look AI uses **Zustand v5** (`zustand`) with user-scoped persistence in `src/shared/storage/namespacedStorage.ts` (note: MMKV is not used).
 
-Look AI uses Zustand for global state with `expo-secure-store` persistence for sensitive data.
-
-```typescript
-// Example store pattern
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import * as SecureStore from 'expo-secure-store';
-
-interface AuthStore {
-  userId: string | null;
-  nickname: string | null;
-  setAuth: (data: { userId: string; nickname: string }) => void;
-  clearAuth: () => void;
-}
-
-export const useAuthStore = create<AuthStore>()(
-  persist(
-    (set) => ({
-      userId: null,
-      nickname: null,
-      setAuth: (data) => set(data),
-      clearAuth: () => set({ userId: null, nickname: null }),
-    }),
-    {
-      name: 'auth-storage',
-      storage: {
-        setItem: SecureStore.setItemAsync,
-        getItem: SecureStore.getItemAsync,
-        removeItem: SecureStore.removeItemAsync,
-      },
-    }
-  )
-);
-```
-
-### Supabase Cached Fetch Layer
-
-The `shared/supabase/use-supabase-query.ts` provides:
-
-- **30-second module-level cache**: identical queries within 30s share one network call
-- **In-flight dedup**: if 5 components mount and request the same query, only 1 HTTP request fires
-- **Optimistic updates**: mutations update cache immediately, then sync with server
+- **`namespacedAsyncStorage`** (`@react-native-async-storage/async-storage`): Persists `useUserWardrobeStore`, `useStreakStore`, `useUserOutfitsStore`, `useScanHistoryStore`, `useOutfitAnalysisStore`, `useSocialStore`, `useStyleChatHistory`, and Supabase Auth sessions.
+- **`namespacedSecureStorage`** (`expo-secure-store`): Persists `useOnboardingState` (age, height, gender, body type, nickname, username, style preferences) and per-user `onboarding_complete_${uid}` flags.
+- **Account Isolation**: Every persisted key is prefixed with `${userId}_` (`anonymous_` when signed out). Signing out or switching users resets and rehydrates all registered stores via `syncStoresWithUser()`.
 
 ---
 
-## Auth Flow
+## Image & Media Pipeline
 
-```
-┌──────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐
-│   Clerk  │────▶│  Expo    │────▶│  Supabase │────▶│  PostgreSQL│
-│   (Auth) │     │  Client  │     │  Client  │     │  (RLS)   │
-└──────────┘     └──────────┘     └──────────┘     └──────────┘
+```text
+Camera/Gallery ─▶ remove.bg (key rotation) ─▶ Cloudinary Signed Upload (eager 160x160 & 512px) ─▶ CDN URL in DB
 ```
 
-1. **Clerk** handles authentication (Google SSO, email OTP, passwordless)
-2. Clerk issues a JWT with the user's `sub` claim
-3. The Supabase client injects this JWT via the `accessToken` callback in `src/shared/supabase/client.ts`
-4. Supabase RLS policies use `(auth.jwt() ->> 'sub')::text` to match against `user_id` columns
-5. **No Supabase `auth.users` records exist** — auth is entirely Clerk-side
-
-### JWT Injection
-
-```typescript
-// src/shared/supabase/client.ts (conceptual)
-import { createClient } from '@supabase/supabase-js';
-import * as Clerk from '@clerk/clerk-expo';
-
-const supabase = createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY,
-  {
-    accessToken: async () => {
-      const { getToken } = await Clerk.getAuth();
-      return getToken({ template: 'supabase' });
-    },
-  }
-);
-```
+1. **Capture**: `expo-camera` and `expo-image-picker` (supports multi-select up to 5 images for `batch-scan`).
+2. **Background Removal**: `remove-bg` / `analyze-cloth-item` removes garment backgrounds as transparent PNGs.
+3. **Cloudinary Hosting & Transforms (`src/shared/cloudinary/`)**: Uploads via `cloudinary-signature` (or `expo-crypto` SHA-1) with eager transforms (`w_160,h_160` + `w_512`) and serves context-sized URLs (`micro` 80px, `thumbnail` 160px, `card` 512px, `vision` 768px, `full` 1024px, `share` 1200px) with `q_auto,f_auto`.
+4. **Supabase Storage Buckets**:
+   - `try-on-uploads`: Stores person and garment images for fal.ai Virtual Try-On.
+   - `full-length-pics`: Stores onboarding full-length photos.
+   Both buckets enforce a 10 MB limit and `image/*` MIME types (`20260810180000`).
+5. **Collage & Export**: `create-outfit.tsx` uses `react-native-view-shot` (`captureRef`), `expo-media-library`, and `expo-sharing`.
 
 ---
 
-## Image Pipeline
+## Weather, Location & Device Context
 
-### Upload Flow
+- **Open-Meteo (`useWeatherStore` & `_shared/weather.ts`)**: Free forecast & geocoding APIs with no API key required. Client fetches GPS via `expo-location`, caches for 10 minutes, maps WMO codes, and computes the 0–100 **Comfort Score** (`temp` weight `0.5`, `humidity` weight `0.3`, `wind` weight `0.2`).
+- **Device Calendar (`UpcomingEvents.tsx`)**: Reads local/synced calendar events via `expo-calendar` to surface contextual outfit ideas.
 
-```
-Camera/Gallery → remove.bg (bg removal) → Cloudinary (hosting) → DB (Cloudinary URL)
-```
+---
 
-1. **Capture**: User captures or selects an image via `expo-image-picker`
-2. **Background removal** (optional): Image sent to `remove-bg` edge function → get clean URL
-3. **Cloudinary upload**: Signed upload via `cloudinary-signature` edge function
-4. **Storage**: Cloudinary CDN URL stored in DB (`wardrobe_items.image_url`, etc.)
+## Analytics, AI Usage & Error Handling
 
-### Storage Buckets
+- **Mixpanel (`src/shared/telemetry/mixpanel.ts`)**: `mixpanel-react-native` initialized in pure-JS mode backed by `AsyncStorage` (`EXPO_PUBLIC_MIXPANEL_TOKEN`), tracking typed product events, screen views, and user IDs (`identifyUser` / `resetUser`). (Sentry, PostHog, and Firebase Analytics have been removed.)
+- **AI Usage Telemetry (`src/shared/telemetry/ai-usage.ts`)**: `trackAiUsage()` writes append-only records to `ai_usage_events` and emits `ai_usage_tracked` to Mixpanel. Profile screens (`useAiUsage`, `useAiUsageHistory`, `ai-usage/[feature].tsx`) query `get_ai_usage_summary` and `get_ai_usage_history` RPCs.
+- **Error Boundaries & Network Normalization**: `AppErrorBoundary`, `useErrorStore`, and `ErrorStateView` (`src/shared/ui/ErrorStateView.tsx`) catch UI crashes, offline states, and 5xx outages. Outgoing HTTP calls use `src/shared/api/http.ts` (`request()` with timeouts, exponential backoff, and `ApiError` normalization).
 
-| Bucket | Public | Content | Policy |
-|--------|--------|---------|--------|
-| `try-on-uploads` | ✅ | VTO garment/model uploads | Authenticated INSERT only (10MB, image/*) |
-| `full-length-pics` | ✅ | Onboarding photos | Created live, 10MB limit |
+---
 
-All other images are hosted on **Cloudinary**.
+## Notifications & Audio Feedback
+
+- **Push Notifications**: Firebase Cloud Messaging (`@react-native-firebase/app`, `@react-native-firebase/messaging`, `google-services.json`) registers `fcm_token` on `user_profiles` (`src/shared/notifications/firebase-service.ts`).
+- **Foreground & Local Reminders**: `expo-notifications` displays foreground FCM messages and schedules local day-before / morning-of outfit reminders (`planner-notifications.ts`).
+- **Chime & Haptics**: `useAnalysisCompleteNotification()` (`src/shared/notifications/notification-service.ts`) plays `assets/sounds/analysis-complete.wav` via `expo-audio` and triggers success haptics via `expo-haptics`.
+
+---
+
+## Monetization (RevenueCat)
+
+- **SDK**: `react-native-purchases` + `react-native-purchases-ui` (`src/features/payments/model/useRevenueCat.ts`).
+- **Entitlements & Limits**: Checks the `"pro"` entitlement and enforces tier limits in `usePremiumLimits.ts` (`FREE_WARDROBE_LIMIT = 50`, `PRO_WARDROBE_LIMIT = 200`, `CLOTH_LABEL_LIMIT = 20`, `FIT_CHECK_LIMIT = 20`), gating Virtual Try-On and unlimited scans.
 
 ---
 
 ## Realtime Architecture
 
-### Singleton Channel Pattern
+### Singleton Channel Pattern (`src/shared/realtime/manager.ts`)
 
-Look AI uses a **single Realtime channel per (user, table) pair** to avoid subscription fan-out:
+`subscribeToTable()` maintains at most **one** `postgres_changes` channel per `(userId, table)` pair and multiplexes handlers across screens:
 
-```typescript
-// shared/realtime/manager.ts (conceptual)
-const channels = new Map<string, RealtimeChannel>();
-
-export function getChannel(user_id: string, table: string) {
-  const key = `${user_id}:${table}`;
-  if (!channels.has(key)) {
-    channels.set(key, supabase
-      .channel(`${key}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table }, handler)
-      .subscribe()
-    );
-  }
-  return channels.get(key)!;
-}
-```
-
-### What's Subscribed
-
-- `notifications` — new/updated notifications for the current user
-- `wardrobe_items` — wardrobe changes (for sync across devices)
-
-### What's NOT Subscribed
-
-- `community_posts` — intentionally excluded. A public feed would fan out to every subscriber, causing unbounded load. The feed is pull-to-refresh + paginated instead.
+- **Subscribed tables**: `notifications` and `wardrobe_items`.
+- **Intentionally excluded**: `community_posts` (uses pull-to-refresh + pagination + optimistic UI updates to avoid broadcast fan-out across users).
 
 ---
 
 ## Security Model
 
-### Defense in Depth
-
-1. **Clerk Auth**: Identity verification, session management, JWT issuance
-2. **Supabase RLS**: Row-level access control — every query is filtered by user identity
-3. **Edge Function Rate Limiting**: Upstash Redis fixed-window counters per user
-4. **Storage Policies**: Bucket-level upload limits (10MB, image/* only)
-5. **SECURITY DEFINER Triggers**: Reaction/notification triggers run with elevated privileges but are pinned with `SET search_path = ''` and have `EXECUTE` revoked from PUBLIC/anon
-6. **Input Validation**: All edge functions validate inputs before processing
-
-### Removed / Deprecated Features
-
-- **`verify-purchase` / `billing-webhook` edge functions**: Deleted — they only wrote to dropped billing tables
-- **Billing tables** (`entitlements`, `purchase_tokens`, `billing_events`): Dropped, replaced by RevenueCat
-- **Legacy RLS policies with `auth.uid()`**: Removed — incompatible with Clerk text user IDs
-- **Community feed Realtime**: Removed — replaced by pull-to-refresh + pagination
+1. **Supabase Auth JWTs**: All 10 Edge Functions enforce `verify_jwt = true` in `supabase/config.toml` and verify a non-anon user `sub` via `getUserIdFromJwt()`.
+2. **PostgreSQL RLS**: Every user-owned table uses `(auth.jwt() ->> 'sub')::text = user_id::text` (or parent `EXISTS`).
+3. **Server-Side Secrets**: `OPENAI_API_KEY`, `REMOVEBG_API_KEY`, `FAL_KEY`, `CLOUDINARY_API_SECRET`, `UPSTASH_REDIS_REST_*`, and `SUPABASE_SERVICE_ROLE_KEY` live in Supabase Secrets (`env.ts` performs a runtime check against secret prefixes leaking into client `Config`).
+4. **Rate Limiting**: Fixed-window fail-open Upstash Redis counters (`5–60 req/min/user` depending on function cost).
+5. **Hardened Triggers & RPCs**: `SECURITY DEFINER` functions pin `search_path` and revoke `anon`/`PUBLIC` execution.
 
 ---
 
-## Performance Optimizations
+## Performance Optimizations & Scalability
 
-### Client-Side
-
-- **Cached fetch layer**: 30s TTL + in-flight dedup
-- **Singleton Realtime**: One channel per (user, table)
-- **Bounded reads**: All list queries are paginated or `.limit()`-ed
-- **Cold-start bootstrap**: Avatar/FCM syncs run once per session, not on every mount
-- **Write amplification removed**: `user_profiles` upsert runs once per session, not before every wardrobe write
-
-### Server-Side
-
-- **Indexes on all hot paths**: See §5 Indexes in DATABASE.md
-- **Realtime publication limited**: Only `notifications` + `wardrobe_items` are published
-- **Edge functions rate-limited**: 5-30 requests/minute per user depending on function cost
-- **Storage hardened**: 10MB limit, image/* MIME types only, authenticated uploads for sensitive buckets
-
----
-
-## Scalability Ceiling
-
-At 10k truly-concurrent users, the primary bottleneck is **Supabase compute capacity**, not the app design. The load test (`scripts/loadtest/k6-load-test.js`) simulates the real request mix and identifies the breaking point.
-
-**What the app design handles well:**
-- Client request reduction (caching, dedup, bounded reads)
-- Server-side index optimization
-- Rate-limited edge functions (prevents expensive API abuse)
-
-**What needs platform upgrade at scale:**
-- Supabase compute/plan for PostgREST throughput
-- Database connection pool sizing
-- Edge function concurrency limits
-
-See `scripts/loadtest/README.md` for running the load test against a dev branch.
+- **Client**: 30s query caching + in-flight dedup, `FlashList` virtualization, Cloudinary eager transforms + responsive URL sizing, deferred startup tasks (`InteractionManager`), 60s-throttled foreground connectivity probes, and bounded `.range()` / `.limit()` reads.
+- **Server**: Composite hot-path indexes (`20260810170000`, `20260831000000`, `20260831220000`), minimal Realtime publication (`user_profiles`, `notifications`, `wardrobe_items`), and prompt-prefix caching (`prompt_cache_key`) in `style-chat`.
+- **Load Testing**: `scripts/loadtest/k6-load-test.js` benchmarks PostgREST & RLS throughput against a Supabase dev branch.

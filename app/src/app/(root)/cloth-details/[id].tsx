@@ -2,7 +2,7 @@ import {
   useUserWardrobeStore,
   setWardrobeStoreUserId,
 } from "@/features/wardrobe/model/user-wardrobe-store";
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth } from "@/shared/auth";
 import {
   OCCASIONS,
   Occasion,

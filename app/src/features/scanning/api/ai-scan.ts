@@ -6,7 +6,6 @@
 import { cloudinaryUrl } from "@/shared/cloudinary/transform";
 import { supabase } from "@/shared/supabase/client";
 import { trackAiUsage } from "@/shared/telemetry/ai-usage";
-import { captureFeatureError } from "@/shared/telemetry/sentry";
 import * as FileSystem from "expo-file-system";
 
 
@@ -432,8 +431,6 @@ export async function analyzeMultiClothingWardrobe(
     });
     return parseJson(jsonText, null);
   } catch (err: any) {
-    const isTimeout = err.message?.toLowerCase().includes('timeout');
-    captureFeatureError(err, 'wardrobe', 'ai_outfit_recommendation', isTimeout ? 'ai_timeout' : 'ai_generation_failed');
     console.error("[analyzeMultiClothingWardrobe] Error:", err);
     return null;
   }

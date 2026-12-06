@@ -37,6 +37,7 @@ app/ios/
 .env.development
 !.env.example
 !*/.env.example
+client_secret_*.json
 
 # OS & IDE
 .DS_Store

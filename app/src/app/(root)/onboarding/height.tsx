@@ -3,9 +3,9 @@ import { ContinueButton } from "@/features/onboarding/ui/onboarding/ContinueButt
 import { HeightPicker } from "@/features/onboarding/ui/onboarding/HeightPicker";
 import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
 import { useSupabase } from "@/shared/supabase/use-supabase";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 import { router, useLocalSearchParams } from "expo-router";
-import analytics from "@/shared/telemetry/analytics";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { Text, View } from "react-native";
 
 export default function HeightScreen() {
@@ -32,7 +32,7 @@ export default function HeightScreen() {
       </View>
       <ContinueButton
         onPress={async () => {
-          analytics().logEvent("onboarding_step_completed", { step: "height" });
+          mixpanelAnalytics.captureEvent("onboarding_step_completed", { step: "height" });
           if (fromProfile === "true") {
             if (user) await completeOnboarding(user.id, supabase);
             router.back();

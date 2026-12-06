@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { fetchSupabaseRows } from "@/shared/supabase/use-supabase-query";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 import { useUserOutfitsStore } from "@/features/outfits/model/user-outfits-store";
 import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-store";
 

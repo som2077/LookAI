@@ -1,6 +1,6 @@
 import { useStreakStore } from "@/features/streaks/model/useStreakStore";
 import { useSupabase } from "@/shared/supabase/use-supabase";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 import { Stack } from "expo-router";
 import { useEffect, useRef } from "react";
 import { AppState, InteractionManager } from "react-native";

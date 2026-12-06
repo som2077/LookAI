@@ -5,7 +5,7 @@ import WeatherCard, { WeatherData } from "@/features/ai-styling/ui/WeatherCard";
 import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-store";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { trackAiUsage } from "@/shared/telemetry/ai-usage";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { IconArrowLeft, IconSend } from "@tabler/icons-react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";

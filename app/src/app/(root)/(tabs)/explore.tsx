@@ -1,6 +1,6 @@
 import { useCommunityPosts } from "@/features/social/api/useCommunityPosts";
 import { useNotifications } from "@/features/social/api/useNotifications";
-import { posthogAnalytics } from "@/shared/telemetry/posthog";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
 import { FlashList } from "@shopify/flash-list";
 import {
@@ -89,7 +89,7 @@ const TextInput = (props: any) => {
 };
 
 import { useOnboardingState } from "@/features/onboarding/model/onboarding-store";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 import { LinearGradient } from "expo-linear-gradient";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -1317,7 +1317,7 @@ function FeedTab() {
 
 export default function ExploreScreen() {
   React.useEffect(() => {
-    posthogAnalytics.captureEvent("explore_viewed");
+    mixpanelAnalytics.captureEvent("explore_viewed");
   }, []);
   return (
     <SwipeTabWrapper tabIndex={2}>

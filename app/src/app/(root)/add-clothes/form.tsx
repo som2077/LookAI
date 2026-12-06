@@ -3,7 +3,7 @@ import { ScanningOverlay } from "@/features/scanning/ui/ScanningOverlay";
 import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-store";
 import { usePremiumLimits } from "@/features/payments/model/usePremiumLimits";
 import { useStreakSync } from "@/features/streaks/api/useStreakSync";
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth } from "@/shared/auth";
 import {
   IconArrowLeft,
   IconChevronDown,

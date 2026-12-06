@@ -24,7 +24,7 @@ import {
   useWeatherStore,
   type WeatherData,
 } from "@/features/weather/model/weather-store";
-import { posthogAnalytics } from "@/shared/telemetry/posthog";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { AddClothesCTA } from "@/shared/ui/AddClothesCTA";
 import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
 import { CalendarPlanBanner } from "@/shared/ui/CalendarPlanBanner";
@@ -176,7 +176,7 @@ const HomeCard = React.memo(function HomeCard({
 
 export default function HomeScreen() {
   React.useEffect(() => {
-    posthogAnalytics.captureEvent("home_viewed");
+    mixpanelAnalytics.captureEvent("home_viewed");
   }, []);
 
   const { canAddWardrobe, wardrobeCount, wardrobeLimit } = usePremiumLimits();

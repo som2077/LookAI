@@ -7,7 +7,7 @@ import {
 import { Image as ExpoImage } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import analytics from "@/shared/telemetry/analytics";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import React, { useCallback, useEffect } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -24,7 +24,7 @@ export default function AddClothesSuccessScreen() {
 
 
   useEffect(() => {
-    analytics().logEvent("cloth_added", { category: params.category || "Item" });
+    mixpanelAnalytics.captureEvent("cloth_added", { category: params.category || "Item" });
   }, []);
 
   const goHome = useCallback(() => {

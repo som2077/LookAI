@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSupabase } from "@/shared/supabase/use-supabase";
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth } from "@/shared/auth";
 import type { AiFeatureKey } from "@/shared/telemetry/ai-usage";
 
 export interface AiUsageSummary {

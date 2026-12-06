@@ -8,16 +8,16 @@ This repository is the **official monorepo** containing both the mobile client a
 
 ## 📦 Monorepo Structure
 
-```
+```text
 LookAI/
-├── app/       # Cross-platform Mobile App (React Native, Expo, NativeWind, Supabase)
-└── website/   # Marketing Landing Page & Web Portal (Next.js, Tailwind CSS, TypeScript)
+├── app/       # Cross-platform Mobile App (Expo SDK 54, React Native, NativeWind, Supabase, OpenAI)
+└── website/   # Marketing Landing Page & Web Portal (Next.js 16, React 19, Tailwind CSS v4, TypeScript)
 ```
 
 | Sub-Project | Description | Tech Stack |
 | :--- | :--- | :--- |
-| [**`app/`**](./app) | Production Mobile Application (iOS & Android) | Expo SDK, React Native, NativeWind, Supabase, RevenueCat |
-| [**`website/`**](./website) | Marketing Landing Page & Web Presence | Next.js (App Router), React, Tailwind CSS, TypeScript |
+| [**`app/`**](./app) | Production Mobile Application (iOS & Android) | Expo SDK 54, React Native 0.81.5, Expo Router v6, NativeWind v4, Zustand v5, Supabase (Auth, Postgres, Storage, Realtime, Edge Functions), OpenAI (`gpt-4o-mini` / `gpt-4o`), fal.ai, remove.bg, Cloudinary, Open-Meteo, RevenueCat, Mixpanel, Firebase Cloud Messaging |
+| [**`website/`**](./website) | Marketing Landing Page & Web Presence | Next.js 16 (App Router), React 19, Tailwind CSS v4, TypeScript, GSAP, OGL, shadcn/ui |
 
 ---
 
@@ -28,10 +28,10 @@ LookAI/
 ```bash
 cd app
 npm install
-npx expo start
+npm run dev
 ```
 
-*Refer to [`app/README.md`](./app/README.md) for environment variables, Supabase setup, and mobile build instructions.*
+*Refer to [`app/README.md`](./app/README.md) for the full tech stack, environment variables, Supabase setup, and mobile build instructions.*
 
 ### 2. Marketing Website (`website/`)
 

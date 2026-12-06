@@ -14,7 +14,6 @@ import {
   View,
 } from "react-native";
 import { create } from "zustand";
-import * as Sentry from "@sentry/react-native";
 
 // ─── Zustand Error Store ──────────────────────────────────────────────────────
 
@@ -195,9 +194,7 @@ export function ErrorStateView({ onRetry }: { onRetry: () => Promise<void> }) {
 interface BoundaryProps {
   children: ReactNode;
   /**
-   * Optional screen name to attach to the Sentry tag. Defaults to
-   * "AppErrorBoundary". Use this when wrapping a specific screen so the
-   * crash report can be filtered by screen in Sentry.
+   * Optional screen name label for contextual error logging.
    */
   screen?: string;
 }
@@ -219,17 +216,6 @@ export class AppErrorBoundary extends Component<BoundaryProps, BoundaryState> {
 
   public componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     const screenTag = this.props.screen ?? "AppErrorBoundary";
-    // Report to Sentry with component stack context
-    Sentry.withScope((scope) => {
-      scope.setTag("errorBoundary", screenTag);
-      scope.setTag("screen", screenTag);
-      scope.setExtras({
-        componentStack: errorInfo.componentStack,
-        errorBoundary: true,
-      });
-      Sentry.captureException(error);
-    });
-
     console.error(
       `Uncaught runtime error in ${screenTag}:`,
       error,

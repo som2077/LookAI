@@ -1,8 +1,7 @@
-import analytics from "@/shared/telemetry/analytics";
-import { posthogAnalytics } from "@/shared/telemetry/posthog";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Text, View, TouchableOpacity } from "react-native";
 import { useOnboardingState } from "@/features/onboarding/model/onboarding-store";
@@ -35,10 +34,9 @@ export default function SetupAccountScreen() {
     
     const success = await completeOnboarding(user.id, supabase, user.imageUrl);
     if (success) {
-      analytics().logEvent("onboarding_completed");
-      posthogAnalytics.captureEvent("onboarding_completed", { 
+      mixpanelAnalytics.captureEvent("onboarding_completed", {
         photo_count: 0,
-        total_steps: 3
+        total_steps: 3,
       });
       router.replace("/(root)/(tabs)" as never);
     }

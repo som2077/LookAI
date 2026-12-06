@@ -3,7 +3,7 @@ import {
   fetchSupabaseRows,
   invalidateSupabaseCache,
 } from "@/shared/supabase/use-supabase-query";
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth } from "@/shared/auth";
 import { useCallback, useEffect, useState } from "react";
 
 export type UserProfile = {

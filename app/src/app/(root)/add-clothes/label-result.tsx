@@ -5,7 +5,7 @@ import { saveLabelToDatabase } from "@/features/scanning/api/save-label";
 import { useScanHistoryStore } from "@/features/scanning/model/scan-history-store";
 import { useSavedStore } from "@/features/wardrobe/model/saved-store";
 import { useSupabase } from "@/shared/supabase/use-supabase";
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth } from "@/shared/auth";
 import {
   IconAlertTriangle,
   IconArrowLeft,

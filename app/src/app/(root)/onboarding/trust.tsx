@@ -1,7 +1,7 @@
 import { useOnboardingState } from "@/features/onboarding/model/onboarding-store";
 import { ContinueButton } from "@/features/onboarding/ui/onboarding/ContinueButton";
 import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
-import analytics from "@/shared/telemetry/analytics";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { ResizeMode, Video } from "expo-av";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
@@ -14,7 +14,7 @@ export default function TrustScreen() {
   const { error } = useOnboardingState();
 
   const handleContinue = () => {
-    analytics().logEvent("onboarding_step_completed", { step: "trust" });
+    mixpanelAnalytics.captureEvent("onboarding_step_completed", { step: "trust" });
     router.push("/(root)/onboarding/setup-account" as never);
   };
 

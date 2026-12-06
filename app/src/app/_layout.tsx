@@ -12,17 +12,14 @@ import {
 } from "@/shared/notifications/firebase-service";
 import { syncStoresWithUser } from "@/shared/storage/namespacedStorage";
 import { useSupabase } from "@/shared/supabase/use-supabase";
-import analytics from "@/shared/telemetry/analytics";
-import { getNavigationIntegration, initSentry, Sentry } from "@/shared/telemetry/sentry";
-import { initPostHog, posthogAnalytics } from "@/shared/telemetry/posthog";
+import { AuthProvider, useAuth, useUser } from "@/shared/auth";
+import { initMixpanel, mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import {
   AppErrorBoundary,
   ErrorStateView,
   useErrorStore,
 } from "@/shared/ui/ErrorStateView";
 import { ToastProvider } from "@/shared/ui/Toast";
-import { ClerkProvider, useAuth, useUser } from "@clerk/clerk-expo";
-import { tokenCache } from "@clerk/clerk-expo/token-cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useFonts } from "expo-font";
 import * as NavigationBar from "expo-navigation-bar";
@@ -43,15 +40,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import "../../global.css";
 
-// Initialize Sentry and PostHog before any component renders
-initSentry();
-initPostHog();
-
-const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
-
-if (!publishableKey) {
-  throw new Error("Add your Clerk Publishable Key to the .env file");
-}
+// Initialize Mixpanel telemetry before any component renders
+void initMixpanel();
 
 // Guard avatar + FCM bootstrap sync so the client-identity swap in useSupabase()
 // (which recreates the client after init) can't double-fire them per session.
@@ -102,26 +92,12 @@ const RootNavigator = memo(function RootNavigator() {
     return () => handle.cancel();
   }, []);
 
-  // Firebase & PostHog screen tracking
+  // Mixpanel screen tracking
   useEffect(() => {
     if (pathname) {
-      analytics().logScreenView({
-        screen_name: pathname,
-        screen_class: pathname,
-      });
-      posthogAnalytics.screen(pathname);
+      mixpanelAnalytics.screen(pathname);
     }
   }, [pathname]);
-
-  // Sentry Navigation Tracking
-  useEffect(() => {
-    if (navigationRef.current) {
-      const integration = getNavigationIntegration() as any;
-      if (integration?.registerNavigationContainer) {
-        integration.registerNavigationContainer(navigationRef);
-      }
-    }
-  }, [navigationRef]);
 
   const loadOnboardingStatus = useCallback(
     async (uid: string, client: SupabaseClient) => {
@@ -162,16 +138,12 @@ const RootNavigator = memo(function RootNavigator() {
     [],
   );
 
-  // Firebase User Identification + Sentry & PostHog User Context
+  // Mixpanel User Context
   useEffect(() => {
     if (userId) {
-      analytics().setUserId(userId);
-      Sentry.setUser({ id: userId });
-      posthogAnalytics.identifyUser(userId);
+      mixpanelAnalytics.identifyUser(userId);
     } else {
-      analytics().setUserId(null);
-      Sentry.setUser(null);
-      posthogAnalytics.resetUser();
+      mixpanelAnalytics.resetUser();
     }
   }, [userId]);
 
@@ -337,12 +309,13 @@ const RootNavigator = memo(function RootNavigator() {
     if (!navigationRef.current?.isReady()) return;
 
     const inAuth = segments[0] === "(auth)";
+    const inAuthCallback = segments[0] === "auth";
     const inRoot = segments[0] === "(root)";
     const inOnboarding =
       inRoot && (segments as string[]).includes("onboarding");
 
     if (!isSignedIn) {
-      if (!inAuth) {
+      if (!inAuth && !inAuthCallback) {
         router.replace("/(auth)/sign-in");
       }
       return;
@@ -502,7 +475,7 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView className="flex-1">
-      <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
+      <AuthProvider>
         <SafeAreaProvider>
           <StatusBar style="dark" />
           <OnboardingProvider>
@@ -513,7 +486,7 @@ export default function RootLayout() {
             </AppErrorBoundary>
           </OnboardingProvider>
         </SafeAreaProvider>
-      </ClerkProvider>
+      </AuthProvider>
     </GestureHandlerRootView>
   );
 }

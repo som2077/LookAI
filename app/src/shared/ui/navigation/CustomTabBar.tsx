@@ -1,4 +1,4 @@
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 import type { MaterialTopTabBarProps } from "@react-navigation/material-top-tabs";
 import {
   IconCompass,

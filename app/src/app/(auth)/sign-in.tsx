@@ -1,9 +1,8 @@
-import { useSSO } from "@clerk/clerk-expo";
+import { completeOAuthFromUrl } from "@/shared/auth/oauth";
+import { supabase } from "@/shared/supabase/client";
 import MaskedView from "@react-native-masked-view/masked-view";
-import { IconMailFilled } from "@tabler/icons-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Linking from "expo-linking";
-import { Href, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -28,16 +27,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 WebBrowser.maybeCompleteAuthSession();
 
 const getErrorMessage = (error: unknown) => {
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "errors" in error &&
-    Array.isArray((error as any).errors) &&
-    (error as any).errors[0]?.message
-  ) {
-    const firstError = (error as any).errors[0];
-    const field = firstError.meta?.paramName;
-    return field ? `${field} ${firstError.message}` : firstError.message;
+  if (error instanceof Error && error.message) {
+    return error.message;
   }
   return "Google sign-in failed. Please try again.";
 };
@@ -85,8 +76,6 @@ const SLIDES = [
 const { width: PAGE_WIDTH } = Dimensions.get("window");
 
 export default function SignIn() {
-  const { startSSOFlow } = useSSO();
-  const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const carouselRef = useRef<CarouselRef>(null);
   const [error, setError] = useState("");
@@ -123,21 +112,32 @@ export default function SignIn() {
     setIsLoading(true);
     setError("");
     try {
-      const redirect = Linking.createURL("/", { scheme: "look-ai" });
-      const { createdSessionId, setActive, authSessionResult } =
-        await startSSOFlow({
-          strategy: "oauth_google",
-          redirectUrl: redirect,
-        });
+      const redirectTo = Linking.createURL("auth/callback", { scheme: "look-ai" });
+      const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo,
+          skipBrowserRedirect: true,
+        },
+      });
 
-      if (authSessionResult?.type === "cancel") return;
+      if (oauthError || !data?.url) {
+        setError(oauthError?.message || "Google sign-in could not be started.");
+        return;
+      }
 
-      if (!createdSessionId) {
+      const authResult = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+      if (authResult.type !== "success" || !authResult.url) {
+        if (authResult.type === "cancel" || authResult.type === "dismiss") return;
         setError("Google sign-in could not be completed.");
         return;
       }
 
-      await setActive?.({ session: createdSessionId });
+      const result = await completeOAuthFromUrl(authResult.url);
+      if (!result.ok) {
+        setError(result.error || "Google sign-in could not be completed.");
+        return;
+      }
       // Navigation is handled by _layout.tsx's auth useEffect:
       // - New user  → onboardingComplete = false → /(root)/onboarding
       // - Returning → onboardingComplete = true  → /(root)/(tabs)
@@ -287,18 +287,6 @@ export default function SignIn() {
                 </Text>
               </>
             )}
-          </TouchableOpacity>
-
-          {/* Email button */}
-          <TouchableOpacity
-            onPress={() => router.push("/(auth)/email" as Href)}
-            disabled={isLoading}
-            className="mt-3 flex-row items-center justify-center rounded-2xl bg-[#1A1827] py-5"
-          >
-            <IconMailFilled size={20} color="white" style={{ marginRight: 8 }} />
-            <Text className="text-base font-semibold text-white">
-              Continue with Email
-            </Text>
           </TouchableOpacity>
 
           {/* Terms */}

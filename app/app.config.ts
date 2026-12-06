@@ -100,14 +100,6 @@ const config: ExpoConfig = {
     ],
     "@react-native-firebase/app",
     "@react-native-firebase/messaging",
-    [
-      "@sentry/react-native/expo",
-      {
-        organization: process.env.SENTRY_ORG || "",
-        project: process.env.SENTRY_PROJECT || "",
-        authToken: process.env.SENTRY_AUTH_TOKEN || "",
-      },
-    ],
   ],
 
   experiments: {

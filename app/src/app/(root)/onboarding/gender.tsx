@@ -3,8 +3,8 @@ import { useOnboardingState } from "@/features/onboarding/model/onboarding-store
 import { ContinueButton } from "@/features/onboarding/ui/onboarding/ContinueButton";
 import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
 import { useSupabase } from "@/shared/supabase/use-supabase";
-import analytics from "@/shared/telemetry/analytics";
-import { useUser } from "@clerk/clerk-expo";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
+import { useUser } from "@/shared/auth";
 import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
 import { IconGenderMale, IconGenderFemale } from "@tabler/icons-react-native";
@@ -35,7 +35,7 @@ export default function GenderScreen() {
   const { supabase } = useSupabase();
   const { gender, setGender, completeOnboarding } = useOnboardingState();
   const handleContinue = useCallback(async () => {
-    analytics().logEvent("onboarding_step_completed", { step: "gender" });
+    mixpanelAnalytics.captureEvent("onboarding_step_completed", { step: "gender" });
     if (!gender) return;
 
     if (fromProfile === "true") {

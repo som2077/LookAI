@@ -2,11 +2,11 @@ import { useOnboardingState } from "@/features/onboarding/model/onboarding-store
 import { ContinueButton } from "@/features/onboarding/ui/onboarding/ContinueButton";
 import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
 import { useSupabase } from "@/shared/supabase/use-supabase";
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@/shared/auth";
 import * as Haptics from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { IconActivity, IconBook, IconBriefcase, IconCamera, IconCloud, IconCoffee, IconCpu, IconDisc, IconFeather, IconFlame, IconDiamond, IconEyeglass, IconGlass, IconMaximize, IconMinus, IconMoon, IconScissors, IconSearch, IconShirt, IconSnowflake, IconSparkles, IconSun, IconTent, IconUmbrella } from "@tabler/icons-react-native";
-import analytics from "@/shared/telemetry/analytics";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import React, { useCallback } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
@@ -120,7 +120,7 @@ export default function StylePreferenceScreen() {
     useOnboardingState();
 
   const handleContinue = useCallback(async () => {
-    analytics().logEvent("onboarding_step_completed", { step: "style-preference" });
+    mixpanelAnalytics.captureEvent("onboarding_step_completed", { step: "style-preference" });
     if (stylePreferences.length !== 5) return;
 
     if (fromProfile === "true") {

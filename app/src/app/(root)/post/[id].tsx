@@ -58,10 +58,10 @@ export default function PostDetailScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: "#FFFFFF" }}
+      style={{ flex: 1, backgroundColor: "#000000" }}
       edges={["top"]}
     >
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 100 }}
@@ -90,12 +90,14 @@ export default function PostDetailScreen() {
                 width: 40,
                 height: 40,
                 borderRadius: 15,
-                backgroundColor: "rgba(255,255,255,0.7)",
+                backgroundColor: "rgba(22, 24, 28, 0.78)",
+                borderWidth: 1,
+                borderColor: "rgba(255, 255, 255, 0.16)",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <IconChevronLeft color="#000000" size={28} />
+              <IconChevronLeft color="#FFFFFF" size={28} />
             </Pressable>
           </View>
         </View>
@@ -116,12 +118,12 @@ export default function PostDetailScreen() {
               onPress={handleLikePress}
             >
               <IconHeart
-                color={isLiked ? "#E60023" : "#1D1A27"}
-                fill={isLiked ? "#E60023" : "transparent"}
+                color={isLiked ? "#F4212E" : "#E7E9EA"}
+                fill={isLiked ? "#F4212E" : "transparent"}
                 size={24}
                 strokeWidth={2.5}
               />
-              <Text style={{ fontWeight: "700", fontSize: 14 }}>
+              <Text style={{ fontWeight: "700", fontSize: 14, color: "#E7E9EA" }}>
                 {displayedLikes}
               </Text>
             </TouchableOpacity>
@@ -130,28 +132,28 @@ export default function PostDetailScreen() {
               style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
               onPress={handleComment}
             >
-              <IconMessageCircle color="#1D1A27" size={24} strokeWidth={2.5} />
-              <Text style={{ fontWeight: "700", fontSize: 14 }}>133</Text>
+              <IconMessageCircle color="#E7E9EA" size={24} strokeWidth={2.5} />
+              <Text style={{ fontWeight: "700", fontSize: 14, color: "#E7E9EA" }}>133</Text>
             </TouchableOpacity>
 
             <TouchableOpacity onPress={handleShare}>
-              <IconShare color="#1D1A27" size={24} strokeWidth={2.5} />
+              <IconShare color="#E7E9EA" size={24} strokeWidth={2.5} />
             </TouchableOpacity>
 
             <TouchableOpacity onPress={() => setIsOptionsVisible(true)}>
-              <IconDots color="#1D1A27" size={24} strokeWidth={2.5} />
+              <IconDots color="#E7E9EA" size={24} strokeWidth={2.5} />
             </TouchableOpacity>
           </View>
 
           <Pressable
             style={{
-              backgroundColor: "#000000", // Pinterest Red
+              backgroundColor: "#EFF3F4",
               paddingHorizontal: 20,
               paddingVertical: 10,
               borderRadius: 24,
             }}
           >
-            <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 15 }}>
+            <Text style={{ color: "#0F1419", fontWeight: "700", fontSize: 15 }}>
               Save
             </Text>
           </Pressable>
@@ -178,7 +180,7 @@ export default function PostDetailScreen() {
             style={{
               fontWeight: "600",
               fontSize: 13,
-              color: "#1D1A27",
+              color: "#E7E9EA",
               flex: 1,
             }}
             numberOfLines={1}
@@ -201,7 +203,7 @@ export default function PostDetailScreen() {
               flex: 1,
               fontSize: 16,
               fontWeight: "600",
-              color: "#1D1A27",
+              color: "#E7E9EA",
               lineHeight: 24,
             }}
           >
@@ -233,14 +235,16 @@ export default function PostDetailScreen() {
         <View style={{ paddingHorizontal: 16, paddingTop: 20 }}>
           <Pressable
             style={{
-              backgroundColor: "#E2E2E2",
+              backgroundColor: "#16181C",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               width: "100%",
               paddingVertical: 14,
               borderRadius: 24,
               alignItems: "center",
             }}
           >
-            <Text style={{ fontWeight: "700", fontSize: 16, color: "#1D1A27" }}>
+            <Text style={{ fontWeight: "700", fontSize: 16, color: "#E7E9EA" }}>
               Visit Profile
             </Text>
           </Pressable>
@@ -270,7 +274,9 @@ export default function PostDetailScreen() {
           <SafeAreaView
             edges={["bottom"]}
             style={{
-              backgroundColor: "#fff",
+              backgroundColor: "#16181C",
+              borderTopWidth: 1,
+              borderTopColor: "rgba(255, 255, 255, 0.12)",
               borderTopLeftRadius: 30,
               borderTopRightRadius: 30,
               paddingTop: 20,
@@ -285,7 +291,7 @@ export default function PostDetailScreen() {
                   width: 40,
                   height: 5,
                   borderRadius: 3,
-                  backgroundColor: "#E0E0E0",
+                  backgroundColor: "#2F3336",
                 }}
               />
             </View>
@@ -303,7 +309,7 @@ export default function PostDetailScreen() {
                 style={{
                   marginTop: 16,
                   fontSize: 15,
-                  color: "#1D1A27",
+                  color: "#E7E9EA",
                   fontWeight: "600",
                 }}
               >
@@ -315,9 +321,9 @@ export default function PostDetailScreen() {
               <TouchableOpacity
                 style={{ flexDirection: "row", alignItems: "center", gap: 16 }}
               >
-                <IconPin size={24} color="#1D1A27" />
+                <IconPin size={24} color="#E7E9EA" />
                 <Text
-                  style={{ fontSize: 18, fontWeight: "600", color: "#1D1A27" }}
+                  style={{ fontSize: 18, fontWeight: "600", color: "#E7E9EA" }}
                 >
                   Save
                 </Text>
@@ -325,9 +331,9 @@ export default function PostDetailScreen() {
               <TouchableOpacity
                 style={{ flexDirection: "row", alignItems: "center", gap: 16 }}
               >
-                <IconShare size={24} color="#1D1A27" />
+                <IconShare size={24} color="#E7E9EA" />
                 <Text
-                  style={{ fontSize: 18, fontWeight: "600", color: "#1D1A27" }}
+                  style={{ fontSize: 18, fontWeight: "600", color: "#E7E9EA" }}
                 >
                   Share
                 </Text>
@@ -335,9 +341,9 @@ export default function PostDetailScreen() {
               <TouchableOpacity
                 style={{ flexDirection: "row", alignItems: "center", gap: 16 }}
               >
-                <IconDownload size={24} color="#1D1A27" />
+                <IconDownload size={24} color="#E7E9EA" />
                 <Text
-                  style={{ fontSize: 18, fontWeight: "600", color: "#1D1A27" }}
+                  style={{ fontSize: 18, fontWeight: "600", color: "#E7E9EA" }}
                 >
                   IconDownload image
                 </Text>
@@ -345,9 +351,9 @@ export default function PostDetailScreen() {
               <TouchableOpacity
                 style={{ flexDirection: "row", alignItems: "center", gap: 16 }}
               >
-                <IconLayoutGrid size={24} color="#1D1A27" />
+                <IconLayoutGrid size={24} color="#E7E9EA" />
                 <Text
-                  style={{ fontSize: 18, fontWeight: "600", color: "#1D1A27" }}
+                  style={{ fontSize: 18, fontWeight: "600", color: "#E7E9EA" }}
                 >
                   Add to collage
                 </Text>

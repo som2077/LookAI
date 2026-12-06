@@ -7,12 +7,12 @@ import React, { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const BG = "#F5F4F0";
-const CARD_BORDER = "#E0DED8";
-const LABEL_GRAY = "#9CA3AF";
-const BODY_GRAY = "#6B6B70";
-const INK = "#1A1A1A";
-const GREEN = "#1D9E75";
+const BG = "#000000";
+const CARD_BORDER = "#2F3336";
+const LABEL_GRAY = "#71767B";
+const BODY_GRAY = "#8B98A5";
+const INK = "#FFFFFF";
+const GREEN = "#00BA7C";
 
 const OCCASIONS = ["Work", "Casual", "Date Night", "Gym", "Formal", "Party"];
 
@@ -109,7 +109,7 @@ export default function OutfitSuggestionScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: BG }} edges={["top"]}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -124,7 +124,7 @@ export default function OutfitSuggestionScreen() {
               width: 38,
               height: 38,
               borderRadius: 19,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: "#16181C",
               borderWidth: 1,
               borderColor: CARD_BORDER,
               alignItems: "center",
@@ -160,7 +160,9 @@ export default function OutfitSuggestionScreen() {
         <View
           style={{
             marginTop: 24,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: "#16181C",
+            borderWidth: 1,
+            borderColor: CARD_BORDER,
             borderRadius: 16,
             padding: 18,
             flexDirection: "row",
@@ -210,16 +212,16 @@ export default function OutfitSuggestionScreen() {
                   paddingHorizontal: 18,
                   paddingVertical: 10,
                   borderRadius: 100,
-                  backgroundColor: isActive ? GREEN : "#FFFFFF",
+                  backgroundColor: isActive ? "#EFF3F4" : "#16181C",
                   borderWidth: 1,
-                  borderColor: isActive ? GREEN : CARD_BORDER,
+                  borderColor: isActive ? "#EFF3F4" : CARD_BORDER,
                 }}
               >
                 <Text
                   style={{
                     fontSize: 13,
                     fontFamily: "TikTokSans16pt-Medium",
-                    color: isActive ? "#FFFFFF" : "#6B7280",
+                    color: isActive ? "#0F1419" : "#8B98A5",
                   }}
                 >
                   {occasion}
@@ -233,7 +235,7 @@ export default function OutfitSuggestionScreen() {
         <View
           style={{
             marginTop: 20,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: "#16181C",
             borderRadius: 20,
             borderWidth: 1,
             borderColor: CARD_BORDER,
@@ -259,7 +261,7 @@ export default function OutfitSuggestionScreen() {
                 key={block.label}
                 style={{
                   flex: 1,
-                  backgroundColor: "#F7F6F2",
+                  backgroundColor: "#202327",
                   borderRadius: 12,
                   padding: 12,
                   alignItems: "center",
@@ -278,7 +280,7 @@ export default function OutfitSuggestionScreen() {
                   style={{
                     width: "100%",
                     height: 3,
-                    backgroundColor: "#E8E6E0",
+                    backgroundColor: "#2F3336",
                     borderRadius: 100,
                     marginTop: 6,
                     overflow: "hidden",
@@ -333,7 +335,7 @@ export default function OutfitSuggestionScreen() {
                   alignItems: "center",
                   paddingVertical: 12,
                   borderBottomWidth: index < preset.items.length - 1 ? 1 : 0,
-                  borderBottomColor: "#F0EFEA",
+                  borderBottomColor: "#2F3336",
                 }}
               >
                 <View
@@ -371,7 +373,7 @@ export default function OutfitSuggestionScreen() {
                     {item.name}
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color="#C4C2BB" />
+                <Ionicons name="chevron-forward" size={16} color="#536471" />
               </View>
             ))}
           </View>
@@ -381,7 +383,9 @@ export default function OutfitSuggestionScreen() {
         <View
           style={{
             marginTop: 16,
-            backgroundColor: "#F0FAF5",
+            backgroundColor: "rgba(0,186,124,0.12)",
+            borderWidth: 1,
+            borderColor: "rgba(0,186,124,0.3)",
             borderRadius: 16,
             padding: 14,
             flexDirection: "row",
@@ -395,7 +399,7 @@ export default function OutfitSuggestionScreen() {
               flex: 1,
               fontSize: 13,
               fontStyle: "italic",
-              color: GREEN,
+              color: "#E7E9EA",
               fontFamily: "TikTokSans16pt-Regular",
             }}
           >
@@ -412,7 +416,7 @@ export default function OutfitSuggestionScreen() {
               borderRadius: 100,
               borderWidth: 1,
               borderColor: CARD_BORDER,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: "#16181C",
               paddingVertical: 15,
               alignItems: "center",
             }}
@@ -432,7 +436,7 @@ export default function OutfitSuggestionScreen() {
             style={{
               flex: 1.4,
               borderRadius: 100,
-              backgroundColor: GREEN,
+              backgroundColor: "#EFF3F4",
               paddingVertical: 15,
               alignItems: "center",
             }}
@@ -440,7 +444,7 @@ export default function OutfitSuggestionScreen() {
             <Text
               style={{
                 fontSize: 14,
-                color: "#FFFFFF",
+                color: "#0F1419",
                 fontFamily: "TikTokSans16pt-SemiBold",
               }}
             >

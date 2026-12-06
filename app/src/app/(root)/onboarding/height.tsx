@@ -19,10 +19,10 @@ export default function HeightScreen() {
       <OnboardingHeader step={3} />
 
       <View className="mt-4">
-        <Text className="text-4xl font-sans font-semibold tracking-tight text-[#1D1A27]">
+        <Text className="text-4xl font-sans font-semibold tracking-tight text-white">
           What is your height?
         </Text>
-        <Text className="mt-3 text-[15px] font-sans leading-relaxed text-[#4B4852]">
+        <Text className="mt-3 text-[15px] font-sans leading-relaxed text-[#8B98A5]">
           This helps us personalize your wardrobe, outfit recommendations, and
           fit suggestions.
         </Text>

@@ -3,11 +3,14 @@ import {
   LOTTIE_CALENDAR_URL,
   LOTTIE_FLAME_URL,
 } from "@/shared/constants/assets";
+import { COLORS, DARK_SHADOW } from "@/shared/theme/tokens";
+import { BrandLogo } from "@/shared/ui/BrandLogo";
+import { BlurView } from "expo-blur";
 import { Image as ExpoImage } from "expo-image";
 import { useRouter } from "expo-router";
 import LottieView from "lottie-react-native";
 import React from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export const HomeHeader = React.memo(function HomeHeader() {
   const router = useRouter();
@@ -19,38 +22,38 @@ export const HomeHeader = React.memo(function HomeHeader() {
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
-        // marginTop: 1,
+        paddingVertical: 8,
       }}
     >
-      <ExpoImage
-        source={require("@/assets/images/getStartedLogo.png")}
-        style={{ height: 66, width: 180, marginLeft: -32 }}
-        contentFit="contain"
-        cachePolicy="memory-disk"
-      />
+      <BrandLogo size="md" />
 
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         {/* Streak pill */}
         <TouchableOpacity
           onPress={() => router.push("/(root)/streak" as never)}
           activeOpacity={0.7}
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            height: 40,
-            borderRadius: 100,
-            borderWidth: 1,
-            borderColor: "#E2E2EA",
-            backgroundColor: "#F8F7FC",
-            paddingHorizontal: 12,
-            gap: 5,
-            shadowColor: "#00000040",
-            shadowOpacity: 0.04,
-            shadowRadius: 24,
-            shadowOffset: { width: 0, height: 12 },
-            elevation: 10,
-          }}
+          style={[
+            {
+              flexDirection: "row",
+              alignItems: "center",
+              height: 40,
+              borderRadius: 100,
+              borderWidth: 1,
+              borderColor: COLORS.borderGlass,
+              backgroundColor: COLORS.glassCard,
+              paddingHorizontal: 12,
+              gap: 5,
+              overflow: "hidden",
+            },
+            DARK_SHADOW,
+          ]}
         >
+          <BlurView
+            intensity={35}
+            tint="dark"
+            experimentalBlurMethod="dimezisBlurView"
+            style={StyleSheet.absoluteFillObject}
+          />
           <LottieView
             source={{
               uri: LOTTIE_FLAME_URL,
@@ -61,7 +64,7 @@ export const HomeHeader = React.memo(function HomeHeader() {
           />
           <Text
             style={{
-              color: "#1D1A27",
+              color: COLORS.textPure,
               fontWeight: "700",
               fontSize: 14,
               letterSpacing: -0.2,
@@ -75,22 +78,27 @@ export const HomeHeader = React.memo(function HomeHeader() {
         <TouchableOpacity
           onPress={() => router.push("/(root)/calendar" as never)}
           activeOpacity={0.7}
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: 100,
-            borderWidth: 1,
-            borderColor: "#E2E2EA",
-            backgroundColor: "#F8F7FC",
-            alignItems: "center",
-            justifyContent: "center",
-            shadowColor: "#00000040",
-            shadowOpacity: 0.04,
-            shadowRadius: 24,
-            shadowOffset: { width: 0, height: 12 },
-            elevation: 10,
-          }}
+          style={[
+            {
+              width: 40,
+              height: 40,
+              borderRadius: 100,
+              borderWidth: 1,
+              borderColor: COLORS.borderGlass,
+              backgroundColor: COLORS.glassCard,
+              alignItems: "center",
+              justifyContent: "center",
+              overflow: "hidden",
+            },
+            DARK_SHADOW,
+          ]}
         >
+          <BlurView
+            intensity={35}
+            tint="dark"
+            experimentalBlurMethod="dimezisBlurView"
+            style={StyleSheet.absoluteFillObject}
+          />
           <ExpoImage
             source={{
               uri: LOTTIE_CALENDAR_URL,

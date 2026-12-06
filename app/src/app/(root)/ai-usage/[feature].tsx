@@ -66,7 +66,7 @@ function Header({ label, onBack }: { label: string; onBack: () => void }) {
   return (
     <View style={styles.header}>
       <Pressable onPress={onBack} style={styles.backButton} hitSlop={12}>
-        <IconArrowLeft size={22} color="#1D1A27" />
+        <IconArrowLeft size={22} color="#E7E9EA" />
       </Pressable>
       <View style={styles.headerCenter}>
         <Text style={styles.headerTitle}>{label}</Text>
@@ -86,14 +86,14 @@ function HistoryRow({ item }: { item: any }) {
       style={{
         paddingVertical: 14,
         paddingHorizontal: 16,
-        borderBottomColor: "#E5E7EB60",
+        borderBottomColor: "#2F3336",
         borderBottomWidth: 1,
       }}
     >
       <Text
         style={{
           fontSize: 14,
-          color: "#1D1D1D",
+          color: "#E7E9EA",
           fontWeight: "600",
         }}
       >
@@ -102,7 +102,7 @@ function HistoryRow({ item }: { item: any }) {
       <Text
         style={{
           fontSize: 12,
-          color: "#6B7280",
+          color: "#71767B",
           marginTop: 2,
         }}
       >
@@ -114,7 +114,9 @@ function HistoryRow({ item }: { item: any }) {
             <View
               key={key}
               style={{
-                backgroundColor: "#F3F4F6",
+                backgroundColor: "#16181C",
+                borderWidth: 1,
+                borderColor: "#2F3336",
                 paddingHorizontal: 8,
                 paddingVertical: 3,
                 borderRadius: 10,
@@ -122,7 +124,7 @@ function HistoryRow({ item }: { item: any }) {
                 marginBottom: 4,
               }}
             >
-              <Text style={{ fontSize: 10, color: "#4B5563", fontWeight: "600" }}>
+              <Text style={{ fontSize: 10, color: "#8B98A5", fontWeight: "600" }}>
                 {key}: {String(meta[key])}
               </Text>
             </View>
@@ -150,21 +152,23 @@ function EmptyState() {
           width: 48,
           height: 48,
           borderRadius: 24,
-          backgroundColor: "#F3F4F6",
+          backgroundColor: "#16181C",
+          borderWidth: 1,
+          borderColor: "#2F3336",
           alignItems: "center",
           justifyContent: "center",
           marginBottom: 12,
         }}
       >
-        <IconSparkles size={24} color="#1D1A27" />
+        <IconSparkles size={24} color="#7C6AFF" />
       </View>
-      <Text style={{ fontSize: 15, color: "#1D1D1D", fontWeight: "700" }}>
+      <Text style={{ fontSize: 15, color: "#E7E9EA", fontWeight: "700" }}>
         No history yet
       </Text>
       <Text
         style={{
           fontSize: 13,
-          color: "#6B7280",
+          color: "#71767B",
           marginTop: 6,
           textAlign: "center",
         }}
@@ -194,7 +198,8 @@ export default function AiUsageDetailScreen() {
 
   if (!featureKey) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: "#000000" }}>
+        <StatusBar style="light" />
         <Header label="AI Usage" onBack={() => router.back()} />
         <View
           style={{
@@ -207,7 +212,7 @@ export default function AiUsageDetailScreen() {
           <Text
             style={{
               fontSize: 14,
-              color: "#B91C1C",
+              color: "#FCA5A5",
               textAlign: "center",
             }}
           >
@@ -219,8 +224,8 @@ export default function AiUsageDetailScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
-      <StatusBar style="dark" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#000000" }}>
+      <StatusBar style="light" />
       <Header label={label} onBack={() => router.back()} />
       <FlatList
         data={data}
@@ -241,7 +246,7 @@ export default function AiUsageDetailScreen() {
         ListFooterComponent={
           loading && data.length > 0 ? (
             <View style={{ paddingVertical: 16, alignItems: "center" }}>
-              <ActivityIndicator size="small" color="#1D1A27" />
+              <ActivityIndicator size="small" color="#EFF3F4" />
             </View>
           ) : null
         }
@@ -254,11 +259,13 @@ export default function AiUsageDetailScreen() {
             left: 24,
             right: 24,
             padding: 12,
-            backgroundColor: "#FEE2E2",
+            backgroundColor: "rgba(244, 33, 46, 0.16)",
+            borderWidth: 1,
+            borderColor: "rgba(244, 33, 46, 0.35)",
             borderRadius: 12,
           }}
         >
-          <Text style={{ color: "#B91C1C", fontSize: 12, fontWeight: "600" }}>
+          <Text style={{ color: "#FCA5A5", fontSize: 12, fontWeight: "600" }}>
             Failed to load history. Pull down to refresh.
           </Text>
         </View>
@@ -274,7 +281,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 14,
-    borderBottomColor: "#E5E7EB",
+    borderBottomColor: "#2F3336",
     borderBottomWidth: 0.5,
   },
   backButton: {
@@ -290,11 +297,11 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: "800",
-    color: "#1D1A27",
+    color: "#FFFFFF",
   },
   headerSubtitle: {
     fontSize: 11,
-    color: "#6B7280",
+    color: "#71767B",
     marginTop: 2,
     fontWeight: "600",
   },

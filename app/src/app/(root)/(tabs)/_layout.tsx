@@ -13,6 +13,7 @@ export default function TabLayout() {
         screenOptions={{
           lazy: true,
           swipeEnabled: true,
+          sceneStyle: { backgroundColor: "#000000" },
         }}
       >
         <MaterialTopTabs.Screen name="index" options={{ title: "Home" }} />

@@ -38,11 +38,11 @@ export default function TermsScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
         <View style={styles.header}>
           <Pressable onPress={() => router.back()} style={styles.backBtn}>
-            <IconArrowLeft size={24} color="#1D1D1D" />
+            <IconArrowLeft size={24} color="#E7E9EA" />
           </Pressable>
           <Text style={styles.headerTitle}>Terms of Service</Text>
           <View style={{ width: 40 }} />
@@ -51,22 +51,21 @@ export default function TermsScreen() {
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <Markdown
             style={{
-              body: { fontFamily: "BricolageGrotesque_400Regular", fontSize: 15, color: "#4B5563", lineHeight: 24 },
+              body: { fontFamily: "BricolageGrotesque_400Regular", fontSize: 15, color: "#8B98A5", lineHeight: 24 },
               heading1: { fontFamily: "BricolageGrotesque_700Bold",
                 fontSize: 22,
                 fontWeight: "bold",
-                color: "#1D1D1D",
-                // marginTop: 16,
+                color: "#FFFFFF",
                 marginBottom: 8,
               },
               heading2: { fontFamily: "BricolageGrotesque_700Bold",
                 fontSize: 18,
                 fontWeight: "bold",
-                color: "#1D1D1D",
+                color: "#E7E9EA",
                 marginTop: 16,
                 marginBottom: 8,
               },
-              strong: { fontWeight: "bold", color: "#1D1D1D" },
+              strong: { fontWeight: "bold", color: "#E7E9EA" },
               listItem: { marginVertical: 4 },
             }}
           >
@@ -80,7 +79,7 @@ export default function TermsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FFFFFF" },
+  container: { flex: 1, backgroundColor: "#000000" },
   safeArea: { flex: 1 },
   header: {
     flexDirection: "row",
@@ -89,25 +88,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
-    backgroundColor: "#FFFFFF",
+    borderBottomColor: "#2F3336",
+    backgroundColor: "rgba(10, 10, 12, 0.85)",
   },
   backBtn: { padding: 8, marginLeft: -8 },
-  headerTitle: { fontSize: 18, fontWeight: "600", color: "#1D1D1D" },
+  headerTitle: { fontSize: 18, fontWeight: "600", color: "#FFFFFF" },
   scrollContent: { padding: 20 },
   dateText: {
     fontSize: 14,
-    color: "#6B7280",
+    color: "#71767B",
     marginBottom: 20,
     fontWeight: "500",
   },
   heading: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#111827",
+    color: "#E7E9EA",
     marginTop: 24,
     marginBottom: 8,
   },
-  paragraph: { fontSize: 15, lineHeight: 24, color: "#374151" },
+  paragraph: { fontSize: 15, lineHeight: 24, color: "#8B98A5" },
   bold: { fontWeight: "bold" },
 });

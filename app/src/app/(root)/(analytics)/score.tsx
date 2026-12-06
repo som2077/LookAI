@@ -53,12 +53,12 @@ const SCORE_PERIODS: Record<Period, ScoreData> = {
     description: "Your outfit coordination matches today's weather and occasion details perfectly.",
     trend: "+3 points since yesterday",
     categories: [
-      { name: "Color Coordination", score: 95, color: "#4C36F5", bgColor: "#EAE8FF", icon: IconPalette },
-      { name: "Wardrobe Usage", score: 68, color: "#0F824A", bgColor: "#E8F8F0", icon: IconHanger },
-      { name: "Outfit Variety", score: 85, color: "#B25E02", bgColor: "#FEF6EC", icon: IconLayoutGrid },
-      { name: "Style Consistency", score: 74, color: "#C11574", bgColor: "#FFF0F6", icon: IconHeart },
-      { name: "Weather Matching", score: 98, color: "#1665D8", bgColor: "#EAF5FF", icon: IconSun },
-      { name: "Trend Alignment", score: 70, color: "#6538C9", bgColor: "#F7F4FD", icon: IconTrendingUp },
+      { name: "Color Coordination", score: 95, color: "#9B8AFB", bgColor: "rgba(124, 106, 255, 0.16)", icon: IconPalette },
+      { name: "Wardrobe Usage", score: 68, color: "#00BA7C", bgColor: "rgba(0, 186, 124, 0.16)", icon: IconHanger },
+      { name: "Outfit Variety", score: 85, color: "#F59E0B", bgColor: "rgba(245, 158, 11, 0.16)", icon: IconLayoutGrid },
+      { name: "Style Consistency", score: 74, color: "#F472B6", bgColor: "rgba(244, 114, 182, 0.16)", icon: IconHeart },
+      { name: "Weather Matching", score: 98, color: "#1D9BF0", bgColor: "rgba(29, 155, 240, 0.16)", icon: IconSun },
+      { name: "Trend Alignment", score: 70, color: "#C084FC", bgColor: "rgba(192, 132, 252, 0.16)", icon: IconTrendingUp },
     ],
     tips: [
       "Wear accessories like a watch or sunglasses to increase your Trend Alignment score.",
@@ -73,12 +73,12 @@ const SCORE_PERIODS: Record<Period, ScoreData> = {
     description: "You dress well for your body type & occasions. Small tweaks can push you to A+",
     trend: "+6 points this week",
     categories: [
-      { name: "Color Coordination", score: 92, color: "#4C36F5", bgColor: "#EAE8FF", icon: IconPalette },
-      { name: "Wardrobe Usage", score: 75, color: "#0F824A", bgColor: "#E8F8F0", icon: IconHanger },
-      { name: "Outfit Variety", score: 80, color: "#B25E02", bgColor: "#FEF6EC", icon: IconLayoutGrid },
-      { name: "Style Consistency", score: 68, color: "#C11574", bgColor: "#FFF0F6", icon: IconHeart },
-      { name: "Weather Matching", score: 88, color: "#1665D8", bgColor: "#EAF5FF", icon: IconSun },
-      { name: "Trend Alignment", score: 62, color: "#6538C9", bgColor: "#F7F4FD", icon: IconTrendingUp },
+      { name: "Color Coordination", score: 92, color: "#9B8AFB", bgColor: "rgba(124, 106, 255, 0.16)", icon: IconPalette },
+      { name: "Wardrobe Usage", score: 75, color: "#00BA7C", bgColor: "rgba(0, 186, 124, 0.16)", icon: IconHanger },
+      { name: "Outfit Variety", score: 80, color: "#F59E0B", bgColor: "rgba(245, 158, 11, 0.16)", icon: IconLayoutGrid },
+      { name: "Style Consistency", score: 68, color: "#F472B6", bgColor: "rgba(244, 114, 182, 0.16)", icon: IconHeart },
+      { name: "Weather Matching", score: 88, color: "#1D9BF0", bgColor: "rgba(29, 155, 240, 0.16)", icon: IconSun },
+      { name: "Trend Alignment", score: 62, color: "#C084FC", bgColor: "rgba(192, 132, 252, 0.16)", icon: IconTrendingUp },
     ],
     tips: [
       "Wear your 12 unworn clothes — it will boost your Wardrobe Usage score by +10 pts",
@@ -93,12 +93,12 @@ const SCORE_PERIODS: Record<Period, ScoreData> = {
     description: "Consistent high-quality styling across all coordinates. Your trend alignment is top-tier.",
     trend: "+12 points this month",
     categories: [
-      { name: "Color Coordination", score: 94, color: "#4C36F5", bgColor: "#EAE8FF", icon: IconPalette },
-      { name: "Wardrobe Usage", score: 82, color: "#0F824A", bgColor: "#E8F8F0", icon: IconHanger },
-      { name: "Outfit Variety", score: 88, color: "#B25E02", bgColor: "#FEF6EC", icon: IconLayoutGrid },
-      { name: "Style Consistency", score: 79, color: "#C11574", bgColor: "#FFF0F6", icon: IconHeart },
-      { name: "Weather Matching", score: 90, color: "#1665D8", bgColor: "#EAF5FF", icon: IconSun },
-      { name: "Trend Alignment", score: 78, color: "#6538C9", bgColor: "#F7F4FD", icon: IconTrendingUp },
+      { name: "Color Coordination", score: 94, color: "#9B8AFB", bgColor: "rgba(124, 106, 255, 0.16)", icon: IconPalette },
+      { name: "Wardrobe Usage", score: 82, color: "#00BA7C", bgColor: "rgba(0, 186, 124, 0.16)", icon: IconHanger },
+      { name: "Outfit Variety", score: 88, color: "#F59E0B", bgColor: "rgba(245, 158, 11, 0.16)", icon: IconLayoutGrid },
+      { name: "Style Consistency", score: 79, color: "#F472B6", bgColor: "rgba(244, 114, 182, 0.16)", icon: IconHeart },
+      { name: "Weather Matching", score: 90, color: "#1D9BF0", bgColor: "rgba(29, 155, 240, 0.16)", icon: IconSun },
+      { name: "Trend Alignment", score: 78, color: "#C084FC", bgColor: "rgba(192, 132, 252, 0.16)", icon: IconTrendingUp },
     ],
     tips: [
       "Explore monochromatic overlays to enhance your Outfit Variety metric.",
@@ -131,7 +131,7 @@ const ProgressCircle = React.memo(function ProgressCircle({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="#EAE8FF"
+          stroke="#2F3336"
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -140,7 +140,7 @@ const ProgressCircle = React.memo(function ProgressCircle({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="#4C36F5"
+          stroke="#7C6AFF"
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}
@@ -151,10 +151,10 @@ const ProgressCircle = React.memo(function ProgressCircle({
       
       {/* Absolute text in center of circle */}
       <View style={{ position: "absolute", alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ fontSize: 24, fontWeight: "800", color: "#1D1A27" }}>
+        <Text style={{ fontSize: 24, fontWeight: "800", color: "#FFFFFF" }}>
           {score}
         </Text>
-        <Text style={{ fontSize: 9, color: "#9B9BAF", fontWeight: "600", marginTop: 1 }}>
+        <Text style={{ fontSize: 9, color: "#71767B", fontWeight: "600", marginTop: 1 }}>
           / 100
         </Text>
       </View>
@@ -187,16 +187,16 @@ const CategoryRow = React.memo(function CategoryRow({
 
       {/* Main bar area */}
       <View style={{ flex: 1, marginRight: 12 }}>
-        <Text style={{ fontSize: 13, fontWeight: "700", color: "#1D1A27", marginBottom: 5 }}>
+        <Text style={{ fontSize: 13, fontWeight: "700", color: "#E7E9EA", marginBottom: 5 }}>
           {category.name}
         </Text>
         
-        {/* Gray outline slot with inner progress bar */}
+        {/* Dark outline slot with inner progress bar */}
         <View
           style={{
             height: 6,
             borderRadius: 3,
-            backgroundColor: "#F1F1F5",
+            backgroundColor: "#2F3336",
             overflow: "hidden",
             width: "100%",
           }}
@@ -242,22 +242,22 @@ const AchievementBadge = React.memo(function AchievementBadge({
           width: 50,
           height: 50,
           borderRadius: 25,
-          backgroundColor: earned ? bgColor : "#F1F1F5",
+          backgroundColor: earned ? bgColor : "#202327",
           alignItems: "center",
           justifyContent: "center",
           marginBottom: 6,
           borderWidth: earned ? 0 : 1,
-          borderColor: "#E2E2EA",
+          borderColor: "#2F3336",
         }}
       >
-        <Icon size={20} color={earned ? iconColor : "#9B9BAF"} strokeWidth={1.8} />
+        <Icon size={20} color={earned ? iconColor : "#71767B"} strokeWidth={1.8} />
       </View>
       <Text
         numberOfLines={2}
         style={{
           fontSize: 10,
           fontWeight: "700",
-          color: "#1D1A27",
+          color: "#E7E9EA",
           textAlign: "center",
           lineHeight: 12,
         }}
@@ -280,8 +280,8 @@ export default function ScoreScreen() {
   }, []);
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F8F7FC" }}>
-        <StatusBar style="dark" />
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
+        <StatusBar style="light" />
         <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
           
           <ScrollView
@@ -292,10 +292,10 @@ export default function ScoreScreen() {
             <View style={{ paddingHorizontal: 24, paddingTop: 16, marginBottom: 14 }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <View>
-                  <Text style={{ fontSize: 12, fontWeight: "600", color: "#9B9BAF" }}>
+                  <Text style={{ fontSize: 12, fontWeight: "600", color: "#71767B" }}>
                     Your fashion analysis
                   </Text>
-                  <Text style={{ fontSize: 26, fontWeight: "800", color: "#1D1A27", marginTop: 2 }}>
+                  <Text style={{ fontSize: 26, fontWeight: "800", color: "#FFFFFF", marginTop: 2 }}>
                     Style Score
                   </Text>
                 </View>
@@ -307,28 +307,28 @@ export default function ScoreScreen() {
                       width: 42,
                       height: 42,
                       borderRadius: 21,
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: "rgba(22, 24, 28, 0.80)",
                       borderWidth: 1,
-                      borderColor: "#E2E2EA",
+                      borderColor: "rgba(255, 255, 255, 0.14)",
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
-                    <IconSettings size={18} color="#9B9BAF" />
+                    <IconSettings size={18} color="#E7E9EA" />
                   </Pressable>
                   <Pressable
                     style={{
                       width: 42,
                       height: 42,
                       borderRadius: 21,
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: "rgba(22, 24, 28, 0.80)",
                       borderWidth: 1,
-                      borderColor: "#E2E2EA",
+                      borderColor: "rgba(255, 255, 255, 0.14)",
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
-                    <IconBell size={18} color="#9B9BAF" />
+                    <IconBell size={18} color="#E7E9EA" />
                   </Pressable>
                 </View>
               </View>
@@ -338,7 +338,9 @@ export default function ScoreScreen() {
             <View style={{ paddingHorizontal: 24, marginBottom: 20 }}>
               <View
                 style={{
-                  backgroundColor: "#F1F1F5",
+                  backgroundColor: "rgba(255, 255, 255, 0.06)",
+                  borderWidth: 1,
+                  borderColor: "rgba(255, 255, 255, 0.08)",
                   borderRadius: 14,
                   padding: 4,
                   flexDirection: "row",
@@ -355,21 +357,16 @@ export default function ScoreScreen() {
                         flex: 1,
                         paddingVertical: 8,
                         borderRadius: 11,
-                        backgroundColor: isSelected ? "#FFFFFF" : "transparent",
+                        backgroundColor: isSelected ? "rgba(255, 255, 255, 0.14)" : "transparent",
                         alignItems: "center",
                         justifyContent: "center",
-                        shadowColor: "#000",
-                        shadowOpacity: isSelected ? 0.05 : 0,
-                        shadowRadius: 3,
-                        shadowOffset: { width: 0, height: 1 },
-                        elevation: isSelected ? 1 : 0,
                       }}
                     >
                       <Text
                         style={{
                           fontSize: 13,
                           fontWeight: "700",
-                          color: isSelected ? "#1D1A27" : "#9B9BAF",
+                          color: isSelected ? "#FFFFFF" : "#71767B",
                           textTransform: "capitalize",
                         }}
                       >
@@ -385,18 +382,13 @@ export default function ScoreScreen() {
             <View style={{ paddingHorizontal: 24, marginBottom: 20 }}>
               <View
                 style={{
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: "rgba(22, 24, 28, 0.80)",
                   borderRadius: 24,
                   borderWidth: 1,
-                  borderColor: "#E2E2EA",
+                  borderColor: "rgba(255, 255, 255, 0.12)",
                   padding: 20,
                   flexDirection: "row",
                   alignItems: "center",
-                  shadowColor: "#000",
-                  shadowOpacity: 0.015,
-                  shadowRadius: 5,
-                  shadowOffset: { width: 0, height: 2 },
-                  elevation: 1,
                 }}
               >
                 {/* SVG Progress Circle */}
@@ -407,35 +399,35 @@ export default function ScoreScreen() {
                   <View style={{ flexDirection: "row", marginBottom: 6 }}>
                     <View
                       style={{
-                        backgroundColor: "#E8F8F0",
+                        backgroundColor: "rgba(0, 186, 124, 0.16)",
                         borderWidth: 1,
-                        borderColor: "#C6EFD9",
+                        borderColor: "rgba(0, 186, 124, 0.35)",
                         borderRadius: 10,
                         paddingHorizontal: 8,
                         paddingVertical: 3,
                       }}
                     >
-                      <Text style={{ fontSize: 10, fontWeight: "800", color: "#0F824A" }}>
+                      <Text style={{ fontSize: 10, fontWeight: "800", color: "#00BA7C" }}>
                         {currentData.grade}
                       </Text>
                     </View>
                   </View>
 
-                  <Text style={{ fontSize: 17, fontWeight: "800", color: "#1D1A27" }}>
+                  <Text style={{ fontSize: 17, fontWeight: "800", color: "#FFFFFF" }}>
                     {currentData.headline}
                   </Text>
                   
-                  <Text style={{ fontSize: 11, color: "#8E8E9F", marginTop: 4, lineHeight: 15, fontWeight: "500" }}>
+                  <Text style={{ fontSize: 11, color: "#8B98A5", marginTop: 4, lineHeight: 15, fontWeight: "500" }}>
                     {currentData.description}
                   </Text>
 
                   {/* Up trend count */}
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 8 }}>
-                    <IconTrendingUp size={11} color="#0F824A" strokeWidth={3} />
-                    <Text style={{ fontSize: 10, fontWeight: "700", color: "#0F824A" }}>
+                    <IconTrendingUp size={11} color="#00BA7C" strokeWidth={3} />
+                    <Text style={{ fontSize: 10, fontWeight: "700", color: "#00BA7C" }}>
                       {currentData.trend.split(" ")[0]}
                     </Text>
-                    <Text style={{ fontSize: 10, color: "#9B9BAF", fontWeight: "600" }}>
+                    <Text style={{ fontSize: 10, color: "#71767B", fontWeight: "600" }}>
                       {currentData.trend.substring(currentData.trend.indexOf(" ") + 1)}
                     </Text>
                   </View>
@@ -447,18 +439,18 @@ export default function ScoreScreen() {
             <View style={{ paddingHorizontal: 24, marginBottom: 20 }}>
               <View
                 style={{
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: "rgba(22, 24, 28, 0.80)",
                   borderRadius: 24,
                   borderWidth: 1,
-                  borderColor: "#E2E2EA",
+                  borderColor: "rgba(255, 255, 255, 0.12)",
                   padding: 20,
                 }}
               >
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-                  <Text style={{ fontSize: 15, fontWeight: "800", color: "#1D1A27" }}>
+                  <Text style={{ fontSize: 15, fontWeight: "800", color: "#FFFFFF" }}>
                     Score Breakdown
                   </Text>
-                  <Text style={{ fontSize: 11, fontWeight: "600", color: "#9B9BAF" }}>
+                  <Text style={{ fontSize: 11, fontWeight: "600", color: "#71767B" }}>
                     {currentData.categories.length} categories
                   </Text>
                 </View>
@@ -474,16 +466,16 @@ export default function ScoreScreen() {
             <View style={{ paddingHorizontal: 24, marginBottom: 20 }}>
               <View
                 style={{
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: "rgba(22, 24, 28, 0.80)",
                   borderRadius: 24,
                   borderWidth: 1,
-                  borderColor: "#E2E2EA",
+                  borderColor: "rgba(255, 255, 255, 0.12)",
                   padding: 20,
                 }}
               >
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 16 }}>
-                  <IconBulb size={18} color="#B25E02" />
-                  <Text style={{ fontSize: 15, fontWeight: "800", color: "#1D1A27" }}>
+                  <IconBulb size={18} color="#F59E0B" />
+                  <Text style={{ fontSize: 15, fontWeight: "800", color: "#FFFFFF" }}>
                     Tips to improve score
                   </Text>
                 </View>
@@ -496,18 +488,18 @@ export default function ScoreScreen() {
                         width: 20,
                         height: 20,
                         borderRadius: 10,
-                        backgroundColor: "#FEF6EC",
+                        backgroundColor: "rgba(245, 158, 11, 0.16)",
                         alignItems: "center",
                         justifyContent: "center",
                         marginRight: 10,
                         marginTop: 1,
                       }}
                     >
-                      <Text style={{ fontSize: 10, fontWeight: "800", color: "#B25E02" }}>
+                      <Text style={{ fontSize: 10, fontWeight: "800", color: "#F59E0B" }}>
                         {idx + 1}
                       </Text>
                     </View>
-                    <Text style={{ flex: 1, fontSize: 12, color: "#5A5A6A", lineHeight: 18, fontWeight: "500" }}>
+                    <Text style={{ flex: 1, fontSize: 12, color: "#8B98A5", lineHeight: 18, fontWeight: "500" }}>
                       {tip}
                     </Text>
                   </View>
@@ -519,18 +511,18 @@ export default function ScoreScreen() {
             <View style={{ paddingHorizontal: 24 }}>
               <View
                 style={{
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: "rgba(22, 24, 28, 0.80)",
                   borderRadius: 24,
                   borderWidth: 1,
-                  borderColor: "#E2E2EA",
+                  borderColor: "rgba(255, 255, 255, 0.12)",
                   padding: 20,
                 }}
               >
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-                  <Text style={{ fontSize: 15, fontWeight: "800", color: "#1D1A27" }}>
+                  <Text style={{ fontSize: 15, fontWeight: "800", color: "#FFFFFF" }}>
                     Achievements
                   </Text>
-                  <Text style={{ fontSize: 11, fontWeight: "600", color: "#9B9BAF" }}>
+                  <Text style={{ fontSize: 11, fontWeight: "600", color: "#71767B" }}>
                     4/7 earned
                   </Text>
                 </View>
@@ -545,36 +537,36 @@ export default function ScoreScreen() {
                   <AchievementBadge
                     title="First Look"
                     earned={true}
-                    bgColor="#FEF6EC"
-                    iconColor="#B25E02"
+                    bgColor="rgba(245, 158, 11, 0.16)"
+                    iconColor="#F59E0B"
                     icon={IconAward}
                   />
                   <AchievementBadge
                     title="Color Pro"
                     earned={true}
-                    bgColor="#EAE8FF"
-                    iconColor="#4C36F5"
+                    bgColor="rgba(124, 106, 255, 0.16)"
+                    iconColor="#9B8AFB"
                     icon={IconPalette}
                   />
                   <AchievementBadge
                     title="7 Day Streak"
                     earned={true}
-                    bgColor="#E8F8F0"
-                    iconColor="#0F824A"
+                    bgColor="rgba(0, 186, 124, 0.16)"
+                    iconColor="#00BA7C"
                     icon={IconSparkles}
                   />
                   <AchievementBadge
                     title="Style Lover"
                     earned={true}
-                    bgColor="#FFF0F6"
-                    iconColor="#C11574"
+                    bgColor="rgba(244, 114, 182, 0.16)"
+                    iconColor="#F472B6"
                     icon={IconHeart}
                   />
                   <AchievementBadge
                     title="Style King"
                     earned={false}
-                    bgColor="#F1F1F5"
-                    iconColor="#9B9BAF"
+                    bgColor="#202327"
+                    iconColor="#71767B"
                     icon={IconHanger}
                   />
                 </ScrollView>

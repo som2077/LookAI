@@ -5,11 +5,11 @@ import { AppErrorBoundary } from "@/shared/ui/ErrorStateView";
 export default function AddClothesLayout() {
   return (
     <AppErrorBoundary screen="add-clothes">
-      <View className="flex-1 bg-[#ffffff]">
+      <View className="flex-1 bg-black">
         <Stack
           screenOptions={{
             headerShown: false,
-            contentStyle: { backgroundColor: "#ffffff" },
+            contentStyle: { backgroundColor: "#000000" },
             animation: "slide_from_right",
             gestureEnabled: true,
           }}

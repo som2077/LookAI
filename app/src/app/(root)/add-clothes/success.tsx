@@ -44,26 +44,26 @@ export default function AddClothesSuccessScreen() {
   const category = params.category || "Item";
 
   return (
-    <View className="flex-1 bg-white">
-      <StatusBar style="dark" />
+    <View className="flex-1 bg-black">
+      <StatusBar style="light" />
       <SafeAreaView className="flex-1" edges={["top", "bottom"]}>
-        <View className="flex-1 px-5 pt-10 items-center bg-white">
+        <View className="flex-1 px-5 pt-10 items-center bg-black">
           {/* Success ring */}
-          <View className="h-[88px] w-[88px] rounded-full bg-[#10B981] items-center justify-center mb-6 shadow-lg shadow-[#10B981]/20">
+          <View className="h-[88px] w-[88px] rounded-full bg-[#00BA7C] items-center justify-center mb-6 shadow-lg shadow-[#00BA7C]/20">
             <IconCheck size={44} color="#ffffff" strokeWidth={3} />
           </View>
 
-          <Text className="text-[#1D1A27] text-2xl font-extrabold mb-1.5">
+          <Text className="text-white text-2xl font-extrabold mb-1.5">
             Added to wardrobe!
           </Text>
-          <Text className="text-[#6B7280] text-xs text-center mb-7 font-regular">
+          <Text className="text-[#8B98A5] text-xs text-center mb-7 font-regular">
             Your new item has been saved successfully.
           </Text>
 
           {/* Item card preview */}
-          <View className="w-full bg-[#FAFAFA] border border-gray-100 rounded-2xl p-4 mb-5 flex-row items-center gap-3 shadow-sm">
+          <View className="w-full bg-[#16181C] border border-[#2F3336] rounded-2xl p-4 mb-5 flex-row items-center gap-3">
             <View
-              className="rounded-xl overflow-hidden items-center justify-center bg-gray-100 border border-gray-200"
+              className="rounded-xl overflow-hidden items-center justify-center bg-[#202327] border border-[#2F3336]"
               style={{ width: 64, height: 64 }}
             >
               {photoUri ? (
@@ -74,22 +74,22 @@ export default function AddClothesSuccessScreen() {
                   cachePolicy="memory"
                 />
               ) : (
-                <IconHanger2 size={28} color="#9CA3AF" />
+                <IconHanger2 size={28} color="#71767B" />
               )}
             </View>
             <View className="flex-1">
               <Text
-                className="text-[#1D1A27] text-sm font-bold"
+                className="text-white text-sm font-bold"
                 numberOfLines={1}
               >
                 {itemName}
               </Text>
-              <Text className="text-[#6B7280] text-[11px] mt-0.5 capitalize font-medium">
+              <Text className="text-[#8B98A5] text-[11px] mt-0.5 capitalize font-medium">
                 {category}
               </Text>
-              <View className="self-start mt-1.5 flex-row items-center gap-1 bg-[#ECFDF5] border border-[#A7F3D0] px-2.5 py-0.5 rounded-full">
-                <IconMesh size={10} color="#10B981" />
-                <Text className="text-[#10B981] text-[9px] font-bold">
+              <View className="self-start mt-1.5 flex-row items-center gap-1 bg-[#00BA7C]/15 border border-[#00BA7C]/40 px-2.5 py-0.5 rounded-full">
+                <IconMesh size={10} color="#00BA7C" />
+                <Text className="text-[#00BA7C] text-[9px] font-bold">
                   In wardrobe
                 </Text>
               </View>
@@ -97,11 +97,11 @@ export default function AddClothesSuccessScreen() {
           </View>
 
           {/* Stats / hint */}
-          <View className="w-full bg-[#ECEDF9] border border-gray-100 rounded-2xl p-4 mb-6 shadow-sm">
-            <Text className="text-[#1D1A27] text-xs font-bold mb-0.5">
+          <View className="w-full bg-[#7C6AFF]/15 border border-[#7C6AFF]/35 rounded-2xl p-4 mb-6">
+            <Text className="text-white text-xs font-bold mb-0.5">
               Wardrobe growing
             </Text>
-            <Text className="text-[#4F46E5] text-[11px] font-medium">
+            <Text className="text-[#A78BFA] text-[11px] font-medium">
               Add a few more items so AI can suggest better outfits.
             </Text>
           </View>
@@ -110,23 +110,23 @@ export default function AddClothesSuccessScreen() {
           <View className="w-full gap-3 mt-auto mb-2">
             <Pressable
               onPress={addAnother}
-              className="bg-[#1D1A27] rounded-2xl py-5 items-center flex-row justify-center gap-1.5 shadow-sm"
+              className="bg-[#EFF3F4] rounded-full py-5 items-center flex-row justify-center gap-1.5"
             >
-              <IconPlus size={16} color="#FFFFFF" strokeWidth={3} />
-              <Text className="text-white font-semibold text-sm">
+              <IconPlus size={16} color="#0F1419" strokeWidth={3} />
+              <Text className="text-[#0F1419] font-bold text-sm">
                 Add another item
               </Text>
             </Pressable>
             <Pressable
               onPress={goWardrobe}
-              className="bg-[#FAFAFA] border border-gray-200 rounded-2xl py-4 items-center"
+              className="bg-[#16181C] border border-[#2F3336] rounded-full py-4 items-center"
             >
-              <Text className="text-[#1D1A27] font-semibold text-sm">
+              <Text className="text-white font-semibold text-sm">
                 View wardrobe
               </Text>
             </Pressable>
             <Pressable onPress={goHome} className="py-2 items-center">
-              <Text className="text-[#6B7280] text-xs font-semibold">
+              <Text className="text-[#8B98A5] text-xs font-semibold">
                 Back to home
               </Text>
             </Pressable>

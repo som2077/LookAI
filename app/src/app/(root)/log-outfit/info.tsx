@@ -66,8 +66,8 @@ export default function CameraInfoScreen() {
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS === "android") {
-        NavigationBar.setBackgroundColorAsync("#FFFFFF");
-        NavigationBar.setButtonStyleAsync("dark");
+        NavigationBar.setBackgroundColorAsync("#000000");
+        NavigationBar.setButtonStyleAsync("light");
       }
 
       return () => {
@@ -85,12 +85,12 @@ export default function CameraInfoScreen() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <SafeAreaView style={s.safe} edges={["top", "bottom"]}>
         {/* ── Top bar ──────────────────────────────────────────────────── */}
         <View style={s.topBar}>
           <Pressable onPress={handleClose} style={s.closeBtn} hitSlop={15}>
-            <IconX size={24} color="#1D1A27" strokeWidth={2} />
+            <IconX size={24} color="#E7E9EA" strokeWidth={2} />
           </Pressable>
         </View>
 
@@ -141,8 +141,8 @@ export default function CameraInfoScreen() {
             <View style={s.referenceGrid}>
               <View style={s.referenceCol}>
                 <View style={[s.refHeader, s.refHeaderDo]}>
-                  <IconCheck size={18} color="#059669" strokeWidth={3} />
-                  <Text style={[s.refTitle, { color: "#065F46" }]}>Do</Text>
+                  <IconCheck size={18} color="#00BA7C" strokeWidth={3} />
+                  <Text style={[s.refTitle, { color: "#00BA7C" }]}>Do</Text>
                 </View>
                 {DOS.map((d) => (
                   <View key={d} style={s.refItem}>
@@ -154,8 +154,8 @@ export default function CameraInfoScreen() {
 
               <View style={s.referenceCol}>
                 <View style={[s.refHeader, s.refHeaderAvoid]}>
-                  <IconX size={18} color="#DC2626" strokeWidth={3} />
-                  <Text style={[s.refTitle, { color: "#991B1B" }]}>Avoid</Text>
+                  <IconX size={18} color="#F4212E" strokeWidth={3} />
+                  <Text style={[s.refTitle, { color: "#F4212E" }]}>Avoid</Text>
                 </View>
                 {DONTS.map((d) => (
                   <View key={d} style={s.refItem}>
@@ -170,7 +170,7 @@ export default function CameraInfoScreen() {
           {/* ── Pro tip ──────────────────────────────────────────────────── */}
           <View style={s.proTip}>
             <View style={s.proTipIconWrap}>
-              <IconBulb size={20} color="#1D1A27" strokeWidth={2} />
+              <IconBulb size={20} color="#A78BFA" strokeWidth={2} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={s.proTipTitle}>Pro Tip</Text>
@@ -188,7 +188,7 @@ export default function CameraInfoScreen() {
         <View style={s.cta}>
           <Pressable onPress={handleClose} style={s.ctaBtn}>
             <Text style={s.ctaBtnText}>Got it, let&apos;s shoot</Text>
-            <IconArrowRight size={18} color="#FFFFFF" strokeWidth={2.5} />
+            <IconArrowRight size={18} color="#0F1419" strokeWidth={2.5} />
           </Pressable>
         </View>
       </SafeAreaView>
@@ -199,7 +199,7 @@ export default function CameraInfoScreen() {
 // ─── Styles ──────────────────────────────────────────────────────────────────
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#FFFFFF" },
+  root: { flex: 1, backgroundColor: "#000000" },
   safe: { flex: 1 },
 
   // Top bar
@@ -215,7 +215,9 @@ const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -227,7 +229,7 @@ const s = StyleSheet.create({
   // Hero
   hero: { marginBottom: 40 },
   heroTitle: {
-    color: "#1D1A27",
+    color: "#FFFFFF",
     fontSize: 32,
     fontWeight: "800",
     lineHeight: 38,
@@ -235,7 +237,7 @@ const s = StyleSheet.create({
     marginBottom: 12,
   },
   heroSub: {
-    color: "#4B5563",
+    color: "#8B98A5",
     fontSize: 16,
     lineHeight: 24,
     maxWidth: "90%",
@@ -257,7 +259,9 @@ const s = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#1D1A27",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     alignItems: "center",
     justifyContent: "center",
     zIndex: 2,
@@ -265,7 +269,7 @@ const s = StyleSheet.create({
   timelineLine: {
     width: 2,
     flex: 1,
-    backgroundColor: "#E5E7EB",
+    backgroundColor: "#2F3336",
     marginTop: -4,
     marginBottom: -4,
     zIndex: 1,
@@ -276,14 +280,14 @@ const s = StyleSheet.create({
     paddingTop: 6,
   },
   stepLabel: {
-    color: "#111827",
+    color: "#FFFFFF",
     fontSize: 17,
     fontWeight: "700",
     marginBottom: 6,
     letterSpacing: -0.2,
   },
   stepDesc: {
-    color: "#4B5563",
+    color: "#8B98A5",
     fontSize: 14,
     lineHeight: 22,
   },
@@ -295,7 +299,7 @@ const s = StyleSheet.create({
   sectionHeading: {
     fontSize: 20,
     fontWeight: "800",
-    color: "#1D1A27",
+    color: "#FFFFFF",
     letterSpacing: -0.3,
     marginBottom: 20,
   },
@@ -316,10 +320,10 @@ const s = StyleSheet.create({
     marginBottom: 12,
   },
   refHeaderDo: {
-    backgroundColor: "#ECFDF5",
+    backgroundColor: "rgba(0,186,124,0.14)",
   },
   refHeaderAvoid: {
-    backgroundColor: "#FEF2F2",
+    backgroundColor: "rgba(244,33,46,0.14)",
   },
   refTitle: {
     fontSize: 14,
@@ -336,20 +340,20 @@ const s = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#10B981",
+    backgroundColor: "#00BA7C",
     marginTop: 7,
   },
   refBulletAvoid: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#EF4444",
+    backgroundColor: "#F4212E",
     marginTop: 7,
   },
   refItemText: {
     fontSize: 13,
     lineHeight: 20,
-    color: "#374151",
+    color: "#E7E9EA",
     flex: 1,
   },
 
@@ -357,7 +361,9 @@ const s = StyleSheet.create({
   proTip: {
     flexDirection: "row",
     alignItems: "flex-start",
-    backgroundColor: "#F8F7FC",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     borderRadius: 16,
     padding: 20,
     gap: 16,
@@ -366,18 +372,18 @@ const s = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#E9EBF8",
+    backgroundColor: "rgba(124,106,255,0.16)",
     alignItems: "center",
     justifyContent: "center",
   },
   proTipTitle: {
     fontSize: 15,
     fontWeight: "700",
-    color: "#1D1A27",
+    color: "#FFFFFF",
     marginBottom: 4,
   },
   proTipText: {
-    color: "#4B5563",
+    color: "#8B98A5",
     fontSize: 14,
     lineHeight: 22,
   },
@@ -387,16 +393,13 @@ const s = StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 16,
     paddingBottom: 16,
-    backgroundColor: "#FFFFFF",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    elevation: 10,
+    backgroundColor: "#000000",
+    borderTopWidth: 1,
+    borderTopColor: "#2F3336",
   },
   ctaBtn: {
-    backgroundColor: "#1D1A27",
-    borderRadius: 16,
+    backgroundColor: "#EFF3F4",
+    borderRadius: 999,
     paddingVertical: 18,
     alignItems: "center",
     justifyContent: "center",
@@ -404,7 +407,7 @@ const s = StyleSheet.create({
     gap: 10,
   },
   ctaBtnText: {
-    color: "#FFFFFF",
+    color: "#0F1419",
     fontSize: 16,
     fontWeight: "700",
     letterSpacing: 0.2,

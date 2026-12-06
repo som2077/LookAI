@@ -68,10 +68,10 @@ export default function WhereDidYouHearScreen() {
       <OnboardingHeader step={9} />
 
       <View className="mt-4">
-        <Text className="text-4xl font-sans font-semibold tracking-tight text-[#1D1A27]">
+        <Text className="text-4xl font-sans font-semibold tracking-tight text-white">
           Where did you hear{"\n"}about us?
         </Text>
-        <Text className="mt-3 text-[15px] font-sans leading-relaxed text-[#4B4852]">
+        <Text className="mt-3 text-[15px] font-sans leading-relaxed text-[#8B98A5]">
           Choose up to 3 options.
         </Text>
       </View>
@@ -90,20 +90,22 @@ export default function WhereDidYouHearScreen() {
             >
               <Pressable
                 onPress={() => handleSelect(item.id)}
-                className={`w-full flex-row items-center justify-between p-4 rounded-2xl mb-3 ${
-                  isSelected ? "bg-[#1D1A27]" : "bg-[#F5F4F8]"
+                className={`w-full flex-row items-center justify-between p-4 rounded-2xl mb-3 border ${
+                  isSelected
+                    ? "bg-[#EFF3F4] border-[#EFF3F4]"
+                    : "bg-[#16181C] border-[#2F3336]"
                 }`}
               >
                 <Text
                   className={`font-sans font-semibold text-base pl-2 ${
-                    isSelected ? "text-white" : "text-[#1D1A27]"
+                    isSelected ? "text-[#0F1419]" : "text-white"
                   }`}
                 >
                   {item.label}
                 </Text>
                 <View
-                  className={`w-10 h-10 rounded-xl items-center justify-center shadow-sm ${
-                    isSelected ? "bg-[#332F42]" : "bg-white"
+                  className={`w-10 h-10 rounded-xl items-center justify-center ${
+                    isSelected ? "bg-[#0F1419]" : "bg-[#202327]"
                   }`}
                 >
                   <FontAwesome5

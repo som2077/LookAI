@@ -50,7 +50,7 @@ export interface BlurHeaderProps {
   identity?: React.ReactNode;
   /** Min height of the bar (excluding safe-area). Default 56. */
   barHeight?: number;
-  /** Tint for the BlurView. Default "light". */
+  /** Tint for the BlurView. Default "dark". */
   tint?: "light" | "dark" | "default";
   /** Override for the title text style (e.g. larger "Explore" header). */
   titleStyle?: TextStyle;
@@ -70,7 +70,7 @@ export function BlurHeader({
   right,
   identity,
   barHeight = 56,
-  tint = "light",
+  tint = "dark",
   titleStyle,
   style,
 }: BlurHeaderProps) {
@@ -171,8 +171,12 @@ export function BlurHeader({
           <Animated.View style={[styles.blurWrap, backdropStyle, StyleSheet.absoluteFill]}>
             <BlurView
               tint={tint}
-              intensity={Platform.OS === "ios" ? 32 : 100}
-              style={StyleSheet.absoluteFill}
+              experimentalBlurMethod="dimezisBlurView"
+              intensity={Platform.OS === "ios" ? 40 : 80}
+              style={[
+                StyleSheet.absoluteFill,
+                { backgroundColor: tint === "dark" ? "rgba(0,0,0,0.68)" : undefined },
+              ]}
             />
           </Animated.View>
         )}
@@ -221,7 +225,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   androidBackdrop: {
-    backgroundColor: "rgba(255,255,255,0.92)",
+    backgroundColor: "rgba(0,0,0,0.86)",
   },
   row: {
     flex: 1,

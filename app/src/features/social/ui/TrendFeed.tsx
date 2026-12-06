@@ -54,7 +54,7 @@ export const LOCAL_TRENDS: TrendItem[] = [
     rank: 1,
     tag: "Casual",
     tagColor: "#10B981",
-    tagBg: "#ECFDF5",
+    tagBg: "rgba(16, 185, 129, 0.16)",
     colorTop: "#667EEA",
     colorBottom: "#764BA2",
     isPremium: false,
@@ -69,7 +69,7 @@ export const LOCAL_TRENDS: TrendItem[] = [
     rank: 2,
     tag: "Ethnic",
     tagColor: "#EF4444",
-    tagBg: "#FEF2F2",
+    tagBg: "rgba(239, 68, 68, 0.16)",
     colorTop: "#F093FB",
     colorBottom: "#F5576C",
     isPremium: false,
@@ -84,7 +84,7 @@ export const LOCAL_TRENDS: TrendItem[] = [
     rank: 3,
     tag: "Comfort",
     tagColor: "#6366F1",
-    tagBg: "#EEF2FF",
+    tagBg: "rgba(99, 102, 241, 0.16)",
     colorTop: "#43E97B",
     colorBottom: "#38F9D7",
     isPremium: false,
@@ -99,7 +99,7 @@ export const LOCAL_TRENDS: TrendItem[] = [
     rank: 4,
     tag: "Summer",
     tagColor: "#F59E0B",
-    tagBg: "#FFFBEB",
+    tagBg: "rgba(245, 158, 11, 0.16)",
     colorTop: "#FDB99B",
     colorBottom: "#FF5F6D",
     isPremium: false,
@@ -117,7 +117,7 @@ export const CELEBRITY_TRENDS: TrendItem[] = [
     rank: 1,
     tag: "Celeb",
     tagColor: "#EC4899",
-    tagBg: "#FDF2F8",
+    tagBg: "rgba(236, 72, 153, 0.16)",
     colorTop: "#FA709A",
     colorBottom: "#FEE140",
     isPremium: true,
@@ -132,7 +132,7 @@ export const CELEBRITY_TRENDS: TrendItem[] = [
     rank: 2,
     tag: "Ethnic",
     tagColor: "#EF4444",
-    tagBg: "#FEF2F2",
+    tagBg: "rgba(239, 68, 68, 0.16)",
     colorTop: "#F093FB",
     colorBottom: "#F5576C",
     isPremium: true,
@@ -147,7 +147,7 @@ export const CELEBRITY_TRENDS: TrendItem[] = [
     rank: 3,
     tag: "Bold",
     tagColor: "#8B5CF6",
-    tagBg: "#F5F3FF",
+    tagBg: "rgba(139, 92, 246, 0.16)",
     colorTop: "#4FACFE",
     colorBottom: "#00F2FE",
     isPremium: true,
@@ -162,7 +162,7 @@ export const CELEBRITY_TRENDS: TrendItem[] = [
     rank: 4,
     tag: "Glam",
     tagColor: "#F59E0B",
-    tagBg: "#FFFBEB",
+    tagBg: "rgba(245, 158, 11, 0.16)",
     colorTop: "#FDDB92",
     colorBottom: "#D1FDFF",
     isPremium: true,
@@ -180,7 +180,7 @@ export const GLOBAL_TRENDS: TrendItem[] = [
     rank: 1,
     tag: "Retro",
     tagColor: "#EC4899",
-    tagBg: "#FDF2F8",
+    tagBg: "rgba(236, 72, 153, 0.16)",
     colorTop: "#FA709A",
     colorBottom: "#FEE140",
     isPremium: false,
@@ -195,7 +195,7 @@ export const GLOBAL_TRENDS: TrendItem[] = [
     rank: 2,
     tag: "Minimal",
     tagColor: "#6B7280",
-    tagBg: "#F9FAFB",
+    tagBg: "rgba(156, 163, 175, 0.16)",
     colorTop: "#E0EAF4",
     colorBottom: "#667EEA",
     isPremium: false,
@@ -210,7 +210,7 @@ export const GLOBAL_TRENDS: TrendItem[] = [
     rank: 3,
     tag: "Outdoor",
     tagColor: "#10B981",
-    tagBg: "#ECFDF5",
+    tagBg: "rgba(16, 185, 129, 0.16)",
     colorTop: "#43E97B",
     colorBottom: "#38F9D7",
     isPremium: false,
@@ -225,7 +225,7 @@ export const GLOBAL_TRENDS: TrendItem[] = [
     rank: 4,
     tag: "Fun",
     tagColor: "#EC4899",
-    tagBg: "#FDF2F8",
+    tagBg: "rgba(236, 72, 153, 0.16)",
     colorTop: "#FF9A9E",
     colorBottom: "#FECFEF",
     isPremium: false,
@@ -253,16 +253,11 @@ export const TrendCard = React.memo(function TrendCard({
       style={{
         width: cardWidth,
         marginRight: 12,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "rgba(22, 24, 28, 0.85)",
         borderRadius: 24,
         borderWidth: 1,
-        borderColor: "#E9EBF8",
+        borderColor: "rgba(255, 255, 255, 0.12)",
         overflow: "hidden",
-        shadowColor: "#000000",
-        shadowOpacity: 0.03,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: 4 },
-        elevation: 1.5,
       }}
     >
       {/* Visual Area with Diagonal Gradient Background */}
@@ -412,7 +407,7 @@ export const TrendCard = React.memo(function TrendCard({
           style={{
             fontSize: 13,
             fontFamily: "TikTokSans16pt-Bold",
-            color: "#1D1A27",
+            color: "#E7E9EA",
             marginBottom: 4,
           }}
         >
@@ -420,11 +415,11 @@ export const TrendCard = React.memo(function TrendCard({
         </Text>
 
         <View style={{ flexDirection: "row", alignItems: "center", gap: 3.5 }}>
-          <IconMapPin size={9.5} color="#9B9BAF" />
+          <IconMapPin size={9.5} color="#71767B" />
           <Text
             style={{
               fontSize: 9.5,
-              color: "#9B9BAF",
+              color: "#71767B",
               fontFamily: "TikTokSans16pt-Medium",
             }}
           >
@@ -535,25 +530,20 @@ export const TrendChartCard = React.memo(function TrendChartCard({
   return (
     <View
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "rgba(22, 24, 28, 0.80)",
         borderRadius: 24,
         borderWidth: 1,
-        borderColor: "#E9EBF8",
+        borderColor: "rgba(255, 255, 255, 0.12)",
         padding: 16,
         marginHorizontal: 20,
         marginBottom: 20,
-        shadowColor: "#000000",
-        shadowOpacity: 0.02,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: 4 },
-        elevation: 0.5,
       }}
     >
       <Text
         style={{
           fontSize: 14,
           fontFamily: "TikTokSans16pt-Bold",
-          color: "#1D1A27",
+          color: "#E7E9EA",
           marginBottom: 2,
         }}
       >
@@ -563,7 +553,7 @@ export const TrendChartCard = React.memo(function TrendChartCard({
         style={{
           fontSize: 11,
           fontFamily: "TikTokSans16pt-Medium",
-          color: "#9B9BAF",
+          color: "#71767B",
           marginBottom: 10,
         }}
         numberOfLines={1}
@@ -576,18 +566,17 @@ export const TrendChartCard = React.memo(function TrendChartCard({
           width: containerWidth - 32,
           height: svgHeight,
           marginLeft: -8,
-          // marginRight: 2,
         }}
       >
         <Svg width={containerWidth - 32} height={svgHeight}>
           <Defs>
             <SvgLinearGradient id="redGrad" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor="#EF4444" stopOpacity={0.15} />
-              <Stop offset="100%" stopColor="#EF4444" stopOpacity={0.0} />
+              <Stop offset="0%" stopColor="#F4212E" stopOpacity={0.22} />
+              <Stop offset="100%" stopColor="#F4212E" stopOpacity={0.0} />
             </SvgLinearGradient>
             <SvgLinearGradient id="blackGrad" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor="#1D1A27" stopOpacity={0.1} />
-              <Stop offset="100%" stopColor="#1D1A27" stopOpacity={0.0} />
+              <Stop offset="0%" stopColor="#1D9BF0" stopOpacity={0.18} />
+              <Stop offset="100%" stopColor="#1D9BF0" stopOpacity={0.0} />
             </SvgLinearGradient>
           </Defs>
 
@@ -597,7 +586,7 @@ export const TrendChartCard = React.memo(function TrendChartCard({
             y1={40}
             x2={xEnd}
             y2={40}
-            stroke="#F0F0F2"
+            stroke="#2F3336"
             strokeWidth={1}
             strokeDasharray="4,4"
           />
@@ -606,7 +595,7 @@ export const TrendChartCard = React.memo(function TrendChartCard({
             y1={75}
             x2={xEnd}
             y2={75}
-            stroke="#F0F0F2"
+            stroke="#2F3336"
             strokeWidth={1}
             strokeDasharray="4,4"
           />
@@ -617,7 +606,7 @@ export const TrendChartCard = React.memo(function TrendChartCard({
             y1={yBaseline}
             x2={xEnd}
             y2={yBaseline}
-            stroke="#EBEBEB"
+            stroke="#2F3336"
             strokeWidth={1}
           />
 
@@ -629,14 +618,14 @@ export const TrendChartCard = React.memo(function TrendChartCard({
           <Path
             d={dBlack}
             fill="none"
-            stroke="#1D1A27"
+            stroke="#1D9BF0"
             strokeWidth={2.5}
             strokeLinecap="round"
           />
           <Path
             d={dRed}
             fill="none"
-            stroke="#EF4444"
+            stroke="#F4212E"
             strokeWidth={2.5}
             strokeLinecap="round"
           />
@@ -646,16 +635,16 @@ export const TrendChartCard = React.memo(function TrendChartCard({
             cx={xStart}
             cy={yStart}
             r={4.5}
-            fill="#FFFFFF"
-            stroke="#1D1A27"
+            fill="#16181C"
+            stroke="#1D9BF0"
             strokeWidth={2}
           />
           <Circle
             cx={xEnd}
             cy={yBlackEnd}
             r={4.5}
-            fill="#FFFFFF"
-            stroke="#1D1A27"
+            fill="#16181C"
+            stroke="#1D9BF0"
             strokeWidth={2}
           />
 
@@ -664,7 +653,7 @@ export const TrendChartCard = React.memo(function TrendChartCard({
             x={xStart}
             y={yBaseline + 18}
             textAnchor="start"
-            fill="#9B9BAF"
+            fill="#71767B"
             fontSize={10}
             fontFamily="TikTokSans16pt-Bold"
           >
@@ -674,7 +663,7 @@ export const TrendChartCard = React.memo(function TrendChartCard({
             x={xEnd}
             y={yBaseline + 18}
             textAnchor="end"
-            fill="#9B9BAF"
+            fill="#71767B"
             fontSize={10}
             fontFamily="TikTokSans16pt-Bold"
           >
@@ -686,7 +675,7 @@ export const TrendChartCard = React.memo(function TrendChartCard({
             x={xEnd - 10}
             y={yRedPeak + 14}
             textAnchor="end"
-            fill="#EF4444"
+            fill="#F4212E"
             fontSize={9.5}
             fontFamily="TikTokSans16pt-Bold"
           >
@@ -696,7 +685,7 @@ export const TrendChartCard = React.memo(function TrendChartCard({
             x={xEnd - 10}
             y={yBlackEnd - 12}
             textAnchor="end"
-            fill="#1D1A27"
+            fill="#1D9BF0"
             fontSize={9.5}
             fontFamily="TikTokSans16pt-Bold"
           >
@@ -706,7 +695,7 @@ export const TrendChartCard = React.memo(function TrendChartCard({
       </View>
 
       {/* Horizontal Selector Bar inside Trend Chart Card */}
-      <View className="flex-row items-center justify-between bg-[#F4F5F9] rounded-[10px] p-1 mt-1 mb-3">
+      <View className="flex-row items-center justify-between bg-white/5 border border-white/10 rounded-[10px] p-1 mt-1 mb-3">
         {CATEGORIES.map((category) => {
           const isActive = activeCategory === category;
           return (
@@ -717,13 +706,8 @@ export const TrendChartCard = React.memo(function TrendChartCard({
               style={
                 isActive
                   ? {
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: "rgba(255, 255, 255, 0.14)",
                       borderRadius: 10,
-                      shadowColor: "#000000",
-                      shadowOpacity: 0.04,
-                      shadowRadius: 3,
-                      shadowOffset: { width: 0, height: 1.5 },
-                      elevation: 2.5,
                     }
                   : {}
               }
@@ -734,7 +718,7 @@ export const TrendChartCard = React.memo(function TrendChartCard({
                   fontFamily: isActive
                     ? "TikTokSans16pt-Bold"
                     : "TikTokSans16pt-Medium",
-                  color: isActive ? "#1D1A27" : "#7E7C8C",
+                  color: isActive ? "#FFFFFF" : "#71767B",
                 }}
               >
                 {category === "Near you" ? "Near you" : category}
@@ -749,7 +733,7 @@ export const TrendChartCard = React.memo(function TrendChartCard({
         style={{
           fontSize: 11,
           fontFamily: "TikTokSans16pt-SemiBold",
-          color: "#000000",
+          color: "#8B98A5",
           textAlign: "center",
           lineHeight: 17,
           marginTop: 4,
@@ -790,25 +774,15 @@ export const TrendFeed = React.memo(function TrendFeed() {
             style={{
               fontSize: 20,
               fontFamily: "TikTokSans16pt-Bold",
-              color: "#1D1A27",
+              color: "#E7E9EA",
             }}
           >
             Trend Feed
           </Text>
-          {/* <Text
-            style={{
-              fontSize: 11,
-              color: "#9B9BAF",
-              fontFamily: "TikTokSans16pt-Medium",
-              marginTop: 2,
-            }}
-          >
-            Trending near you · Indore
-          </Text> */}
         </View>
 
         <TouchableOpacity onPress={handleSeeAll}>
-          <IconChevronRight size={20} color="#000000" strokeWidth={2} />
+          <IconChevronRight size={20} color="#E7E9EA" strokeWidth={2} />
         </TouchableOpacity>
       </View>
 

@@ -293,7 +293,7 @@ export default function CameraScreen() {
           <View className="flex-row items-center justify-center px-8 relative h-[76px]">
             <Pressable
               onPress={() => setFlashOn((f) => !f)}
-              className="absolute left-10 h-12 w-12 items-center justify-center bg-[#1D1A27] rounded-full"
+              className="absolute left-10 h-12 w-12 items-center justify-center bg-[#16181C]/90 border border-white/15 rounded-full"
             >
               <IconBolt
                 size={22}

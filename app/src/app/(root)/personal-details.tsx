@@ -61,7 +61,7 @@ const FieldRow = ({
       paddingVertical: 10,
       paddingHorizontal: 20,
       borderBottomWidth: 0.5,
-      borderBottomColor: "#F3F4F6",
+      borderBottomColor: "#2F3336",
     }}
   >
     <View
@@ -69,7 +69,9 @@ const FieldRow = ({
         width: 38,
         height: 38,
         borderRadius: 12,
-        backgroundColor: "#F5F3FF90",
+        backgroundColor: "rgba(124, 106, 255, 0.16)",
+        borderWidth: 1,
+        borderColor: "rgba(124, 106, 255, 0.28)",
         alignItems: "center",
         justifyContent: "center",
         marginRight: 14,
@@ -78,18 +80,18 @@ const FieldRow = ({
       {field.icon}
     </View>
     <View style={{ flex: 1, justifyContent: "center", paddingRight: 12 }}>
-      <Text style={{ fontSize: 15, color: "#1D1A27", fontWeight: "600" }}>
+      <Text style={{ fontSize: 15, color: "#E7E9EA", fontWeight: "600" }}>
         {field.label}
       </Text>
     </View>
     <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 1, maxWidth: "55%" }}>
       <Text
-        style={{ fontSize: 14, color: "#9CA3AF", fontWeight: "500", marginRight: field.editable ? 8 : 0, textAlign: "right", flexShrink: 1 }}
+        style={{ fontSize: 14, color: "#71767B", fontWeight: "500", marginRight: field.editable ? 8 : 0, textAlign: "right", flexShrink: 1 }}
         numberOfLines={1}
       >
         {field.value || "—"}
       </Text>
-      {field.editable && <IconFilter2Edit size={18} color="#00000080" />}
+      {field.editable && <IconFilter2Edit size={18} color="#8B98A5" />}
     </View>
   </Pressable>
 );
@@ -118,7 +120,7 @@ export default function PersonalDetailsScreen() {
       key: "name",
       label: "Nickname",
       value: nickname,
-      icon: <IconUserCheck size={24} color="#000000" strokeWidth={2} />,
+      icon: <IconUserCheck size={24} color="#E7E9EA" strokeWidth={2} />,
       editable: true,
       type: "text",
     },
@@ -126,7 +128,7 @@ export default function PersonalDetailsScreen() {
       key: "dob",
       label: "Age",
       value: age ? age.toString() : "",
-      icon: <IconCalendarMonth size={24} color="#000000" strokeWidth={2} />,
+      icon: <IconCalendarMonth size={24} color="#E7E9EA" strokeWidth={2} />,
       editable: true,
       type: "text",
     },
@@ -134,7 +136,7 @@ export default function PersonalDetailsScreen() {
       key: "height",
       label: "Height",
       value: height ? `${height} cm` : "",
-      icon: <IconRulerMeasure2 size={24} color="#000000" strokeWidth={2} />,
+      icon: <IconRulerMeasure2 size={24} color="#E7E9EA" strokeWidth={2} />,
       editable: true,
       type: "select",
     },
@@ -143,7 +145,7 @@ export default function PersonalDetailsScreen() {
       label: "Gender",
       value: gender,
       icon: (
-        <IconGenderBigender size={24} color="#000000" strokeWidth={2} />
+        <IconGenderBigender size={24} color="#E7E9EA" strokeWidth={2} />
       ),
       editable: true,
       type: "select",
@@ -154,7 +156,7 @@ export default function PersonalDetailsScreen() {
       value: bodyType
         ? bodyType.charAt(0).toUpperCase() + bodyType.slice(1)
         : "Tap to add...",
-      icon: <IconBodyScan size={24} color="#000000" strokeWidth={2} />,
+      icon: <IconBodyScan size={24} color="#E7E9EA" strokeWidth={2} />,
       editable: true,
       type: "select",
     },
@@ -164,7 +166,7 @@ export default function PersonalDetailsScreen() {
       value: stylePreferences?.length
         ? stylePreferences.join(", ")
         : "Tap to choose...",
-      icon: <IconBleach size={24} color="#000000" strokeWidth={2} />,
+      icon: <IconBleach size={24} color="#E7E9EA" strokeWidth={2} />,
       editable: true,
       type: "select",
     },
@@ -172,7 +174,7 @@ export default function PersonalDetailsScreen() {
       key: "fullLengthPic",
       label: "Full Length Pic",
       value: "Tap to view/upload...",
-      icon: <IconCameraPlus size={24} color="#000000" strokeWidth={2} />,
+      icon: <IconCameraPlus size={24} color="#E7E9EA" strokeWidth={2} />,
       editable: true,
       type: "select",
     },
@@ -212,10 +214,10 @@ export default function PersonalDetailsScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       <AppGradientBackground>
         <SafeAreaView style={{ flex: 1 }}>
-          <StatusBar style="dark" />
+          <StatusBar style="light" />
 
           {/* Header */}
           <View
@@ -233,17 +235,14 @@ export default function PersonalDetailsScreen() {
                 width: 40,
                 height: 40,
                 borderRadius: 20,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: "rgba(22, 24, 28, 0.80)",
+                borderWidth: 1,
+                borderColor: "rgba(255, 255, 255, 0.14)",
                 alignItems: "center",
                 justifyContent: "center",
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.05,
-                shadowRadius: 4,
-                elevation: 2,
               }}
             >
-              <IconArrowLeft size={20} color="#1D1A27" />
+              <IconArrowLeft size={20} color="#E7E9EA" />
             </Pressable>
             <Text
               style={{
@@ -251,7 +250,7 @@ export default function PersonalDetailsScreen() {
                 textAlign: "center",
                 fontSize: 18,
                 fontWeight: "700",
-                color: "#1D1A27",
+                color: "#FFFFFF",
                 marginRight: 40,
               }}
             >
@@ -266,16 +265,16 @@ export default function PersonalDetailsScreen() {
             <View
               style={{
                 marginHorizontal: 18,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: "rgba(22, 24, 28, 0.80)",
                 borderRadius: 25,
                 overflow: "hidden",
                 borderWidth: 1,
-                borderColor: "#F3F4F6",
-                shadowColor: "#00000040",
-                shadowOpacity: 0.04,
-                shadowRadius: 24,
-                shadowOffset: { width: 0, height: 12 },
-                elevation: 5,
+                borderColor: "rgba(255, 255, 255, 0.12)",
+                shadowColor: "#000000",
+                shadowOpacity: 0.45,
+                shadowRadius: 20,
+                shadowOffset: { width: 0, height: 10 },
+                elevation: 8,
               }}
             >
               {fields.map((field) => (
@@ -286,7 +285,7 @@ export default function PersonalDetailsScreen() {
             <Text
               style={{
                 fontSize: 13,
-                color: "#00000070",
+                color: "#71767B",
                 textAlign: "center",
                 marginTop: 20,
                 paddingHorizontal: 32,

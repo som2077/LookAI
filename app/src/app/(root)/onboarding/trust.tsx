@@ -19,26 +19,26 @@ export default function TrustScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white px-6 pb-8 pt-2">
+    <View className="flex-1 bg-black px-6 pb-8 pt-2">
       <OnboardingHeader step={10} />
 
       <View className="items-center mt-10">
         <View
-          className="h-[230px] w-[230px] rounded-full overflow-hidden items-center justify-center shadow-lg"
+          className="h-[230px] w-[230px] rounded-full overflow-hidden items-center justify-center"
           style={{
-            shadowColor: "#DFC7D3",
-            shadowOpacity: 0.5,
+            shadowColor: "#7C6AFF",
+            shadowOpacity: 0.3,
             shadowRadius: 24,
             shadowOffset: { width: 0, height: 12 },
           }}
         >
           <LinearGradient
-            colors={["#FAE8EF", "#DFE6F5"]}
+            colors={["#241C3A", "#141B2D"]}
             start={{ x: 0.2, y: 0 }}
             end={{ x: 0.8, y: 1 }}
             className="absolute inset-0"
           />
-          <View className="h-[180px] w-[180px] items-center justify-center rounded-full overflow-hidden bg-white z-10 border-[3px] border-white/80">
+          <View className="h-[180px] w-[180px] items-center justify-center rounded-full overflow-hidden bg-[#16181C] z-10 border-[3px] border-white/15">
             <Video
               source={require("@/assets/trustVideo.webm")}
               style={{ height: "170%", width: "170%" }}
@@ -50,38 +50,34 @@ export default function TrustScreen() {
         </View>
       </View>
 
-      <Text className="mt-10 text-center text-[33px] leading-[38px] font-sans font-semibold tracking-tight text-[#1D1A27]">
+      <Text className="mt-10 text-center text-[33px] leading-[38px] font-sans font-semibold tracking-tight text-white">
         Thank you for{"\n"}trusting us
       </Text>
-      <Text className="mt-3 text-center font-sans text-[16px] leading-relaxed text-[#4B4852]">
+      <Text className="mt-3 text-center font-sans text-[16px] leading-relaxed text-[#8B98A5]">
         Now let&apos;s personalize Look AI for you...
       </Text>
 
       {/* Privacy and Security Card */}
       <View className="mt-28 items-center w-full">
         <View
-          className="w-[90%] rounded-[20px] bg-white px-5 pb-5 pt-7 relative items-center shadow-md"
+          className="w-[90%] rounded-[20px] bg-[#16181C] px-5 pb-5 pt-7 relative items-center"
           style={{
-            shadowColor: "#1D1A27",
-            shadowOpacity: 0.06,
-            shadowRadius: 16,
-            shadowOffset: { width: 0, height: 6 },
             borderWidth: 1,
-            borderColor: "#F1EEF3",
+            borderColor: "#2F3336",
           }}
         >
-          {/* IconLock Icon Badge Overlapping Top — tinted to echo the hero gradient */}
+          {/* IconLock Icon Badge Overlapping Top */}
           <View
-            className="absolute -top-6 h-12 w-12 items-center justify-center rounded-full border-4 border-white shadow-sm"
-            style={{ backgroundColor: "#F6EEF2" }}
+            className="absolute -top-6 h-12 w-12 items-center justify-center rounded-full border-4 border-black"
+            style={{ backgroundColor: "#202327" }}
           >
-            <IconLock size={16} color="#6B5A73" strokeWidth={2.2} />
+            <IconLock size={16} color="#A78BFA" strokeWidth={2.2} />
           </View>
 
-          <Text className="text-center font-sans font-semibold text-[16px] text-[#1D1A27] p-1">
+          <Text className="text-center font-sans font-semibold text-[16px] text-white p-1">
             Your privacy and security matter to us.
           </Text>
-          <Text className="mt-1.5 text-center font-sans text-[13px] leading-5 text-[#6B7280] py-1">
+          <Text className="mt-1.5 text-center font-sans text-[13px] leading-5 text-[#8B98A5] py-1">
             We promise to always keep your{"\n"}personal information private and
             secure.
           </Text>

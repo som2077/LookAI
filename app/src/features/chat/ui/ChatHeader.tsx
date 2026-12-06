@@ -146,9 +146,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     // Subtle gradient surface reads as a designed avatar without an
     // emoji. Two-tone neutral so it doesn't fight message content.
-    backgroundColor: "#1D1A27",
+    backgroundColor: "#16181C",
     borderWidth: 1,
-    borderColor: "#2A2638",
+    borderColor: "#2F3336",
     overflow: "visible",
   },
   avatarMonogram: {

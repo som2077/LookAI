@@ -42,8 +42,8 @@ export const BodyTypeCard = React.memo(function BodyTypeCard({
             alignItems: "center",
             borderRadius: 20,
             borderWidth: selected ? 2 : 1.5,
-            borderColor: selected ? "#1D1A27" : "#E2E2E8",
-            backgroundColor: "#FFFFFF",
+            borderColor: selected ? "#EFF3F4" : "#2F3336",
+            backgroundColor: selected ? "#1C1F26" : "#16181C",
             overflow: "hidden",
             paddingRight: 16,
           }}
@@ -53,7 +53,7 @@ export const BodyTypeCard = React.memo(function BodyTypeCard({
             style={{
               width: 100,
               height: 100,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: "#202327",
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -67,12 +67,12 @@ export const BodyTypeCard = React.memo(function BodyTypeCard({
           </View>
 
           {/* Text — center */}
-          <View style={{ flex: 1, paddingLeft: 1 }}>
+          <View style={{ flex: 1, paddingLeft: 12 }}>
             <Text
               style={{
                 fontFamily: "TikTokSans16pt-SemiBold",
                 fontSize: 16,
-                color: "#1D1A27",
+                color: "#FFFFFF",
               }}
             >
               {item.title}
@@ -81,7 +81,7 @@ export const BodyTypeCard = React.memo(function BodyTypeCard({
               style={{
                 fontFamily: "TikTokSans16pt-Regular",
                 fontSize: 12,
-                color: "#6B7280",
+                color: "#8B98A5",
                 marginTop: 4,
                 lineHeight: 17,
               }}
@@ -97,14 +97,14 @@ export const BodyTypeCard = React.memo(function BodyTypeCard({
               height: 24,
               borderRadius: 12,
               borderWidth: selected ? 0 : 2,
-              borderColor: "#D1D1D8",
-              backgroundColor: selected ? "#1D1A27" : "transparent",
+              borderColor: "#536471",
+              backgroundColor: selected ? "#EFF3F4" : "transparent",
               alignItems: "center",
               justifyContent: "center",
               marginLeft: 12,
             }}
           >
-            {selected && <IconCheck size={13} color="#FFFFFF" strokeWidth={3} />}
+            {selected && <IconCheck size={13} color="#0F1419" strokeWidth={3} />}
           </View>
         </View>
       </Pressable>

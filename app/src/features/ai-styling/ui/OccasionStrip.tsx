@@ -39,20 +39,20 @@ export default function OccasionStrip({ onSelect, visible }: OccasionStripProps)
 const styles = StyleSheet.create({
   wrapper: {
     borderTopWidth: 1,
-    borderTopColor: "#E5E7EB",
-    backgroundColor: "#FAFAFC",
+    borderTopColor: "#2F3336",
+    backgroundColor: "#000000",
     paddingVertical: 8,
     paddingHorizontal: 4,
   },
   row: { paddingHorizontal: 12, gap: 8 },
   chip: {
-    backgroundColor: "#EEF2FF",
+    backgroundColor: "rgba(124,106,255,0.14)",
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderWidth: 1.5,
-    borderColor: "#C7D2FE",
+    borderWidth: 1,
+    borderColor: "rgba(124,106,255,0.35)",
   },
-  chipPressed: { backgroundColor: "#4F46E5", borderColor: "#4F46E5" },
-  chipText: { fontSize: 13, fontWeight: "600", color: "#4F46E5" },
+  chipPressed: { backgroundColor: "#7C6AFF", borderColor: "#7C6AFF" },
+  chipText: { fontSize: 13, fontWeight: "600", color: "#A78BFA" },
 });

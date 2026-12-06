@@ -20,14 +20,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   bubble: {
-    backgroundColor: '#F2F2F7',
+    backgroundColor: '#16181C',
+    borderWidth: 1,
+    borderColor: '#2F3336',
     padding: 12,
     borderRadius: 20,
     borderBottomLeftRadius: 4,
     maxWidth: '85%',
   },
   text: {
-    color: '#000',
+    color: '#E7E9EA',
     fontSize: 16,
   },
 });

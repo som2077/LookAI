@@ -103,15 +103,15 @@ export function PendingBatchBanner() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#F3F2F770",
+    backgroundColor: "rgba(22, 24, 28, 0.80)",
     borderRadius: 24,
     padding: 16,
     flexDirection: "row",
     alignItems: "center",
     marginHorizontal: 20,
     marginTop: 12,
-    borderWidth: 0.8,
-    borderColor: "#E9EBF8",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.12)",
   },
   avatarsContainer: {
     height: 64,
@@ -124,9 +124,9 @@ const styles = StyleSheet.create({
     height: 64,
     borderRadius: 32,
     borderWidth: 3,
-    borderColor: "#FFFFFF",
+    borderColor: "#16181C",
     position: "absolute",
-    backgroundColor: "#E5E7EB",
+    backgroundColor: "#202327",
     overflow: "hidden",
   },
   textContainer: {
@@ -142,10 +142,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "TikTokSans16pt-Bold",
     fontWeight: "700",
-    color: "#111827",
+    color: "#E7E9EA",
   },
   badge: {
-    backgroundColor: "#000000",
+    backgroundColor: "#EFF3F4",
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 2.5,
@@ -153,17 +153,17 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   badgeText: {
-    color: "#FFFFFF",
+    color: "#0F1419",
     fontSize: 12,
     fontFamily: "TikTokSans16pt-Medium",
     fontWeight: "600",
   },
   timeText: {
     fontSize: 11,
-    color: "#00000090",
+    color: "#8B98A5",
     fontFamily: "TikTokSans16pt-Medium",
     fontWeight: "500",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
     paddingVertical: 3,
     paddingHorizontal: 8,
     borderRadius: 40,
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "TikTokSans16pt-Bold",
     fontWeight: "700",
-    color: "#111827",
+    color: "#E7E9EA",
     marginTop: 8,
   },
 });

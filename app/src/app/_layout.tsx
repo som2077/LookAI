@@ -346,7 +346,12 @@ const RootNavigator = memo(function RootNavigator() {
 
   return (
     <>
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: "#000000" },
+        }}
+      />
       {billingReady ? <RevenueCatBootstrap /> : null}
     </>
   );
@@ -474,10 +479,10 @@ export default function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView className="flex-1">
+    <GestureHandlerRootView className="flex-1 bg-black">
       <AuthProvider>
         <SafeAreaProvider>
-          <StatusBar style="dark" />
+          <StatusBar style="light" />
           <OnboardingProvider>
             <AppErrorBoundary>
               <RootNavigator />

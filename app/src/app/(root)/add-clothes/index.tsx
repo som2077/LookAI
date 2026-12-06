@@ -50,25 +50,25 @@ const OPTIONS: OptionCard[] = [
   {
     id: "scan",
     icon: IconSparkles,
-    iconColor: "#6366F1",
-    iconBg: "#EEF2FF",
+    iconColor: "#A78BFA",
+    iconBg: "rgba(124,106,255,0.16)",
     title: "Scan with AI",
     subtitle: "Take or pick a photo — AI detects category, color & style instantly.",
     badge: "Recommended",
-    badgeColor: "#6366F1",
-    badgeBg: "#EEF2FF",
+    badgeColor: "#A78BFA",
+    badgeBg: "rgba(124,106,255,0.16)",
     recommended: true,
   },
   {
     id: "manual",
     icon: IconPencil,
-    iconColor: "#0F766E",
-    iconBg: "#F0FDFA",
+    iconColor: "#00BA7C",
+    iconBg: "rgba(0,186,124,0.16)",
     title: "Add manually",
     subtitle: "Fill in the details yourself. Add a photo optionally — no AI needed.",
     badge: "Manual",
-    badgeColor: "#0F766E",
-    badgeBg: "#F0FDFA",
+    badgeColor: "#00BA7C",
+    badgeBg: "rgba(0,186,124,0.16)",
   },
 ];
 
@@ -161,13 +161,13 @@ export default function AddClothesIndex() {
 
   return (
     <View style={s.root}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <SafeAreaView style={s.safe} edges={["top", "bottom"]}>
 
         {/* ── Header ─────────────────────────────────────────────────── */}
         <View style={s.header}>
           <Pressable onPress={handleBack} style={s.backBtn} hitSlop={8}>
-            <IconArrowLeft size={18} color="#111827" strokeWidth={2.2} />
+            <IconArrowLeft size={18} color="#E7E9EA" strokeWidth={2.2} />
           </Pressable>
           <Text style={s.headerTitle}>Add Clothes</Text>
           <View style={s.headerSpacer} />
@@ -260,7 +260,7 @@ export default function AddClothesIndex() {
             <View style={s.sheetHeader}>
               <Text style={s.sheetTitle}>Choose source</Text>
               <Pressable onPress={closeSheet} style={s.sheetClose} hitSlop={8}>
-                <IconX size={15} color="#6B7280" strokeWidth={2.5} />
+                <IconX size={15} color="#8B98A5" strokeWidth={2.5} />
               </Pressable>
             </View>
 
@@ -273,14 +273,14 @@ export default function AddClothesIndex() {
               onPress={handleCamera}
               style={({ pressed }) => [s.sheetRow, pressed && s.sheetRowPressed]}
             >
-              <View style={[s.sheetRowIcon, { backgroundColor: "#EEF2FF" }]}>
-                <IconCamera size={22} color="#6366F1" strokeWidth={1.8} />
+              <View style={[s.sheetRowIcon, { backgroundColor: "rgba(124,106,255,0.16)" }]}>
+                <IconCamera size={22} color="#A78BFA" strokeWidth={1.8} />
               </View>
               <View style={s.sheetRowText}>
                 <Text style={s.sheetRowTitle}>Take a photo</Text>
                 <Text style={s.sheetRowSub}>Open camera — edit before scanning</Text>
               </View>
-              <IconChevronRight size={16} color="#D1D5DB" strokeWidth={2} />
+              <IconChevronRight size={16} color="#536471" strokeWidth={2} />
             </Pressable>
 
             {/* Divider */}
@@ -291,14 +291,14 @@ export default function AddClothesIndex() {
               onPress={handleGallery}
               style={({ pressed }) => [s.sheetRow, pressed && s.sheetRowPressed]}
             >
-              <View style={[s.sheetRowIcon, { backgroundColor: "#F0FDFA" }]}>
-                <IconPhoto size={22} color="#0F766E" strokeWidth={1.8} />
+              <View style={[s.sheetRowIcon, { backgroundColor: "rgba(0,186,124,0.16)" }]}>
+                <IconPhoto size={22} color="#00BA7C" strokeWidth={1.8} />
               </View>
               <View style={s.sheetRowText}>
                 <Text style={s.sheetRowTitle}>Choose from library</Text>
                 <Text style={s.sheetRowSub}>Pick 1–5 photos from gallery</Text>
               </View>
-              <IconChevronRight size={16} color="#D1D5DB" strokeWidth={2} />
+              <IconChevronRight size={16} color="#536471" strokeWidth={2} />
             </Pressable>
 
             {/* Divider */}
@@ -309,14 +309,14 @@ export default function AddClothesIndex() {
               onPress={handleWardrobeScan}
               style={({ pressed }) => [s.sheetRow, pressed && s.sheetRowPressed]}
             >
-              <View style={[s.sheetRowIcon, { backgroundColor: "#FEF3C7" }]}>
-                <IconHanger size={22} color="#D97706" strokeWidth={1.8} />
+              <View style={[s.sheetRowIcon, { backgroundColor: "rgba(245,158,11,0.16)" }]}>
+                <IconHanger size={22} color="#F59E0B" strokeWidth={1.8} />
               </View>
               <View style={s.sheetRowText}>
                 <Text style={s.sheetRowTitle}>From my wardrobe</Text>
                 <Text style={s.sheetRowSub}>Pick from your saved items</Text>
               </View>
-              <IconChevronRight size={16} color="#D1D5DB" strokeWidth={2} />
+              <IconChevronRight size={16} color="#536471" strokeWidth={2} />
             </Pressable>
           </Animated.View>
         </Animated.View>
@@ -328,7 +328,7 @@ export default function AddClothesIndex() {
 // ─── Styles ──────────────────────────────────────────────────────────────────
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#FFFFFF" },
+  root: { flex: 1, backgroundColor: "#000000" },
   safe: { flex: 1 },
 
   // Header
@@ -339,20 +339,20 @@ const s = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#F3F4F6",
+    borderBottomColor: "#2F3336",
   },
   backBtn: {
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "#16181C",
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "#E5E7EB",
+    borderColor: "#2F3336",
     alignItems: "center",
     justifyContent: "center",
   },
   headerTitle: {
-    color: "#111827",
+    color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "700",
     letterSpacing: 0.1,
@@ -366,7 +366,7 @@ const s = StyleSheet.create({
     paddingBottom: 24,
   },
   heroTitle: {
-    color: "#111827",
+    color: "#FFFFFF",
     fontSize: 28,
     fontWeight: "800",
     lineHeight: 36,
@@ -374,7 +374,7 @@ const s = StyleSheet.create({
     marginBottom: 8,
   },
   heroSub: {
-    color: "#6B7280",
+    color: "#8B98A5",
     fontSize: 14,
     lineHeight: 20,
   },
@@ -385,20 +385,15 @@ const s = StyleSheet.create({
     gap: 12,
   },
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
     borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: "#E5E7EB",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     overflow: "hidden",
     padding: 18,
-    shadowColor: "#000",
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
   },
   cardPressed: {
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "#202327",
   },
   cardInner: {
     flexDirection: "row",
@@ -414,13 +409,13 @@ const s = StyleSheet.create({
   },
   cardText: { flex: 1 },
   cardTitle: {
-    color: "#111827",
+    color: "#FFFFFF",
     fontSize: 16,
     fontWeight: "700",
     marginBottom: 4,
   },
   cardSub: {
-    color: "#6B7280",
+    color: "#8B98A5",
     fontSize: 12,
     lineHeight: 17,
     marginBottom: 10,
@@ -443,14 +438,14 @@ const s = StyleSheet.create({
     alignItems: "center",
     gap: 4,
     alignSelf: "flex-start",
-    backgroundColor: "#EEF2FF",
+    backgroundColor: "rgba(124,106,255,0.16)",
     borderRadius: 6,
     paddingHorizontal: 8,
     paddingVertical: 3,
     marginBottom: 12,
   },
   ribbonText: {
-    color: "#6366F1",
+    color: "#A78BFA",
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 0.3,
@@ -464,7 +459,7 @@ const s = StyleSheet.create({
     paddingBottom: 8,
   },
   footerText: {
-    color: "#D1D5DB",
+    color: "#71767B",
     fontSize: 11,
     textAlign: "center",
   },
@@ -472,11 +467,13 @@ const s = StyleSheet.create({
   // Bottom sheet
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.45)",
+    backgroundColor: "rgba(0,0,0,0.72)",
     justifyContent: "flex-end",
   },
   sheet: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
+    borderTopWidth: 1,
+    borderTopColor: "rgba(255,255,255,0.12)",
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     paddingHorizontal: 20,
@@ -486,7 +483,7 @@ const s = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#E5E7EB",
+    backgroundColor: "#2F3336",
     alignSelf: "center",
     marginBottom: 20,
   },
@@ -497,7 +494,7 @@ const s = StyleSheet.create({
     marginBottom: 4,
   },
   sheetTitle: {
-    color: "#111827",
+    color: "#FFFFFF",
     fontSize: 17,
     fontWeight: "800",
     letterSpacing: -0.2,
@@ -506,12 +503,12 @@ const s = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#202327",
     alignItems: "center",
     justifyContent: "center",
   },
   sheetSub: {
-    color: "#9CA3AF",
+    color: "#8B98A5",
     fontSize: 13,
     marginBottom: 20,
   },
@@ -524,7 +521,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 4,
   },
   sheetRowPressed: {
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "#202327",
   },
   sheetRowIcon: {
     width: 48,
@@ -535,18 +532,18 @@ const s = StyleSheet.create({
   },
   sheetRowText: { flex: 1 },
   sheetRowTitle: {
-    color: "#111827",
+    color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "700",
     marginBottom: 2,
   },
   sheetRowSub: {
-    color: "#9CA3AF",
+    color: "#8B98A5",
     fontSize: 12,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#2F3336",
     marginVertical: 2,
     marginHorizontal: 4,
   },

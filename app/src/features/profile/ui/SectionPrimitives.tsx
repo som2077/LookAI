@@ -42,7 +42,7 @@ export const SectionTitle = ({ title }: { title: string }) => (
     style={{
       fontSize: 15,
       fontFamily: "BricolageGrotesque_800ExtraBold",
-      color: "#00000098",
+      color: "#71767B",
       fontWeight: "600",
       marginBottom: 9,
       marginTop: 24,
@@ -65,16 +65,16 @@ export const CardContainer = ({
   <View
     style={[
       {
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "rgba(22, 24, 28, 0.78)",
         borderRadius: 20,
         overflow: "hidden",
-        borderColor: "#E5E7EB",
-        borderWidth: 0.4,
-        shadowColor: "#00000040",
-        shadowOpacity: 0.04,
-        shadowRadius: 24,
-        shadowOffset: { width: 0, height: 12 },
-        elevation: 10,
+        borderColor: "rgba(255, 255, 255, 0.12)",
+        borderWidth: 1,
+        shadowColor: "#000000",
+        shadowOpacity: 0.45,
+        shadowRadius: 20,
+        shadowOffset: { width: 0, height: 10 },
+        elevation: 8,
       },
       style,
     ]}
@@ -113,7 +113,7 @@ export const ListItem = ({
       {icon ? <View style={{ marginRight: 12 }}>{icon}</View> : null}
       <View style={{ flex: 1 }}>
         <Text
-          style={{ fontSize: 14, color: "#000000", fontWeight: "500" }}
+          style={{ fontSize: 14, color: "#E7E9EA", fontWeight: "500" }}
         >
           {title}
         </Text>
@@ -121,7 +121,7 @@ export const ListItem = ({
           <Text
             style={{
               fontSize: 12,
-              color: "#6B7280",
+              color: "#71767B",
               marginTop: 2,
               fontWeight: "400",
             }}
@@ -136,7 +136,7 @@ export const ListItem = ({
       <View
         style={{
           height: 1,
-          backgroundColor: "#E5E7EB60",
+          backgroundColor: "#2F3336",
           marginHorizontal: 16,
         }}
       />

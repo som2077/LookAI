@@ -47,7 +47,7 @@ const GradientScoreBar = ({ score, max = 10 }: { score: number, max?: number }) 
             </LinearGradient>
           </Defs>
           <Rect width="100%" height="6" y="1" rx="3" fill="url(#scoreGrad)" />
-          <Line x1={`${percent}%`} y1="-6" x2={`${percent}%`} y2="14" stroke="#111827" strokeWidth="2.5" strokeLinecap="round" />
+          <Line x1={`${percent}%`} y1="-6" x2={`${percent}%`} y2="14" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
         </Svg>
       </View>
 
@@ -120,21 +120,21 @@ export default function FitCheckResultScreen() {
 
   if (!result || result.error) {
     return (
-      <View className="flex-1 bg-white items-center justify-center p-5">
+      <View className="flex-1 bg-black items-center justify-center p-5">
         <StatusBar style="light" />
         <IconCircleX size={64} color="#EF4444" className="mb-4" />
-        <Text className="text-xl font-bold text-gray-900 mb-2">
+        <Text className="text-xl font-bold text-white mb-2">
           Analysis Failed
         </Text>
-        <Text className="text-gray-500 text-center mb-8">
+        <Text className="text-[#8B98A5] text-center mb-8">
           {result?.improvements?.[0] ||
             "Please upload a clear, full-length photo of a person wearing an outfit."}
         </Text>
         <Pressable
           onPress={() => router.back()}
-          className="bg-gray-900 px-6 py-3 rounded-full"
+          className="bg-[#EFF3F4] px-6 py-3 rounded-full"
         >
-          <Text className="text-white font-bold">Go Back</Text>
+          <Text className="text-[#0F1419] font-bold">Go Back</Text>
         </Pressable>
       </View>
     );
@@ -185,16 +185,16 @@ export default function FitCheckResultScreen() {
         <View className="flex-row items-center justify-between px-5 pt-2 pointer-events-auto">
           <Pressable
             onPress={() => router.replace("/(root)/(tabs)" as never)}
-            className="w-10 h-10 rounded-full bg-white/90 items-center justify-center shadow-sm"
+            className="w-10 h-10 rounded-full bg-[#16181C]/85 border border-white/15 items-center justify-center"
           >
-            <IconArrowLeft size={20} color="#111827" />
+            <IconArrowLeft size={20} color="#FFFFFF" />
           </Pressable>
           <Text className="text-white font-bold text-[17px]">Fit Check</Text>
           <Pressable
             onPress={() => setShowMenu(true)}
-            className="w-10 h-10 rounded-full bg-white/90 items-center justify-center shadow-sm"
+            className="w-10 h-10 rounded-full bg-[#16181C]/85 border border-white/15 items-center justify-center"
           >
-            <IconDots size={20} color="#111827" />
+            <IconDots size={20} color="#FFFFFF" />
           </Pressable>
         </View>
       </SafeAreaView>
@@ -207,19 +207,21 @@ export default function FitCheckResultScreen() {
           animationType="fade"
           onRequestClose={() => setShowMenu(false)}
         >
-          <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.2)' }} onPress={() => setShowMenu(false)}>
+          <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' }} onPress={() => setShowMenu(false)}>
             <SafeAreaView className="flex-1" edges={["top"]}>
               <View
                 style={{
                   position: "absolute",
                   top: 60,
                   right: 20,
-                  backgroundColor: "#fff",
+                  backgroundColor: "#16181C",
+                  borderWidth: 1,
+                  borderColor: "#2F3336",
                   borderRadius: 12,
                   shadowColor: "#000",
-                  shadowOffset: { width: 0, height: 4 },
-                  shadowOpacity: 0.1,
-                  shadowRadius: 12,
+                  shadowOffset: { width: 0, height: 8 },
+                  shadowOpacity: 0.45,
+                  shadowRadius: 16,
                   elevation: 8,
                   minWidth: 140,
                   paddingVertical: 4,
@@ -234,11 +236,11 @@ export default function FitCheckResultScreen() {
                     router.replace("/(root)/(tabs)" as never);
                   }}
                 >
-                  <Text className="text-[15px] font-medium text-[#1D1A27]">
+                  <Text className="text-[15px] font-medium text-[#E7E9EA]">
                     Save
                   </Text>
                 </Pressable>
-                <View className="h-px bg-gray-100" />
+                <View className="h-px bg-[#2F3336]" />
                 <Pressable
                   style={{ paddingVertical: 12, paddingHorizontal: 16 }}
                   onPress={() => {
@@ -264,8 +266,8 @@ export default function FitCheckResultScreen() {
         ref={bottomSheetRef}
         index={0}
         snapPoints={snapPoints}
-        backgroundStyle={{ backgroundColor: '#F8F9FA', borderRadius: 32 }}
-        handleIndicatorStyle={{ backgroundColor: '#D1D5DB', width: 40 }}
+        backgroundStyle={{ backgroundColor: '#000000', borderTopWidth: 1, borderTopColor: '#2F3336', borderRadius: 32 }}
+        handleIndicatorStyle={{ backgroundColor: '#2F3336', width: 40 }}
       >
         <BottomSheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
           <View className="px-5 pt-2">
@@ -273,31 +275,31 @@ export default function FitCheckResultScreen() {
             {/* Header Title, Time & Icons */}
             <View className="flex-row justify-between items-start mb-6">
               <View>
-                <View className="bg-gray-200/60 rounded-full px-3 py-1 self-start mb-3">
-                  <Text className="text-gray-700 text-[12px] font-medium">{scanTime}</Text>
+                <View className="bg-[#16181C] border border-[#2F3336] rounded-full px-3 py-1 self-start mb-3">
+                  <Text className="text-[#8B98A5] text-[12px] font-medium">{scanTime}</Text>
                 </View>
-                <Text className="text-[28px] font-bold text-[#111827]">Perfect look</Text>
-                <Text className="text-[14px] font-medium text-gray-700 mt-1">Breakdown your style</Text>
+                <Text className="text-[28px] font-bold text-white">Perfect look</Text>
+                <Text className="text-[14px] font-medium text-[#8B98A5] mt-1">Breakdown your style</Text>
               </View>
               <Pressable onPress={() => setShowMenu(true)} className="mt-1 p-1">
-                <IconBookmark size={24} color="#111827" />
+                <IconBookmark size={24} color="#E7E9EA" />
               </Pressable>
             </View>
 
             {/* Card 1: Overall Score */}
-            <View className="bg-white rounded-[24px] p-6 shadow-sm border border-gray-100 mb-4" style={{ elevation: 2 }}>
+            <View className="bg-[#16181C] rounded-[24px] p-6 border border-[#2F3336] mb-4">
                <View className="flex-row items-center justify-between mb-2">
-                  <Text className="text-[44px] font-light tracking-tighter text-[#111827] leading-none">
+                  <Text className="text-[44px] font-light tracking-tighter text-white leading-none">
                     {overallScore.toFixed(2)}
                   </Text>
                   
                   <View className="flex-row items-center flex-1 justify-end pb-1">
-                    <Text className="text-[12px] text-gray-700 mr-3">Your look is</Text>
+                    <Text className="text-[12px] text-[#8B98A5] mr-3">Your look is</Text>
                     <View className={`${badgeColor} px-3.5 py-1 rounded-full`}>
                       <Text className="text-white text-[12px] font-bold">{overallLabel}</Text>
                     </View>
                     <Pressable className="ml-3 p-1">
-                      <IconInfoCircle size={18} color="#4B5563" strokeWidth={1.5} />
+                      <IconInfoCircle size={18} color="#8B98A5" strokeWidth={1.5} />
                     </Pressable>
                   </View>
                </View>
@@ -306,7 +308,7 @@ export default function FitCheckResultScreen() {
             </View>
 
             {/* Card 2: Metrics and Feedback */}
-            <View className="bg-white rounded-[24px] p-5 shadow-sm border border-gray-100 mb-6" style={{ elevation: 2 }}>
+            <View className="bg-[#16181C] rounded-[24px] p-5 border border-[#2F3336] mb-6">
               <View className="mb-2">
                 <MetricBar label="Color Harmony" score={result.colorHarmony} />
                 <MetricBar label="Silhouette" score={result.silhouette} />
@@ -316,10 +318,10 @@ export default function FitCheckResultScreen() {
               </View>
 
               {/* Separator */}
-              <View className="h-px bg-gray-100 my-4" />
+              <View className="h-px bg-[#2F3336] my-4" />
 
               {/* Feedback Section */}
-              <Text className="text-[18px] font-bold text-[#111827] mb-5">
+              <Text className="text-[18px] font-bold text-white mb-5">
                 How to make it even better
               </Text>
 
@@ -327,10 +329,10 @@ export default function FitCheckResultScreen() {
                 {/* Strengths */}
                 {result.strengths?.map((strength, idx) => (
                   <View key={`str-${idx}`} className="flex-row items-start mb-3.5">
-                    <View className="mt-0.5 mr-3 bg-green-50 rounded-full p-0.5">
-                      <IconCircleCheckFilled size={18} color="#10B981" />
+                    <View className="mt-0.5 mr-3 bg-[#00BA7C]/15 rounded-full p-0.5">
+                      <IconCircleCheckFilled size={18} color="#00BA7C" />
                     </View>
-                    <Text className="text-[15px] text-gray-800 flex-1 leading-relaxed">
+                    <Text className="text-[15px] text-[#E7E9EA] flex-1 leading-relaxed">
                       {strength}
                     </Text>
                   </View>
@@ -342,7 +344,7 @@ export default function FitCheckResultScreen() {
                     <View className="mt-1.5 mr-4 ml-1">
                       <View className="w-2.5 h-2.5 bg-[#EF4444] rounded-full" />
                     </View>
-                    <Text className="text-[15px] text-gray-800 flex-1 leading-relaxed">
+                    <Text className="text-[15px] text-[#E7E9EA] flex-1 leading-relaxed">
                       {improvement}
                     </Text>
                   </View>

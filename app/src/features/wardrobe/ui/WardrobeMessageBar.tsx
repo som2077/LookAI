@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 13,
     fontFamily: "TikTokSans16pt-Medium",
-    color: "#1C1C1E",
+    color: "#8B98A5",
     lineHeight: 20,
   },
 });

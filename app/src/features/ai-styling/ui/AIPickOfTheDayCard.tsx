@@ -73,7 +73,7 @@ function MatchRing({ percent }: { percent: number }) {
           cx={center}
           cy={center}
           r={RING_RADIUS}
-          stroke="rgba(0,0,0,0.1)"
+          stroke="#2F3336"
           strokeWidth={RING_STROKE}
           fill="transparent"
         />
@@ -82,7 +82,7 @@ function MatchRing({ percent }: { percent: number }) {
           cx={center}
           cy={center}
           r={RING_RADIUS}
-          stroke="#1C1C1E"
+          stroke="#7C6AFF"
           strokeWidth={RING_STROKE}
           strokeLinecap="round"
           strokeDasharray={`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
@@ -126,7 +126,7 @@ export const AIPickOfTheDayCard = React.memo(function AIPickOfTheDayCard({
         {/* Badge + Match Ring */}
         <View style={styles.headerRow}>
           <View style={styles.badgePill}>
-            <IconSparkles size={11} color="#1C1C1E" strokeWidth={2.5} />
+            <IconSparkles size={11} color="#C4B5FD" strokeWidth={2.5} />
             <Text style={styles.badgeText}>{data.badge}</Text>
           </View>
           <MatchRing percent={data.matchPercent} />
@@ -175,7 +175,7 @@ export const AIPickOfTheDayCard = React.memo(function AIPickOfTheDayCard({
               style={styles.wearBtn}
             >
               <View style={styles.wearBtnGlow} />
-              <IconCheck size={15} color="#FFFFFF" strokeWidth={2.5} />
+              <IconCheck size={15} color="#0F1419" strokeWidth={2.5} />
               <Text style={styles.wearText}>Wear This Today</Text>
             </Pressable>
           </Animated.View>
@@ -191,17 +191,19 @@ const styles = StyleSheet.create({
   outerWrapper: {
     marginTop: 14,
     borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.13)",
     overflow: "hidden",
     shadowColor: "#000000",
-    shadowOpacity: 0.04,
+    shadowOpacity: 0.45,
     shadowRadius: 20,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6,
   },
 
   // ── Top card
   topCard: {
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "rgba(22, 24, 28, 0.86)",
     paddingTop: 14,
     paddingHorizontal: 16,
     paddingBottom: 16,
@@ -212,17 +214,16 @@ const styles = StyleSheet.create({
     width: 180,
     height: 180,
     borderRadius: 90,
-    backgroundColor: "rgba(0,0,0,0.03)",
+    backgroundColor: "rgba(124, 106, 255, 0.12)",
     top: -60,
     right: -40,
-    opacity: 0.6,
+    opacity: 0.7,
   },
   glowBlob2: {
     position: "absolute",
     width: 120,
     height: 120,
     borderRadius: 60,
-    // backgroundColor: "#4338CA",
     bottom: -30,
     left: -30,
     opacity: 0.5,
@@ -232,7 +233,6 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    // backgroundColor: "#7C3AED",
     top: 40,
     left: "40%",
     opacity: 0.25,
@@ -248,9 +248,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "rgba(0,0,0,0.05)",
+    backgroundColor: "rgba(124, 106, 255, 0.18)",
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.1)",
+    borderColor: "rgba(124, 106, 255, 0.35)",
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 11,
     fontFamily: "TikTokSans16pt-Bold",
-    color: "#1C1C1E",
+    color: "#E7E9EA",
     letterSpacing: 0.2,
   },
 
@@ -274,13 +274,13 @@ const styles = StyleSheet.create({
   ringPercent: {
     fontSize: 17,
     fontFamily: "TikTokSans16pt-ExtraBold",
-    color: "#1C1C1E",
+    color: "#FFFFFF",
     lineHeight: 20,
   },
   ringLabel: {
     fontSize: 8.5,
     fontFamily: "TikTokSans16pt-SemiBold",
-    color: "rgba(0,0,0,0.6)",
+    color: "#71767B",
     letterSpacing: 0.3,
   },
 
@@ -289,16 +289,16 @@ const styles = StyleSheet.create({
   outfitTitle: {
     fontSize: 24,
     fontFamily: "TikTokSans16pt-Black",
-    color: "#1C1C1E",
+    color: "#FFFFFF",
     lineHeight: 30,
     letterSpacing: -0.5,
   },
-  titleStar: { fontSize: 20, color: "#1C1C1E" },
+  titleStar: { fontSize: 20, color: "#7C6AFF" },
   tagsRow: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
   tagChip: {
-    backgroundColor: "rgba(0,0,0,0.05)",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.1)",
+    borderColor: "rgba(255, 255, 255, 0.12)",
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -306,12 +306,14 @@ const styles = StyleSheet.create({
   tagText: {
     fontSize: 11,
     fontFamily: "TikTokSans16pt-SemiBold",
-    color: "#1C1C1E",
+    color: "#E7E9EA",
   },
 
   // ── Bottom section
   bottomCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
+    borderTopWidth: 1,
+    borderTopColor: "#2F3336",
     paddingTop: 12,
     paddingHorizontal: 14,
     paddingBottom: 14,
@@ -326,21 +328,21 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     borderWidth: 1.5,
-    borderColor: "#E5E7EB",
+    borderColor: "#2F3336",
     borderRadius: 16,
     paddingVertical: 13,
   },
   tryText: {
     fontSize: 13,
     fontFamily: "TikTokSans16pt-SemiBold",
-    color: "#9CA3AF",
+    color: "#8B98A5",
   },
   wearBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 7,
-    backgroundColor: "#1C1C1E",
+    backgroundColor: "#EFF3F4",
     borderRadius: 16,
     paddingVertical: 13,
     overflow: "hidden",
@@ -351,14 +353,14 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: "50%",
-    backgroundColor: "rgba(255,255,255,0.07)",
+    backgroundColor: "rgba(255,255,255,0.20)",
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
   },
   wearText: {
     fontSize: 13,
     fontFamily: "TikTokSans16pt-Bold",
-    color: "#FFFFFF",
+    color: "#0F1419",
     letterSpacing: 0.1,
   },
 });

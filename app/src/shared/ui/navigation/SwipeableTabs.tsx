@@ -143,17 +143,12 @@ export const SwipeableTabs: React.FC<SwipeableTabsProps> = ({ tabs }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#000000",
   },
   tabBarContainer: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#000000",
     borderBottomWidth: 1,
-    borderBottomColor: "#E0E0E8",
-    elevation: 2, // Shadow for Android
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 4,
+    borderBottomColor: "#2F3336",
     zIndex: 10,
   },
   tabRow: {
@@ -168,16 +163,16 @@ const styles = StyleSheet.create({
   tabText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#9B9BAF", // Inactive text color
+    color: "#71767B",
   },
   activeTabText: {
-    color: "#1D1A27", // Active text color
+    color: "#FFFFFF",
   },
   indicator: {
     position: "absolute",
     bottom: 0,
     height: 3,
-    backgroundColor: "#10B981", // WhatsApp-like Green indicator
+    backgroundColor: "#7C6AFF",
     borderTopLeftRadius: 3,
     borderTopRightRadius: 3,
   },

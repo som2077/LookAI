@@ -61,7 +61,7 @@ const CustomSwitch = ({
         width: 44,
         height: 24,
         borderRadius: 12,
-        backgroundColor: value ? "#1D1A27" : "#D1D5DB",
+        backgroundColor: value ? "#7C6AFF" : "#2F3336",
         justifyContent: "center",
         paddingHorizontal: 2,
       }}
@@ -99,7 +99,7 @@ const DeleteAccountModal = ({
     <View
       style={{
         flex: 1,
-        backgroundColor: "rgba(0,0,0,0.4)",
+        backgroundColor: "rgba(0,0,0,0.75)",
         justifyContent: "center",
         alignItems: "center",
         padding: 24,
@@ -107,7 +107,9 @@ const DeleteAccountModal = ({
     >
       <View
         style={{
-          backgroundColor: "#fffFFF",
+          backgroundColor: "#16181C",
+          borderWidth: 1,
+          borderColor: "#2F3336",
           borderRadius: 24,
           padding: 23,
           width: "100%",
@@ -118,7 +120,7 @@ const DeleteAccountModal = ({
           style={{
             fontSize: 20,
             fontWeight: "800",
-            color: "#1D1A27",
+            color: "#E7E9EA",
             marginBottom: 12,
           }}
         >
@@ -127,7 +129,7 @@ const DeleteAccountModal = ({
         <Text
           style={{
             fontSize: 14,
-            color: "#4B5563",
+            color: "#8B98A5",
             lineHeight: 22,
             marginBottom: 24,
           }}
@@ -145,11 +147,13 @@ const DeleteAccountModal = ({
               flex: 1,
               paddingVertical: 14,
               borderRadius: 16,
-              backgroundColor: "#F3F4F6",
+              backgroundColor: "#202327",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               alignItems: "center",
             }}
           >
-            <Text style={{ fontSize: 15, fontWeight: "700", color: "#4B5563" }}>
+            <Text style={{ fontSize: 15, fontWeight: "700", color: "#E7E9EA" }}>
               Cancel
             </Text>
           </Pressable>
@@ -160,7 +164,7 @@ const DeleteAccountModal = ({
               flex: 1,
               paddingVertical: 14,
               borderRadius: 16,
-              backgroundColor: "#EF4444",
+              backgroundColor: "#F4212E",
               alignItems: "center",
               opacity: isDeleting ? 0.7 : 1,
             }}
@@ -196,7 +200,7 @@ const LogoutModal = ({
     <View
       style={{
         flex: 1,
-        backgroundColor: "rgba(0,0,0,0.4)",
+        backgroundColor: "rgba(0,0,0,0.75)",
         justifyContent: "center",
         alignItems: "center",
         padding: 24,
@@ -204,7 +208,9 @@ const LogoutModal = ({
     >
       <View
         style={{
-          backgroundColor: "#ffffff",
+          backgroundColor: "#16181C",
+          borderWidth: 1,
+          borderColor: "#2F3336",
           borderRadius: 24,
           padding: 23,
           width: "100%",
@@ -215,7 +221,7 @@ const LogoutModal = ({
           style={{
             fontSize: 20,
             fontWeight: "800",
-            color: "#1D1A27",
+            color: "#E7E9EA",
             marginBottom: 12,
           }}
         >
@@ -224,7 +230,7 @@ const LogoutModal = ({
         <Text
           style={{
             fontSize: 14,
-            color: "#4B5563",
+            color: "#8B98A5",
             lineHeight: 22,
             marginBottom: 24,
           }}
@@ -240,11 +246,13 @@ const LogoutModal = ({
               flex: 1,
               paddingVertical: 14,
               borderRadius: 16,
-              backgroundColor: "#F3F4F6",
+              backgroundColor: "#202327",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               alignItems: "center",
             }}
           >
-            <Text style={{ fontSize: 15, fontWeight: "700", color: "#4B5563" }}>
+            <Text style={{ fontSize: 15, fontWeight: "700", color: "#E7E9EA" }}>
               Cancel
             </Text>
           </Pressable>
@@ -255,16 +263,16 @@ const LogoutModal = ({
               flex: 1,
               paddingVertical: 14,
               borderRadius: 16,
-              backgroundColor: "#1D1A27",
+              backgroundColor: "#EFF3F4",
               alignItems: "center",
               opacity: isLoggingOut ? 0.7 : 1,
             }}
           >
             {isLoggingOut ? (
-              <ActivityIndicator color="#FFFFFF" size="small" />
+              <ActivityIndicator color="#0F1419" size="small" />
             ) : (
               <Text
-                style={{ fontSize: 15, fontWeight: "700", color: "#FFFFFF" }}
+                style={{ fontSize: 15, fontWeight: "700", color: "#0F1419" }}
               >
                 Logout
               </Text>
@@ -301,7 +309,7 @@ const ProfileScreenUI = ({
         style={{
           fontSize: 24,
           fontWeight: "800",
-          color: "#1D1A27",
+          color: "#FFFFFF",
           marginBottom: 10,
           marginLeft: 9,
         }}
@@ -317,11 +325,6 @@ const ProfileScreenUI = ({
           flexDirection: "row",
           alignItems: "center",
           borderRadius: 24,
-          shadowColor: "#00000040",
-          shadowOpacity: 0.04,
-          shadowRadius: 24,
-          shadowOffset: { width: 0, height: 12 },
-          elevation: 10,
         }}
       >
         <View
@@ -330,8 +333,8 @@ const ProfileScreenUI = ({
             height: 62,
             borderRadius: 46,
             borderWidth: 2,
-            borderColor: "#D1D5DB",
-            backgroundColor: "#F8F7FC",
+            borderColor: "#2F3336",
+            backgroundColor: "#202327",
             alignItems: "center",
             justifyContent: "center",
             marginRight: 16,
@@ -344,17 +347,17 @@ const ProfileScreenUI = ({
               style={{ width: "100%", height: "100%" }}
             />
           ) : (
-            <Text style={{ fontSize: 20, fontWeight: "700", color: "#1D1A27" }}>
+            <Text style={{ fontSize: 20, fontWeight: "700", color: "#E7E9EA" }}>
               {displayInitial}
             </Text>
           )}
         </View>
         <View style={{ flex: 1, justifyContent: "center", marginBottom: 4 }}>
-          <RNText style={{ fontSize: 18, fontWeight: "700", color: "#1D1A27" }}>
+          <RNText style={{ fontSize: 18, fontWeight: "700", color: "#E7E9EA" }}>
             {displayName}
           </RNText>
           {displayAge ? (
-            <RNText style={{ fontSize: 14, color: "#6B7280", marginTop: 2 }}>
+            <RNText style={{ fontSize: 14, color: "#71767B", marginTop: 2 }}>
               {displayAge} years old
             </RNText>
           ) : null}
@@ -421,14 +424,14 @@ const ProfileScreenUI = ({
 
             <View
               style={{
-                backgroundColor: "#fff",
+                backgroundColor: "#EFF3F4",
                 paddingHorizontal: 24,
                 paddingVertical: 11,
                 borderRadius: 24,
               }}
             >
               <Text
-                style={{ color: "#1D1A27", fontSize: 14, fontWeight: "700" }}
+                style={{ color: "#0F1419", fontSize: 14, fontWeight: "700" }}
               >
                 Upgrade Now
               </Text>
@@ -442,13 +445,13 @@ const ProfileScreenUI = ({
         <SectionTitle title="Account Details" />
         <CardContainer>
           <ListItem
-            icon={<IconUser size={18} color="#000000" />}
+            icon={<IconUser size={18} color="#E7E9EA" />}
             title="Personal details"
             onPress={() => router.push("/(root)/personal-details" as never)}
           />
 
           <ListItem
-            icon={<IconBell size={18} color="#000000" />}
+            icon={<IconBell size={18} color="#E7E9EA" />}
             title="Notification"
             hasBorder={false}
             rightElement={
@@ -464,12 +467,12 @@ const ProfileScreenUI = ({
         <SectionTitle title="Support & Legal" />
         <CardContainer>
           <ListItem
-            icon={<IconSpeakerphone size={18} color="#000000" />}
+            icon={<IconSpeakerphone size={18} color="#E7E9EA" />}
             title="Request a feature"
             onPress={() => Linking.openURL("https://tally.so/r/9qx7e1")}
           />
           <ListItem
-            icon={<IconMail size={18} color="#000000" />}
+            icon={<IconMail size={18} color="#E7E9EA" />}
             title="Support Email"
             onPress={() =>
               Linking.openURL(
@@ -478,12 +481,12 @@ const ProfileScreenUI = ({
             }
           />
           <ListItem
-            icon={<IconNotes size={18} color="#000000" />}
+            icon={<IconNotes size={18} color="#E7E9EA" />}
             title="Terms and Conditions"
             onPress={() => Linking.openURL("https://www.look-ai.app/tos")}
           />
           <ListItem
-            icon={<IconShield size={18} color="#000000" />}
+            icon={<IconShield size={18} color="#E7E9EA" />}
             title="Privacy Policy"
             onPress={() => Linking.openURL("https://www.look-ai.app/privacy")}
             hasBorder={false}
@@ -496,9 +499,9 @@ const ProfileScreenUI = ({
           <ListItem
             icon={
               isDeletingAccount ? (
-                <ActivityIndicator size="small" color="#1D1D1D" />
+                <ActivityIndicator size="small" color="#F4212E" />
               ) : (
-                <IconUserMinus size={18} color="#000000" />
+                <IconUserMinus size={18} color="#F4212E" />
               )
             }
             title="Delete account"
@@ -507,9 +510,9 @@ const ProfileScreenUI = ({
           <ListItem
             icon={
               isLoggingOut ? (
-                <ActivityIndicator size="small" color="#1D1D1D" />
+                <ActivityIndicator size="small" color="#E7E9EA" />
               ) : (
-                <IconLogout size={18} color="#000000" />
+                <IconLogout size={18} color="#E7E9EA" />
               )
             }
             title="Logout"
@@ -524,7 +527,7 @@ const ProfileScreenUI = ({
             style={{
               fontSize: 10,
               fontWeight: "400",
-              color: "#00000080",
+              color: "#71767B",
               letterSpacing: 0.2,
             }}
           >
@@ -642,7 +645,7 @@ export default function ProfileScreen() {
   return (
     <SwipeTabWrapper tabIndex={3}>
       <AppGradientBackground>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
           <ScrollView
             showsVerticalScrollIndicator={false}

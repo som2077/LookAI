@@ -325,11 +325,13 @@ const styles = StyleSheet.create({
   collapsedChip: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
     gap: 6,
   },
-  collapsedText: { color: "#111827", fontSize: 13, fontWeight: "600" },
+  collapsedText: { color: "#E7E9EA", fontSize: 13, fontWeight: "600" },
 });

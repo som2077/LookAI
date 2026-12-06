@@ -43,7 +43,7 @@ export interface WeatherCardData {
 function ConditionIcon({
   condition,
   size = 56,
-  color = "#1F2937",
+  color = "#E7E9EA",
 }: {
   condition: WeatherHourlyEntry["condition"];
   size?: number;
@@ -97,7 +97,7 @@ export function WeatherCard({ data }: { data: WeatherCardData }) {
     <View style={styles.container}>
       <View style={[styles.card, loading ? styles.cardLoading : null]}>
         <View style={styles.topRow}>
-          <ConditionIcon condition={condition} size={56} color="#1F2937" />
+          <ConditionIcon condition={condition} size={56} color="#E7E9EA" />
           <Text style={styles.tempText}>{temperature}°</Text>
           <View style={styles.rightMeta}>
             <Text style={styles.conditionText}>{ConditionLabel(condition)}</Text>
@@ -114,7 +114,7 @@ export function WeatherCard({ data }: { data: WeatherCardData }) {
                   <ConditionIcon
                     condition={h.condition}
                     size={24}
-                    color="#1F2937"
+                    color="#E7E9EA"
                   />
                 </View>
                 <Text style={styles.hourTemp}>{h.temperature}°</Text>
@@ -140,18 +140,18 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
     borderRadius: 24,
     padding: 20,
     width: "100%",
     maxWidth: 360,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    elevation: 4,
     borderWidth: 1,
-    borderColor: "#F1F1F4",
+    borderColor: "#2F3336",
   },
   cardLoading: { opacity: 0.6 },
   topRow: {
@@ -162,18 +162,18 @@ const styles = StyleSheet.create({
   tempText: {
     fontSize: 56,
     fontWeight: "300",
-    color: "#1F2937",
+    color: "#FFFFFF",
     marginLeft: 8,
   },
   rightMeta: { alignItems: "flex-end" },
   conditionText: {
     fontSize: 18,
     fontWeight: "600",
-    color: "#1F2937",
+    color: "#E7E9EA",
   },
   cityText: {
     fontSize: 14,
-    color: "#6B7280",
+    color: "#8B98A5",
     marginTop: 2,
   },
   hourlyRow: {
@@ -182,18 +182,20 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: "#F1F1F4",
+    borderTopColor: "#2F3336",
   },
   hourCell: { alignItems: "center", flex: 1 },
-  hourLabel: { fontSize: 11, color: "#6B7280", marginBottom: 6 },
+  hourLabel: { fontSize: 11, color: "#8B98A5", marginBottom: 6 },
   hourIcon: { marginBottom: 4 },
-  hourTemp: { fontSize: 13, fontWeight: "600", color: "#1F2937" },
+  hourTemp: { fontSize: 13, fontWeight: "600", color: "#E7E9EA" },
   tipBox: {
     marginTop: 6,
     paddingHorizontal: 16,
     paddingVertical: 8,
-    backgroundColor: "rgba(31,41,55,0.04)",
+    backgroundColor: "#202327",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     borderRadius: 12,
   },
-  tipText: { fontSize: 13, color: "#1F2937" },
+  tipText: { fontSize: 13, color: "#E7E9EA" },
 });

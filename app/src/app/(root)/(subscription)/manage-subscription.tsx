@@ -1,6 +1,7 @@
 import { useRevenueCat } from "@/features/payments/model/useRevenueCat";
 import { IconArrowLeft } from "@tabler/icons-react-native";
 import { useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import React from "react";
 import { Linking, Platform, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -18,24 +19,25 @@ export default function ManageSubscriptionScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
-      <View style={{ flexDirection: "row", alignItems: "center", padding: 20 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#000000" }}>
+      <StatusBar style="light" />
+      <View style={{ flexDirection: "row", alignItems: "center", padding: 20, borderBottomWidth: 0.5, borderBottomColor: "#2F3336" }}>
         <TouchableOpacity onPress={() => router.back()}>
-          <IconArrowLeft size={24} color="#000" />
+          <IconArrowLeft size={24} color="#E7E9EA" />
         </TouchableOpacity>
-        <Text style={{ fontSize: 20, fontWeight: "bold", marginLeft: 16 }}>
+        <Text style={{ fontSize: 20, fontWeight: "bold", color: "#FFFFFF", marginLeft: 16 }}>
           Manage Subscription
         </Text>
       </View>
 
       <View style={{ padding: 20 }}>
         {isPro ? (
-          <Text style={{ fontSize: 16, color: "#4B5563", marginBottom: 20 }}>
+          <Text style={{ fontSize: 16, color: "#8B98A5", marginBottom: 20, lineHeight: 22 }}>
             You are currently on the Look AI Pro plan! You can manage your
             subscription directly in the App Store/Play Store settings.
           </Text>
         ) : (
-          <Text style={{ fontSize: 16, color: "#4B5563", marginBottom: 20 }}>
+          <Text style={{ fontSize: 16, color: "#8B98A5", marginBottom: 20, lineHeight: 22 }}>
             You do not have an active subscription.
           </Text>
         )}
@@ -43,13 +45,13 @@ export default function ManageSubscriptionScreen() {
         <TouchableOpacity
           onPress={handleManage}
           style={{
-            backgroundColor: "#6366f1",
+            backgroundColor: "#EFF3F4",
             padding: 16,
-            borderRadius: 12,
+            borderRadius: 16,
             alignItems: "center",
           }}
         >
-          <Text style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>
+          <Text style={{ color: "#0F1419", fontWeight: "bold", fontSize: 16 }}>
             Open Store Settings
           </Text>
         </TouchableOpacity>

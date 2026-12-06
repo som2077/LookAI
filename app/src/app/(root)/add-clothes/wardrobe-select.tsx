@@ -64,8 +64,8 @@ export default function WardrobeSelectScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
-      <StatusBar style="dark" />
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
+      <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         {/* Header */}
         <View
@@ -75,7 +75,7 @@ export default function WardrobeSelectScreen() {
             paddingHorizontal: 16,
             paddingVertical: 12,
             borderBottomWidth: 0.5,
-            borderBottomColor: "#F3F4F6",
+            borderBottomColor: "#2F3336",
           }}
         >
           <Pressable
@@ -84,22 +84,22 @@ export default function WardrobeSelectScreen() {
               width: 38,
               height: 38,
               borderRadius: 12,
-              backgroundColor: "#F9FAFB",
+              backgroundColor: "#16181C",
               borderWidth: 0.5,
-              borderColor: "#E5E7EB",
+              borderColor: "#2F3336",
               alignItems: "center",
               justifyContent: "center",
             }}
             hitSlop={8}
           >
-            <IconArrowLeft size={18} color="#111827" strokeWidth={2.2} />
+            <IconArrowLeft size={18} color="#E7E9EA" strokeWidth={2.2} />
           </Pressable>
 
           <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={{ color: "#111827", fontSize: 16, fontWeight: "700" }}>
+            <Text style={{ color: "#FFFFFF", fontSize: 16, fontWeight: "700" }}>
               Scan from Wardrobe
             </Text>
-            <Text style={{ color: "#9CA3AF", fontSize: 12, marginTop: 1 }}>
+            <Text style={{ color: "#8B98A5", fontSize: 12, marginTop: 1 }}>
               Select up to {MAX_SELECT} items to re-scan
             </Text>
           </View>
@@ -107,7 +107,7 @@ export default function WardrobeSelectScreen() {
           {/* Count pill */}
           <View
             style={{
-              backgroundColor: selectedUris.length > 0 ? "#7C6AFF" : "#F3F4F6",
+              backgroundColor: selectedUris.length > 0 ? "#7C6AFF" : "#202327",
               borderRadius: 999,
               paddingHorizontal: 12,
               paddingVertical: 5,
@@ -115,7 +115,7 @@ export default function WardrobeSelectScreen() {
           >
             <Text
               style={{
-                color: selectedUris.length > 0 ? "#FFFFFF" : "#9CA3AF",
+                color: selectedUris.length > 0 ? "#FFFFFF" : "#8B98A5",
                 fontSize: 13,
                 fontWeight: "700",
               }}
@@ -137,7 +137,7 @@ export default function WardrobeSelectScreen() {
           >
             <Text
               style={{
-                color: "#111827",
+                color: "#FFFFFF",
                 fontSize: 17,
                 fontWeight: "700",
                 marginBottom: 8,
@@ -148,7 +148,7 @@ export default function WardrobeSelectScreen() {
             </Text>
             <Text
               style={{
-                color: "#9CA3AF",
+                color: "#8B98A5",
                 fontSize: 13,
                 textAlign: "center",
                 lineHeight: 20,
@@ -276,9 +276,9 @@ export default function WardrobeSelectScreen() {
               bottom: 0,
               left: 0,
               right: 0,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: "rgba(0,0,0,0.92)",
               borderTopWidth: 0.5,
-              borderTopColor: "#F3F4F6",
+              borderTopColor: "#2F3336",
               paddingHorizontal: 16,
               paddingVertical: 16,
               paddingBottom: 32,

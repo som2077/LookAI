@@ -9,8 +9,8 @@ export default function HistoryScreen() {
   const router = useRouter();
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
-      <StatusBar style="dark" />
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
+      <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         {/* Header */}
         <View
@@ -26,10 +26,10 @@ export default function HistoryScreen() {
             onPress={() => router.back()}
             style={{ position: "absolute", left: 24, zIndex: 10, paddingVertical: 16 }}
           >
-            <IconArrowLeft size={24} color="#1D1A27" />
+            <IconArrowLeft size={24} color="#E7E9EA" />
           </Pressable>
           <View style={{ flex: 1, alignItems: "center" }}>
-            <Text style={{ fontSize: 20, fontWeight: "700", color: "#1D1A27" }}>
+            <Text style={{ fontSize: 20, fontWeight: "700", color: "#FFFFFF" }}>
               History
             </Text>
           </View>
@@ -37,7 +37,7 @@ export default function HistoryScreen() {
 
         {/* Content Placeholder */}
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ fontSize: 16, color: "#9B9BAF" }}>
+          <Text style={{ fontSize: 16, color: "#71767B" }}>
             No history available yet.
           </Text>
         </View>

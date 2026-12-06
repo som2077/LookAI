@@ -9,9 +9,9 @@ export function BackButton({ onPress }: { onPress: () => void }) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         onPress();
       }}
-      className="h-11 w-11 items-center justify-center rounded-full bg-[#F8F8FA]"
+      className="h-11 w-11 items-center justify-center rounded-full bg-[#16181C] border border-[#2F3336]"
     >
-      <IconArrowLeft size={20} color="#1D1A27" strokeWidth={2} />
+      <IconArrowLeft size={20} color="#E7E9EA" strokeWidth={2} />
     </Pressable>
   );
 }

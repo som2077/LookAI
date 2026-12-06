@@ -622,7 +622,9 @@ export default function AddClothesCameraScreen() {
               width: 48,
               height: 48,
               borderRadius: 24,
-              backgroundColor: "#1D1A27",
+              backgroundColor: "rgba(22,24,28,0.88)",
+              borderWidth: 1,
+              borderColor: "rgba(255,255,255,0.16)",
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -669,7 +671,9 @@ export default function AddClothesCameraScreen() {
                 width: 48,
                 height: 48,
                 borderRadius: 24,
-                backgroundColor: "#1D1A27",
+                backgroundColor: "rgba(22,24,28,0.88)",
+                borderWidth: 1,
+                borderColor: "rgba(255,255,255,0.16)",
                 alignItems: "center",
                 justifyContent: "center",
               }}

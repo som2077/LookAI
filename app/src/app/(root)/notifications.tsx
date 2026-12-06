@@ -60,9 +60,9 @@ export default function NotificationsScreen() {
           alignItems: "center",
           paddingVertical: 12,
           paddingHorizontal: 16,
-          backgroundColor: item.is_read ? "#FFFFFF" : "#F0F9FF",
+          backgroundColor: item.is_read ? "#000000" : "rgba(29, 155, 240, 0.12)",
           borderBottomWidth: 1,
-          borderBottomColor: "#F3F4F6",
+          borderBottomColor: "#2F3336",
         }}
       >
         <Image
@@ -74,8 +74,8 @@ export default function NotificationsScreen() {
           style={{ width: 44, height: 44, borderRadius: 22, marginRight: 12 }}
         />
         <View style={{ flex: 1, marginRight: 12 }}>
-          <Text style={{ fontSize: 14, color: "#1D1A27", lineHeight: 20 }}>
-            <Text style={{ fontWeight: "700" }}>
+          <Text style={{ fontSize: 14, color: "#E7E9EA", lineHeight: 20 }}>
+            <Text style={{ fontWeight: "700", color: "#FFFFFF" }}>
               {actor?.nickname || actor?.username || "Someone"}
             </Text>{" "}
             {isReaction ? (
@@ -86,7 +86,7 @@ export default function NotificationsScreen() {
               <Text>interacted with your post.</Text>
             )}
           </Text>
-          <Text style={{ fontSize: 12, color: "#6B7280", marginTop: 4 }}>
+          <Text style={{ fontSize: 12, color: "#71767B", marginTop: 4 }}>
             {timeAgoHelper(item.created_at)}
           </Text>
         </View>
@@ -103,7 +103,7 @@ export default function NotificationsScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: "#FFFFFF" }}
+      style={{ flex: 1, backgroundColor: "#000000" }}
       edges={["top", "bottom"]}
     >
       {/* Header */}
@@ -114,16 +114,16 @@ export default function NotificationsScreen() {
           justifyContent: "center",
           paddingVertical: 12,
           borderBottomWidth: 1,
-          borderBottomColor: "#F3F4F6",
+          borderBottomColor: "#2F3336",
         }}
       >
         <TouchableOpacity
           onPress={() => router.back()}
           style={{ position: "absolute", left: 20, zIndex: 10 }}
         >
-          <IconArrowLeft size={24} color="#000000" />
+          <IconArrowLeft size={24} color="#E7E9EA" />
         </TouchableOpacity>
-        <Text style={{ fontSize: 20, fontWeight: "700", color: "#000000" }}>
+        <Text style={{ fontSize: 20, fontWeight: "700", color: "#FFFFFF" }}>
           Notifications
         </Text>
       </View>
@@ -153,7 +153,7 @@ export default function NotificationsScreen() {
             style={{
               fontSize: 18,
               fontWeight: "700",
-              color: "#000000",
+              color: "#E7E9EA",
               marginBottom: 7,
               textAlign: "center",
               marginTop: -30,
@@ -164,7 +164,7 @@ export default function NotificationsScreen() {
           <Text
             style={{
               fontSize: 14,
-              color: "#888888",
+              color: "#71767B",
               textAlign: "center",
               lineHeight: 20,
             }}

@@ -336,9 +336,9 @@ const styles = StyleSheet.create({
     borderRadius: AVATAR_SIZE / 2,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.text,
+    backgroundColor: "#16181C",
     borderWidth: 1,
-    borderColor: "#2A2638",
+    borderColor: "#2F3336",
     overflow: "visible",
   },
   avatarMonogram: {
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 6,
   },
   userText: {
-    color: colors.textInverse,
+    color: "#FFFFFF",
     fontFamily: FONT_FAMILY["400"],
     fontSize: font.body + 1,
     lineHeight: 22,

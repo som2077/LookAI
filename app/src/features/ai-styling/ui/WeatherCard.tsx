@@ -69,12 +69,12 @@ export default function WeatherCard({ weather }: WeatherCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#FFF3EC",
+    backgroundColor: "rgba(22, 24, 28, 0.80)",
     borderRadius: 16,
     padding: 14,
     marginVertical: 8,
     borderWidth: 1,
-    borderColor: "#FFCCAA",
+    borderColor: "rgba(255, 255, 255, 0.12)",
   },
   mainRow: {
     flexDirection: "row",
@@ -91,13 +91,13 @@ const styles = StyleSheet.create({
   },
   conditionLabel: {
     fontSize: 12,
-    color: "#7C4A00",
+    color: "#8B98A5",
     fontWeight: "600",
   },
   divider: {
     width: 1,
     height: 40,
-    backgroundColor: "#FFCCAA",
+    backgroundColor: "#2F3336",
     marginHorizontal: 4,
   },
   statCol: {
@@ -107,23 +107,23 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#3D1F00",
+    color: "#E7E9EA",
   },
   statLabel: {
     fontSize: 12,
-    color: "#7C4A00",
+    color: "#71767B",
     marginTop: 2,
   },
   footer: {
     marginTop: 10,
     borderTopWidth: 1,
-    borderTopColor: "#FFCCAA",
+    borderTopColor: "#2F3336",
     paddingTop: 8,
     alignItems: "center",
   },
   footerText: {
     fontSize: 12,
-    color: "#7C4A00",
+    color: "#8B98A5",
     fontWeight: "500",
   },
 });

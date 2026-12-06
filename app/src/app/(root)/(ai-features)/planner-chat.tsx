@@ -371,12 +371,12 @@ export default function PlannerChatScreen() {
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
 
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={handleBack} style={styles.backBtn}>
-          <IconArrowLeft size={24} color="#1D1A27" />
+          <IconArrowLeft size={24} color="#E7E9EA" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Plan Future Outfit</Text>
         <View style={{ width: 40 }} />
@@ -491,7 +491,7 @@ export default function PlannerChatScreen() {
           <TextInput
             style={styles.input}
             placeholder={step === "occasion" ? "Ya type karo..." : "Type a message..."}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#71767B"
             value={inputText}
             onChangeText={setInputText}
             onSubmitEditing={handleSend}
@@ -513,7 +513,7 @@ export default function PlannerChatScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FAFAFC" },
+  container: { flex: 1, backgroundColor: "#000000" },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -521,11 +521,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
-    backgroundColor: "#FFFFFF",
+    borderBottomColor: "#2F3336",
+    backgroundColor: "#000000",
   },
   backBtn: { padding: 8 },
-  headerTitle: { fontSize: 18, fontWeight: "700", color: "#111827" },
+  headerTitle: { fontSize: 18, fontWeight: "700", color: "#FFFFFF" },
 
   chatArea: { flex: 1 },
   chatContent: { padding: 16, paddingBottom: 24 },
@@ -558,7 +558,7 @@ const styles = StyleSheet.create({
     marginLeft: 4,
     gap: 8,
   },
-  loadingLabel: { color: "#6B7280", fontSize: 13, fontStyle: "italic" },
+  loadingLabel: { color: "#8B98A5", fontSize: 13, fontStyle: "italic" },
 
   scanBtn: {
     marginTop: 8,
@@ -573,20 +573,22 @@ const styles = StyleSheet.create({
   inputArea: {
     flexDirection: "row",
     padding: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#000000",
     borderTopWidth: 1,
-    borderTopColor: "#E5E7EB",
+    borderTopColor: "#2F3336",
     alignItems: "center",
   },
   input: {
     flex: 1,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     borderRadius: 24,
     paddingHorizontal: 16,
     paddingVertical: 10,
     fontSize: 15,
     maxHeight: 100,
-    color: "#111827",
+    color: "#E7E9EA",
   },
   sendBtn: {
     backgroundColor: "#0D9488",
@@ -597,5 +599,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginLeft: 12,
   },
-  sendBtnDisabled: { backgroundColor: "#D1FAE5" },
+  sendBtnDisabled: { backgroundColor: "#202327", opacity: 0.5 },
 });

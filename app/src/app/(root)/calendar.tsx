@@ -95,7 +95,7 @@ function BottomSheet({
   visible,
   onClose,
   children,
-  backgroundColor = "#FFFFFF",
+  backgroundColor = "#16181C",
 }: {
   visible: boolean;
   onClose: () => void;
@@ -152,7 +152,7 @@ function BottomSheet({
         style={{ flex: 1 }}
       >
         <Pressable
-          style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.35)" }}
+          style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.72)" }}
           onPress={onClose}
         />
         <Animated.View
@@ -163,6 +163,8 @@ function BottomSheet({
             right: 0,
             maxHeight: "85%",
             backgroundColor,
+            borderTopWidth: 1,
+            borderTopColor: "rgba(255,255,255,0.12)",
             borderTopLeftRadius: 32,
             borderTopRightRadius: 32,
             paddingBottom: 40,
@@ -179,7 +181,7 @@ function BottomSheet({
                 width: 40,
                 height: 4,
                 borderRadius: 2,
-                backgroundColor: "#E2E2EA",
+                backgroundColor: "#2F3336",
               }}
             />
           </View>
@@ -385,9 +387,9 @@ export default function CalendarScreen() {
   const combinedOutfitsData = loggedOutfitsData;
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
 
         {/* Top Header Row */}
         <View
@@ -406,7 +408,7 @@ export default function CalendarScreen() {
               onPress={() => router.navigate("/(root)/(tabs)")}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
-              <IconChevronLeft size={24} color="#111827" />
+              <IconChevronLeft size={24} color="#E7E9EA" />
             </TouchableOpacity>
 
             {/* Title / Date Selector */}
@@ -422,11 +424,11 @@ export default function CalendarScreen() {
                 contentFit="contain"
               />
               <Text
-                style={{ fontSize: 16, fontWeight: "600", color: "#4B5563" }}
+                style={{ fontSize: 16, fontWeight: "600", color: "#E7E9EA" }}
               >
                 {MONTH_NAMES[viewMonth]} {viewYear}
               </Text>
-              <IconChevronDown size={18} color="#9CA3AF" />
+              <IconChevronDown size={18} color="#8B98A5" />
             </TouchableOpacity>
           </View>
 
@@ -444,7 +446,7 @@ export default function CalendarScreen() {
                 setViewYear(newYear);
               }}
             >
-              <IconChevronLeft size={18} color="#9CA3AF" />
+              <IconChevronLeft size={18} color="#8B98A5" />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => {
@@ -462,7 +464,7 @@ export default function CalendarScreen() {
               }}
             >
               <Text
-                style={{ fontSize: 14, fontWeight: "600", color: "#111827" }}
+                style={{ fontSize: 14, fontWeight: "600", color: "#FFFFFF" }}
               >
                 Today
               </Text>
@@ -479,7 +481,7 @@ export default function CalendarScreen() {
                 setViewYear(newYear);
               }}
             >
-              <IconChevronRight size={18} color="#9CA3AF" />
+              <IconChevronRight size={18} color="#8B98A5" />
             </TouchableOpacity>
           </View>
         </View>
@@ -607,7 +609,7 @@ export default function CalendarScreen() {
                             width: 6,
                             height: 6,
                             borderRadius: 3,
-                            backgroundColor: "#111827",
+                            backgroundColor: "#1D9BF0",
                           }}
                         />
                       )}
@@ -617,7 +619,7 @@ export default function CalendarScreen() {
                             width: 6,
                             height: 6,
                             borderRadius: 3,
-                            backgroundColor: "#22c55e",
+                            backgroundColor: "#00BA7C",
                           }}
                         />
                       )}
@@ -628,10 +630,10 @@ export default function CalendarScreen() {
                         fontSize: 14,
                         fontWeight: isToday ? "700" : "500",
                         color: isToday
-                          ? "#111827"
+                          ? "#FFFFFF"
                           : isSelected
-                            ? "#111827"
-                            : "#6B7280",
+                            ? "#FFFFFF"
+                            : "#8B98A5",
                         marginTop: 4,
                       }}
                     >
@@ -641,7 +643,7 @@ export default function CalendarScreen() {
                       style={{
                         fontSize: 12,
                         fontWeight: "500",
-                        color: "#9CA3AF",
+                        color: "#71767B",
                         marginBottom: 8,
                       }}
                     >
@@ -655,7 +657,9 @@ export default function CalendarScreen() {
                         height: 84,
                         marginTop: 4,
                         borderRadius: 20,
-                        backgroundColor: isSelected ? "#1D1A27" : "#F0F1F4",
+                        backgroundColor: isSelected ? "#EFF3F4" : "#16181C",
+                        borderWidth: 1,
+                        borderColor: isSelected ? "#EFF3F4" : "#2F3336",
                         alignItems: "center",
                         justifyContent: "center",
                         overflow: "hidden",
@@ -672,7 +676,7 @@ export default function CalendarScreen() {
                       ) : (
                         <IconCalendarPlus
                           size={22}
-                          color={isSelected ? "#FFFFFF" : "#9CA3AF"}
+                          color={isSelected ? "#0F1419" : "#71767B"}
                           strokeWidth={1.5}
                         />
                       )}
@@ -745,7 +749,7 @@ export default function CalendarScreen() {
                 style={{
                   fontSize: 15,
                   lineHeight: 22,
-                  color: "#1F1F1F",
+                  color: "#FFFFFF",
                   fontWeight: "600",
                   textAlign: "center",
                 }}
@@ -756,7 +760,7 @@ export default function CalendarScreen() {
                 style={{
                   fontSize: 14,
                   lineHeight: 20,
-                  color: "#6B7280",
+                  color: "#8B98A5",
                   fontWeight: "500",
                   textAlign: "center",
                   marginTop: 4,
@@ -803,16 +807,19 @@ export default function CalendarScreen() {
                     setIsCalendarModalVisible(false);
                   }}
                   theme={{
-                    todayTextColor: "#ffffff",
-                    todayBackgroundColor: "#000000",
-                    selectedDayBackgroundColor: "#1D1A27",
-                    selectedDayTextColor: "#ffffff",
-                    arrowColor: "#1D1A27",
+                    calendarBackground: "#16181C",
+                    todayTextColor: "#FFFFFF",
+                    todayBackgroundColor: "#1D9BF0",
+                    selectedDayBackgroundColor: "#EFF3F4",
+                    selectedDayTextColor: "#0F1419",
+                    arrowColor: "#E7E9EA",
                     textDayFontWeight: "600",
                     textMonthFontWeight: "800",
                     textDayHeaderFontWeight: "500",
-                    textSectionTitleColor: "#9CA3AF",
-                    monthTextColor: "#1D1A27",
+                    textSectionTitleColor: "#71767B",
+                    dayTextColor: "#E7E9EA",
+                    textDisabledColor: "#536471",
+                    monthTextColor: "#FFFFFF",
                   }}
                   enableSwipeMonths={true}
                   hideExtraDays={false}
@@ -820,7 +827,7 @@ export default function CalendarScreen() {
                   renderArrow={(direction: any) => (
                     <View
                       style={{
-                        backgroundColor: "#F3F4F6",
+                        backgroundColor: "#202327",
                         borderRadius: 16,
                         padding: 6,
                         justifyContent: "center",
@@ -828,9 +835,9 @@ export default function CalendarScreen() {
                       }}
                     >
                       {direction === "left" ? (
-                        <IconChevronLeft size={16} color="#4B5563" />
+                        <IconChevronLeft size={16} color="#E7E9EA" />
                       ) : (
-                        <IconChevronRight size={16} color="#4B5563" />
+                        <IconChevronRight size={16} color="#E7E9EA" />
                       )}
                     </View>
                   )}
@@ -844,7 +851,7 @@ export default function CalendarScreen() {
         <BottomSheet
           visible={isAddOutfitModalVisible}
           onClose={() => setIsAddOutfitModalVisible(false)}
-          backgroundColor="#FFFFFF"
+          backgroundColor="#16181C"
         >
           <View style={{ paddingHorizontal: 24 }}>
             {/* Date and Time Header */}
@@ -853,7 +860,7 @@ export default function CalendarScreen() {
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
-                backgroundColor: "#FFFFFF",
+                backgroundColor: "#16181C",
                 paddingVertical: 10,
                 marginBottom: 10,
               }}
@@ -864,12 +871,12 @@ export default function CalendarScreen() {
               >
                 <IconClock
                   size={20}
-                  color="#111827"
+                  color="#E7E9EA"
                   strokeWidth={1.5}
                   style={{ marginRight: 8 }}
                 />
                 <Text
-                  style={{ fontSize: 16, fontWeight: "400", color: "#111827" }}
+                  style={{ fontSize: 16, fontWeight: "400", color: "#E7E9EA" }}
                 >
                   {DAY_LABELS_SHORT[selected.getDay()]}, {selected.getDate()}{" "}
                   {MONTH_NAMES[selected.getMonth()].substring(0, 3)}{" "}
@@ -885,7 +892,7 @@ export default function CalendarScreen() {
                 onPress={() => setIsTimePickerModalVisible(true)}
               >
                 <Text
-                  style={{ fontSize: 16, fontWeight: "400", color: "#4B5563" }}
+                  style={{ fontSize: 16, fontWeight: "400", color: "#8B98A5" }}
                 >
                   {selectedTime
                     .toLocaleTimeString("en-US", {
@@ -897,7 +904,7 @@ export default function CalendarScreen() {
                 </Text>
                 <IconChevronDown
                   size={18}
-                  color="#9CA3AF"
+                  color="#8B98A5"
                   style={{ marginLeft: 6 }}
                 />
               </TouchableOpacity>
@@ -931,14 +938,14 @@ export default function CalendarScreen() {
                     height: 110,
                     borderWidth: 2,
                     borderStyle: "dashed",
-                    backgroundColor: "#E5E7EB70",
+                    borderColor: "#2F3336",
+                    backgroundColor: "#202327",
                     borderRadius: 100,
                     alignItems: "center",
                     justifyContent: "center",
-                    // marginLeft: 12,
                   }}
                 >
-                  <IconPlus size={26} color="#111827" strokeWidth={2} />
+                  <IconPlus size={26} color="#E7E9EA" strokeWidth={2} />
                 </View>
               ) : (
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -952,7 +959,7 @@ export default function CalendarScreen() {
                         height: 110,
                         borderRadius: 100,
                         borderWidth: 3,
-                        borderColor: "#FFFFFF",
+                        borderColor: "#16181C",
                         marginLeft: index === 0 ? 0 : -45,
                         zIndex: 10 - index,
                       }}
@@ -965,14 +972,14 @@ export default function CalendarScreen() {
             {/* Caption Input */}
             <TextInput
               placeholder="add caption..."
-              placeholderTextColor="#11182780"
+              placeholderTextColor="#71767B"
               value={caption}
               onChangeText={setCaption}
               multiline={true}
               style={{
                 fontSize: 18,
                 fontWeight: "600",
-                color: "#111827",
+                color: "#FFFFFF",
                 marginBottom: 16,
                 padding: 0,
               }}
@@ -992,11 +999,11 @@ export default function CalendarScreen() {
               <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <IconTag
                   size={20}
-                  color="#4B5563"
+                  color="#8B98A5"
                   style={{ marginRight: 12 }}
                 />
                 <Text
-                  style={{ fontSize: 16, fontWeight: "400", color: "#6B7280" }}
+                  style={{ fontSize: 16, fontWeight: "400", color: "#8B98A5" }}
                 >
                   Occasion
                 </Text>
@@ -1006,7 +1013,7 @@ export default function CalendarScreen() {
                   style={{
                     fontSize: 16,
                     fontWeight: "500",
-                    color: "#111827",
+                    color: "#FFFFFF",
                     marginRight: 4,
                   }}
                 >
@@ -1014,7 +1021,7 @@ export default function CalendarScreen() {
                     ? selectedOccasions.join(", ")
                     : "Select"}
                 </Text>
-                <IconChevronDown size={16} color="#9CA3AF" />
+                <IconChevronDown size={16} color="#8B98A5" />
               </View>
             </TouchableOpacity>
 
@@ -1033,14 +1040,14 @@ export default function CalendarScreen() {
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
                   <IconBell
                     size={20}
-                    color="#4B5563"
+                    color="#8B98A5"
                     style={{ marginRight: 12 }}
                   />
                   <Text
                     style={{
                       fontSize: 16,
                       fontWeight: "400",
-                      color: "#111827",
+                      color: "#E7E9EA",
                     }}
                   >
                     Notification
@@ -1055,8 +1062,8 @@ export default function CalendarScreen() {
                     height: 24,
                     borderRadius: 12,
                     backgroundColor: isNotificationEnabled
-                      ? "#1D1A27"
-                      : "#D1D5DB",
+                      ? "#1D9BF0"
+                      : "#2F3336",
                     justifyContent: "center",
                     paddingHorizontal: 2,
                   }}
@@ -1070,10 +1077,6 @@ export default function CalendarScreen() {
                       alignSelf: isNotificationEnabled
                         ? "flex-end"
                         : "flex-start",
-                      shadowColor: "#000",
-                      shadowOffset: { width: 0, height: 1 },
-                      shadowOpacity: 0.04,
-                      shadowRadius: 2,
                     }}
                   />
                 </Pressable>
@@ -1082,7 +1085,9 @@ export default function CalendarScreen() {
               {/* Info Card */}
               <View
                 style={{
-                  backgroundColor: "#E5E7EB50",
+                  backgroundColor: "#202327",
+                  borderWidth: 1,
+                  borderColor: "#2F3336",
                   borderRadius: 16,
                   padding: 14,
                   flexDirection: "row",
@@ -1091,13 +1096,13 @@ export default function CalendarScreen() {
               >
                 <IconInfoCircle
                   size={20}
-                  color="#11182780"
+                  color="#8B98A5"
                   style={{ marginRight: 12 }}
                 />
                 <Text
                   style={{
                     fontSize: 14,
-                    color: "#11182780",
+                    color: "#8B98A5",
                     fontWeight: "500",
                   }}
                 >
@@ -1176,8 +1181,8 @@ export default function CalendarScreen() {
                 router.navigate("/(root)/(tabs)");
               }}
               style={{
-                backgroundColor: "#111827",
-                borderRadius: 16,
+                backgroundColor: "#EFF3F4",
+                borderRadius: 999,
                 paddingVertical: 16,
                 flexDirection: "row",
                 alignItems: "center",
@@ -1187,11 +1192,11 @@ export default function CalendarScreen() {
             >
               <IconCalendarPlus
                 size={20}
-                color="#FFFFFF"
+                color="#0F1419"
                 style={{ marginRight: 8 }}
               />
               <Text
-                style={{ fontSize: 16, fontWeight: "600", color: "#FFFFFF" }}
+                style={{ fontSize: 16, fontWeight: "700", color: "#0F1419" }}
               >
                 Add plan
               </Text>
@@ -1209,7 +1214,7 @@ export default function CalendarScreen() {
               style={{
                 fontSize: 18,
                 fontWeight: "700",
-                color: "#111827",
+                color: "#FFFFFF",
                 marginBottom: 20,
               }}
             >
@@ -1252,15 +1257,15 @@ export default function CalendarScreen() {
                         paddingHorizontal: 18,
                         paddingVertical: 10,
                         borderRadius: 999,
-                        backgroundColor: isSelected ? "#1D1A27" : "#fff",
+                        backgroundColor: isSelected ? "#EFF3F4" : "#202327",
                         borderWidth: 1,
-                        borderColor: isSelected ? "#1D1A27" : "#E5E7EB",
+                        borderColor: isSelected ? "#EFF3F4" : "#2F3336",
                       }}
                     >
-                      {getOccasionIcon(o, isSelected ? "#fff" : "#6B7280")}
+                      {getOccasionIcon(o, isSelected ? "#0F1419" : "#8B98A5")}
                       <Text
                         style={{
-                          color: isSelected ? "#fff" : "#6B7280",
+                          color: isSelected ? "#0F1419" : "#8B98A5",
                           fontSize: 14,
                           fontWeight: "500",
                         }}
@@ -1276,15 +1281,15 @@ export default function CalendarScreen() {
             <TouchableOpacity
               onPress={() => setIsOccasionModalVisible(false)}
               style={{
-                backgroundColor: "#111827",
-                borderRadius: 16,
+                backgroundColor: "#EFF3F4",
+                borderRadius: 999,
                 paddingVertical: 16,
                 alignItems: "center",
                 marginTop: 20,
               }}
             >
               <Text
-                style={{ fontSize: 16, fontWeight: "600", color: "#FFFFFF" }}
+                style={{ fontSize: 16, fontWeight: "700", color: "#0F1419" }}
               >
                 Save
               </Text>
@@ -1302,7 +1307,7 @@ export default function CalendarScreen() {
           <TouchableOpacity
             style={{
               flex: 1,
-              backgroundColor: "rgba(0,0,0,0.4)",
+              backgroundColor: "rgba(0,0,0,0.72)",
               justifyContent: "center",
               alignItems: "center",
             }}
@@ -1312,7 +1317,9 @@ export default function CalendarScreen() {
             <TouchableOpacity
               activeOpacity={1}
               style={{
-                backgroundColor: "#FFFFFF",
+                backgroundColor: "#16181C",
+                borderWidth: 1,
+                borderColor: "#2F3336",
                 borderRadius: 24,
                 width: "85%",
                 overflow: "hidden",
@@ -1326,18 +1333,18 @@ export default function CalendarScreen() {
                   alignItems: "center",
                   padding: 20,
                   borderBottomWidth: 1,
-                  borderBottomColor: "#F3F4F6",
+                  borderBottomColor: "#2F3336",
                 }}
               >
                 <Text
-                  style={{ fontSize: 16, fontWeight: "600", color: "#111827" }}
+                  style={{ fontSize: 16, fontWeight: "600", color: "#FFFFFF" }}
                 >
                   Choose time
                 </Text>
                 <TouchableOpacity
                   onPress={() => setIsTimePickerModalVisible(false)}
                 >
-                  <IconX size={20} color="#4B5563" />
+                  <IconX size={20} color="#8B98A5" />
                 </TouchableOpacity>
               </View>
 
@@ -1357,7 +1364,7 @@ export default function CalendarScreen() {
                       height: 52,
                       borderRadius: 12,
                       borderWidth: 2,
-                      borderColor: "#111827",
+                      borderColor: "#EFF3F4",
                       pointerEvents: "none",
                       zIndex: 1,
                     }}
@@ -1366,7 +1373,7 @@ export default function CalendarScreen() {
                     date={selectedTime}
                     onDateChange={setSelectedTime}
                     mode="time"
-                    theme="light"
+                    theme="dark"
                     locale="en-US"
                     is24hourSource="locale"
                   />
@@ -1381,7 +1388,7 @@ export default function CalendarScreen() {
                   alignItems: "center",
                   padding: 20,
                   borderTopWidth: 1,
-                  borderTopColor: "#F3F4F6",
+                  borderTopColor: "#2F3336",
                 }}
               >
                 <TouchableOpacity
@@ -1392,7 +1399,7 @@ export default function CalendarScreen() {
                     style={{
                       fontSize: 15,
                       fontWeight: "600",
-                      color: "#4B5563",
+                      color: "#8B98A5",
                     }}
                   >
                     Cancel
@@ -1401,17 +1408,17 @@ export default function CalendarScreen() {
                 <TouchableOpacity
                   onPress={() => setIsTimePickerModalVisible(false)}
                   style={{
-                    backgroundColor: "#1C1C1E",
+                    backgroundColor: "#EFF3F4",
                     paddingVertical: 12,
                     paddingHorizontal: 20,
-                    borderRadius: 12,
+                    borderRadius: 999,
                   }}
                 >
                   <Text
                     style={{
                       fontSize: 15,
-                      fontWeight: "600",
-                      color: "#FFFFFF",
+                      fontWeight: "700",
+                      color: "#0F1419",
                     }}
                   >
                     Save

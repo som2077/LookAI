@@ -399,8 +399,8 @@ export default function ItemDetailsScreen() {
 
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
-    <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
-      <StatusBar style="dark" />
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
+      <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         {/* ── Header ── */}
         <View
@@ -418,7 +418,7 @@ export default function ItemDetailsScreen() {
             }}
             style={{ zIndex: 10 }}
           >
-            <IconPentagonPlus size={24} color="#1D1A27" strokeWidth={1.5} />
+            <IconPentagonPlus size={24} color="#E7E9EA" strokeWidth={1.5} />
           </Pressable>
           <View
             style={{
@@ -433,7 +433,7 @@ export default function ItemDetailsScreen() {
               style={{
                 fontSize: 17,
                 fontWeight: "600",
-                color: "#1D1A27",
+                color: "#FFFFFF",
                 textAlign: "center",
               }}
             >
@@ -448,7 +448,7 @@ export default function ItemDetailsScreen() {
             }}
           >
             <Pressable onPress={() => setIsMenuOpen(true)}>
-              <IconDotsVertical size={24} color="#1D1A27" />
+              <IconDotsVertical size={24} color="#E7E9EA" />
             </Pressable>
           </View>
         </View>
@@ -473,14 +473,16 @@ export default function ItemDetailsScreen() {
                 position: "absolute",
                 top: 100,
                 right: 30,
-                backgroundColor: "#FFFFFF",
-                borderRadius: 12,
+                backgroundColor: "#16181C",
+                borderWidth: 1,
+                borderColor: "#2F3336",
+                borderRadius: 14,
                 paddingVertical: 8,
                 shadowColor: "#000",
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.15,
-                shadowRadius: 12,
-                elevation: 5,
+                shadowOffset: { width: 0, height: 8 },
+                shadowOpacity: 0.45,
+                shadowRadius: 16,
+                elevation: 8,
                 minWidth: 160,
               }}
             >
@@ -528,7 +530,11 @@ export default function ItemDetailsScreen() {
               style={{
                 width: 280,
                 height: 280,
-                backgroundColor: "#fff",
+                borderRadius: 24,
+                overflow: "hidden",
+                backgroundColor: "#14161A",
+                borderWidth: 1,
+                borderColor: "#2F3336",
               }}
             >
               {localPhotoUri ? (
@@ -544,10 +550,10 @@ export default function ItemDetailsScreen() {
                     flex: 1,
                     alignItems: "center",
                     justifyContent: "center",
-                    backgroundColor: "#F8F7FC",
+                    backgroundColor: "#16181C",
                   }}
                 >
-                  <IconPhoto size={32} color="#C4C4CC" />
+                  <IconPhoto size={32} color="#71767B" />
                 </View>
               )}
             </View>
@@ -574,7 +580,7 @@ export default function ItemDetailsScreen() {
               <Text
                 style={{
                   fontSize: 15,
-                  color: "#000000",
+                  color: "#E7E9EA",
                   fontWeight: "500",
                 }}
               >
@@ -586,7 +592,7 @@ export default function ItemDetailsScreen() {
                 <Text
                   style={{
                     fontSize: 15,
-                    color: name ? "#374151" : "#D1D5DB",
+                    color: name ? "#8B98A5" : "#536471",
                     fontWeight: "500",
                     maxWidth: 200,
                   }}
@@ -594,7 +600,7 @@ export default function ItemDetailsScreen() {
                 >
                   {name || "Add item name"}
                 </Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -610,7 +616,7 @@ export default function ItemDetailsScreen() {
               <Text
                 style={{
                   fontSize: 15,
-                  color: "#000000",
+                  color: "#E7E9EA",
                   fontWeight: "500",
                 }}
               >
@@ -626,15 +632,15 @@ export default function ItemDetailsScreen() {
                 {rating > 0 ? (
                   <View style={{ flexDirection: "row", gap: 2 }}>
                     {[...Array(rating)].map((_, i) => (
-                      <IconStarFilled key={i} size={16} color="#EAB308" />
+                      <IconStarFilled key={i} size={16} color="#F59E0B" />
                     ))}
                   </View>
                 ) : (
-                  <Text style={{ fontSize: 15, color: "#D1D5DB" }}>
+                  <Text style={{ fontSize: 15, color: "#536471" }}>
                     Give a rating
                   </Text>
                 )}
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -650,7 +656,7 @@ export default function ItemDetailsScreen() {
               <Text
                 style={{
                   fontSize: 15,
-                  color: "#000000",
+                  color: "#E7E9EA",
                   fontWeight: "500",
                 }}
               >
@@ -666,13 +672,13 @@ export default function ItemDetailsScreen() {
                 <Text
                   style={{
                     fontSize: 15,
-                    color: "#00000090",
+                    color: "#8B98A5",
                     fontWeight: "500",
                   }}
                 >
                   {seasons.join(", ")}
                 </Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -688,7 +694,7 @@ export default function ItemDetailsScreen() {
               <Text
                 style={{
                   fontSize: 15,
-                  color: "#000000",
+                  color: "#E7E9EA",
                   fontWeight: "500",
                 }}
               >
@@ -704,13 +710,13 @@ export default function ItemDetailsScreen() {
                 <Text
                   style={{
                     fontSize: 15,
-                    color: "#00000090",
+                    color: "#8B98A5",
                     fontWeight: "500",
                   }}
                 >
                   {occasions.join(", ")}
                 </Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -726,7 +732,7 @@ export default function ItemDetailsScreen() {
               <Text
                 style={{
                   fontSize: 15,
-                  color: "#000000",
+                  color: "#E7E9EA",
                   fontWeight: "500",
                 }}
               >
@@ -742,13 +748,13 @@ export default function ItemDetailsScreen() {
                 <Text
                   style={{
                     fontSize: 15,
-                    color: "#00000090",
+                    color: "#8B98A5",
                     fontWeight: "500",
                   }}
                 >
                   {CATEGORIES.find((c) => c.id === category)?.label ?? category}
                 </Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -757,10 +763,10 @@ export default function ItemDetailsScreen() {
               onPress={() => openSheet("subCategory")}
               style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
             >
-              <Text style={{ fontSize: 15, color: "#000000", fontWeight: "500" }}>Sub-Category</Text>
+              <Text style={{ fontSize: 15, color: "#E7E9EA", fontWeight: "500" }}>Sub-Category</Text>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <Text style={{ fontSize: 15, color: subCategory ? "#00000090" : "#D1D5DB", fontWeight: "500" }}>{subCategory || "Select"}</Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <Text style={{ fontSize: 15, color: subCategory ? "#8B98A5" : "#536471", fontWeight: "500" }}>{subCategory || "Select"}</Text>
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
             {/* Color */}
@@ -775,7 +781,7 @@ export default function ItemDetailsScreen() {
               <Text
                 style={{
                   fontSize: 15,
-                  color: "#000000",
+                  color: "#E7E9EA",
                   fontWeight: "500",
                 }}
               >
@@ -818,14 +824,14 @@ export default function ItemDetailsScreen() {
                           borderRadius: 8,
                           backgroundColor: colorHex,
                           borderWidth: 1,
-                          borderColor: "#E5E7EB",
+                          borderColor: "#2F3336",
                         }}
                       />
                     )}
                     <Text
                       style={{
                         fontSize: 15,
-                        color: "#00000090",
+                        color: "#8B98A5",
                         fontWeight: "500",
                       }}
                     >
@@ -848,15 +854,15 @@ export default function ItemDetailsScreen() {
                         backgroundColor:
                           COLOR_OPTIONS.find(
                             (c) => c.name.toLowerCase() === color.toLowerCase(),
-                          )?.hex ?? "#D1D5DB",
+                          )?.hex ?? "#71767B",
                         borderWidth: 1,
-                        borderColor: "#E5E7EB",
+                        borderColor: "#2F3336",
                       }}
                     />
                     <Text
                       style={{
                         fontSize: 15,
-                        color: "#00000090",
+                        color: "#8B98A5",
                         fontWeight: "500",
                       }}
                     >
@@ -864,11 +870,11 @@ export default function ItemDetailsScreen() {
                     </Text>
                   </View>
                 ) : (
-                  <Text style={{ fontSize: 15, color: "#D1D5DB" }}>
+                  <Text style={{ fontSize: 15, color: "#536471" }}>
                     Select color
                   </Text>
                 )}
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -884,7 +890,7 @@ export default function ItemDetailsScreen() {
               <Text
                 style={{
                   fontSize: 15,
-                  color: "#000000",
+                  color: "#E7E9EA",
                   fontWeight: "500",
                 }}
               >
@@ -900,14 +906,14 @@ export default function ItemDetailsScreen() {
                 <Text
                   style={{
                     fontSize: 15,
-                    color: brand ? "#00000090" : "#D1D5DB",
+                    color: brand ? "#8B98A5" : "#536471",
                     maxWidth: 150,
                   }}
                   numberOfLines={1}
                 >
                   {brand ? brand : "Add brand"}
                 </Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -923,7 +929,7 @@ export default function ItemDetailsScreen() {
               <Text
                 style={{
                   fontSize: 15,
-                  color: "#000000",
+                  color: "#E7E9EA",
                   fontWeight: "500",
                 }}
               >
@@ -939,14 +945,14 @@ export default function ItemDetailsScreen() {
                 <Text
                   style={{
                     fontSize: 15,
-                    color: careInstructions ? "#00000090" : "#D1D5DB",
+                    color: careInstructions ? "#8B98A5" : "#536471",
                     maxWidth: 150,
                   }}
                   numberOfLines={1}
                 >
                   {careInstructions ? careInstructions : "Add care info"}
                 </Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -962,7 +968,7 @@ export default function ItemDetailsScreen() {
               <Text
                 style={{
                   fontSize: 15,
-                  color: "#000000",
+                  color: "#E7E9EA",
                   fontWeight: "500",
                 }}
               >
@@ -978,7 +984,7 @@ export default function ItemDetailsScreen() {
                 <Text
                   style={{
                     fontSize: 15,
-                    color: "#00000090",
+                    color: notes ? "#8B98A5" : "#536471",
                     fontWeight: "500",
                     maxWidth: 150,
                   }}
@@ -986,7 +992,7 @@ export default function ItemDetailsScreen() {
                 >
                   {notes || "Add notes"}
                 </Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
           </View>
@@ -996,17 +1002,17 @@ export default function ItemDetailsScreen() {
         <View
           style={{
             paddingHorizontal: 30,
-            // borderTopLeftRadius: 20,
-            // borderTopRightRadius: 20,
-            paddingTop: 8,
+            paddingTop: 10,
             paddingBottom: Math.max(insets.bottom, 16) + 8,
-            backgroundColor: "rgba(255, 255, 255, 1)",
+            backgroundColor: "rgba(0, 0, 0, 0.92)",
+            borderTopWidth: 1,
+            borderTopColor: "rgba(255, 255, 255, 0.08)",
           }}
         >
           <Pressable
             onPress={handleConfirm}
             style={({ pressed }) => ({
-              backgroundColor: "#1D1A27",
+              backgroundColor: "#EFF3F4",
               borderRadius: 999,
               height: 56,
               width: "100%",
@@ -1014,24 +1020,15 @@ export default function ItemDetailsScreen() {
               justifyContent: "center",
               opacity: pressed ? 0.85 : 1,
               transform: [{ scale: pressed ? 0.98 : 1 }],
-              shadowColor: "#000000",
-              shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.12,
-              shadowRadius: 10,
-              elevation: 4,
             })}
           >
             <Text
               style={{
-                color: "#ffffffff",
+                color: "#0F1419",
                 fontSize: 16,
                 fontWeight: "700",
                 letterSpacing: 0.3,
                 textAlign: "center",
-                // borderWidth: 1,
-                paddingVertical:14,
-                borderRadius:50,
-                backgroundColor:"#000000ff"
               }}
             >
               Done
@@ -1054,7 +1051,7 @@ export default function ItemDetailsScreen() {
             <Pressable
               style={{
                 flex: 1,
-                backgroundColor: "rgba(0,0,0,0.4)",
+                backgroundColor: "rgba(0,0,0,0.72)",
                 justifyContent: "flex-end",
               }}
               onPress={closeSheet}
@@ -1066,7 +1063,9 @@ export default function ItemDetailsScreen() {
                 <Pressable onPress={() => { }}>
                   <View
                     style={{
-                      backgroundColor: "#fff",
+                      backgroundColor: "#16181C",
+                      borderTopWidth: 1,
+                      borderTopColor: "rgba(255,255,255,0.12)",
                       borderTopLeftRadius: 28,
                       borderTopRightRadius: 28,
                       paddingTop: 12,
@@ -1080,7 +1079,7 @@ export default function ItemDetailsScreen() {
                         width: 40,
                         height: 4,
                         borderRadius: 2,
-                        backgroundColor: "#E5E7EB",
+                        backgroundColor: "#2F3336",
                         alignSelf: "center",
                         marginBottom: 20,
                       }}
@@ -1098,7 +1097,7 @@ export default function ItemDetailsScreen() {
                         style={{
                           fontSize: 17,
                           fontWeight: "700",
-                          color: "#111827",
+                          color: "#FFFFFF",
                         }}
                       >
                         {activeSheet === "name"
@@ -1149,9 +1148,9 @@ export default function ItemDetailsScreen() {
                               }}
                             >
                               {rating >= star ? (
-                                <IconStarFilled size={36} color="#000000" />
+                                <IconStarFilled size={36} color="#F59E0B" />
                               ) : (
-                                <IconStarFilled size={36} color="#E5E7EB" />
+                                <IconStarFilled size={36} color="#2F3336" />
                               )}
                             </Pressable>
                           ))}
@@ -1174,19 +1173,19 @@ export default function ItemDetailsScreen() {
                               paddingVertical: 10,
                               borderRadius: 999,
                               backgroundColor:
-                                category === c.id ? "#1D1A27" : "#fff",
+                                category === c.id ? "#EFF3F4" : "#202327",
                               borderWidth: 1,
                               borderColor:
-                                category === c.id ? "#1D1A27" : "#E5E7EB",
+                                category === c.id ? "#EFF3F4" : "#2F3336",
                             }}
                           >
                             {getCategoryIcon(
                               c.label,
-                              category === c.id ? "#fff" : "#6B7280",
+                              category === c.id ? "#0F1419" : "#8B98A5",
                             )}
                             <Text
                               style={{
-                                color: category === c.id ? "#fff" : "#6B7280",
+                                color: category === c.id ? "#0F1419" : "#8B98A5",
                                 fontSize: 14,
                                 fontWeight: "500",
                               }}
@@ -1207,12 +1206,12 @@ export default function ItemDetailsScreen() {
                             }}
                             style={{
                               flexDirection: "row", alignItems: "center", justifyContent: "center",
-                              paddingVertical: 14, borderRadius: 16, marginBottom: 8,
-                              backgroundColor: subCategory === subCat ? "#1D1A27" : "#fff",
-                              borderWidth: 1, borderColor: subCategory === subCat ? "#1D1A27" : "#E5E7EB",
+                              paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, marginBottom: 8,
+                              backgroundColor: subCategory === subCat ? "#EFF3F4" : "#202327",
+                              borderWidth: 1, borderColor: subCategory === subCat ? "#EFF3F4" : "#2F3336",
                             }}
                           >
-                            <Text style={{ color: subCategory === subCat ? "#fff" : "#6B7280", fontSize: 14, fontWeight: "500" }}>
+                            <Text style={{ color: subCategory === subCat ? "#0F1419" : "#8B98A5", fontSize: 14, fontWeight: "500" }}>
                               {subCat}
                             </Text>
                           </Pressable>
@@ -1239,19 +1238,19 @@ export default function ItemDetailsScreen() {
                                 paddingVertical: 10,
                                 borderRadius: 999,
                                 backgroundColor: isSelected
-                                  ? "#1D1A27"
-                                  : "#fff",
+                                  ? "#EFF3F4"
+                                  : "#202327",
                                 borderWidth: 1,
-                                borderColor: isSelected ? "#1D1A27" : "#E5E7EB",
+                                borderColor: isSelected ? "#EFF3F4" : "#2F3336",
                               }}
                             >
                               {getSeasonIcon(
                                 s,
-                                isSelected ? "#fff" : "#6B7280",
+                                isSelected ? "#0F1419" : "#8B98A5",
                               )}
                               <Text
                                 style={{
-                                  color: isSelected ? "#fff" : "#6B7280",
+                                  color: isSelected ? "#0F1419" : "#8B98A5",
                                   fontSize: 14,
                                   fontWeight: "500",
                                 }}
@@ -1286,19 +1285,19 @@ export default function ItemDetailsScreen() {
                                 paddingVertical: 10,
                                 borderRadius: 999,
                                 backgroundColor: isSelected
-                                  ? "#1D1A27"
-                                  : "#fff",
+                                  ? "#EFF3F4"
+                                  : "#202327",
                                 borderWidth: 1,
-                                borderColor: isSelected ? "#1D1A27" : "#E5E7EB",
+                                borderColor: isSelected ? "#EFF3F4" : "#2F3336",
                               }}
                             >
                               {getOccasionIcon(
                                 o,
-                                isSelected ? "#fff" : "#6B7280",
+                                isSelected ? "#0F1419" : "#8B98A5",
                               )}
                               <Text
                                 style={{
-                                  color: isSelected ? "#fff" : "#6B7280",
+                                  color: isSelected ? "#0F1419" : "#8B98A5",
                                   fontSize: 14,
                                   fontWeight: "500",
                                 }}
@@ -1326,10 +1325,10 @@ export default function ItemDetailsScreen() {
                               paddingVertical: 8,
                               borderRadius: 999,
                               backgroundColor:
-                                color === c.name ? "#fff" : "#fff",
+                                color === c.name ? "#EFF3F4" : "#202327",
                               borderWidth: 1,
                               borderColor:
-                                color === c.name ? "#000" : "#E5E7EB",
+                                color === c.name ? "#EFF3F4" : "#2F3336",
                             }}
                           >
                             {c.hex === "colorful" ? (
@@ -1358,13 +1357,13 @@ export default function ItemDetailsScreen() {
                                   borderRadius: 8,
                                   backgroundColor: c.hex,
                                   borderWidth: 1,
-                                  borderColor: "#E5E7EB",
+                                  borderColor: "#2F3336",
                                 }}
                               />
                             )}
                             <Text
                               style={{
-                                color: color === c.name ? "#000" : "#6B7280",
+                                color: color === c.name ? "#0F1419" : "#8B98A5",
                                 fontSize: 14,
                                 fontWeight: "500",
                               }}
@@ -1380,17 +1379,18 @@ export default function ItemDetailsScreen() {
                             value={name}
                             onChangeText={setName}
                             placeholder="e.g. Graphic Hoodie, Chelsea Boots"
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor="#71767B"
                             autoFocus
                             style={{
                               width: "100%",
                               height: 50,
+                              backgroundColor: "#202327",
                               borderWidth: 1,
-                              borderColor: "#E5E7EB",
+                              borderColor: "#2F3336",
                               borderRadius: 12,
                               paddingHorizontal: 16,
                               fontSize: 15,
-                              color: "#1F2937",
+                              color: "#E7E9EA",
                             }}
                           />
                         </View>
@@ -1402,16 +1402,17 @@ export default function ItemDetailsScreen() {
                             value={brand}
                             onChangeText={setBrand}
                             placeholder="Enter brand or designer"
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor="#71767B"
                             style={{
                               width: "100%",
                               height: 50,
+                              backgroundColor: "#202327",
                               borderWidth: 1,
-                              borderColor: "#E5E7EB",
+                              borderColor: "#2F3336",
                               borderRadius: 12,
                               paddingHorizontal: 16,
                               fontSize: 15,
-                              color: "#1F2937",
+                              color: "#E7E9EA",
                             }}
                           />
                         </View>
@@ -1422,16 +1423,17 @@ export default function ItemDetailsScreen() {
                             value={careInstructions}
                             onChangeText={setCareInstructions}
                             placeholder="Enter care instructions"
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor="#71767B"
                             style={{
                               width: "100%",
                               height: 50,
+                              backgroundColor: "#202327",
                               borderWidth: 1,
-                              borderColor: "#E5E7EB",
+                              borderColor: "#2F3336",
                               borderRadius: 12,
                               paddingHorizontal: 16,
                               fontSize: 15,
-                              color: "#1F2937",
+                              color: "#E7E9EA",
                             }}
                           />
                         </View>
@@ -1442,17 +1444,18 @@ export default function ItemDetailsScreen() {
                             value={notes}
                             onChangeText={setNotes}
                             placeholder="Add notes..."
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor="#71767B"
                             multiline
                             style={{
                               width: "100%",
                               height: "100%",
+                              backgroundColor: "#202327",
                               borderWidth: 1,
-                              borderColor: "#E5E7EB",
+                              borderColor: "#2F3336",
                               borderRadius: 12,
                               padding: 16,
                               fontSize: 15,
-                              color: "#1F2937",
+                              color: "#E7E9EA",
                               textAlignVertical: "top",
                             }}
                           />

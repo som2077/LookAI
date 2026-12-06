@@ -73,7 +73,7 @@ const AnimatedTabButton = React.memo(function AnimatedTabButton({
           onPress={onPress}
           onPressIn={animateIn}
           onPressOut={animateOut}
-          android_ripple={{ color: "#E9E9E9", borderless: false }}
+          android_ripple={{ color: "rgba(255,255,255,0.14)", borderless: false }}
           style={{ alignItems: "center", width: "100%" }}
         >
           <View
@@ -85,7 +85,9 @@ const AnimatedTabButton = React.memo(function AnimatedTabButton({
                 borderRadius: 999,
                 paddingHorizontal: 8,
                 paddingVertical: 6,
-                backgroundColor: focused ? "#F8F7FC" : "transparent",
+                backgroundColor: focused
+                  ? "rgba(255, 255, 255, 0.14)"
+                  : "transparent",
               },
             ]}
           >
@@ -96,7 +98,7 @@ const AnimatedTabButton = React.memo(function AnimatedTabButton({
                   marginTop: 2,
                   fontSize: 9,
                   fontWeight: focused ? "600" : "400",
-                  color: focused ? "#161421" : "#9898A6",
+                  color: focused ? "#FFFFFF" : "#71767B",
                 }}
               >
                 {label}
@@ -131,7 +133,7 @@ export function CustomTabBar({
       left: 0,
       right: 0,
       bottom: -50,
-      backgroundColor: "#2C2C2E",
+      backgroundColor: "transparent",
       paddingBottom: 40,
       transform: [{ translateY: translateY.value }],
     };
@@ -149,20 +151,22 @@ export function CustomTabBar({
       pointerEvents={isTabBarVisible ? "box-none" : "none"}
       style={animatedContainerStyle}
     >
-      {/* Translucent background strip */}
+      {/* Translucent X-style dark glass bottom dock */}
       <BlurView
-        intensity={10}
-        tint="light"
+        intensity={55}
+        tint="dark"
         experimentalBlurMethod="dimezisBlurView"
         style={{
-          backgroundColor: "rgba(255, 255, 255)",
+          backgroundColor: "rgba(0, 0, 0, 0.72)",
+          borderTopWidth: 0.5,
+          borderTopColor: "rgba(255, 255, 255, 0.10)",
           paddingHorizontal: 20,
           paddingTop: 12,
           paddingBottom: insets.bottom + 12,
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          {/* Main Tab Bar Pill */}
+          {/* Main Tab Bar Frosted Glass Pill */}
           <View
             style={{
               flex: 1,
@@ -170,14 +174,14 @@ export function CustomTabBar({
               alignItems: "center",
               justifyContent: "space-between",
               borderRadius: 999,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: "rgba(22, 24, 28, 0.82)",
               borderWidth: 1,
-              borderColor: "#E5E5EA",
-              shadowColor: "#00000090",
-              shadowOpacity: 0.04,
+              borderColor: "rgba(255, 255, 255, 0.14)",
+              shadowColor: "#000000",
+              shadowOpacity: 0.45,
               shadowRadius: 24,
               shadowOffset: { width: 0, height: 12 },
-              elevation: 5,
+              elevation: 8,
               paddingHorizontal: 8,
               paddingVertical: 7,
               height: 65,
@@ -220,7 +224,7 @@ export function CustomTabBar({
                       colorFilters={[
                         {
                           keypath: "**",
-                          color: focused ? "#000000" : "#9898A6",
+                          color: focused ? "#FFFFFF" : "#71767B",
                         },
                       ]}
                     />
@@ -249,7 +253,7 @@ export function CustomTabBar({
                       colorFilters={[
                         {
                           keypath: "**",
-                          color: focused ? "#000000" : "#9898A6",
+                          color: focused ? "#FFFFFF" : "#71767B",
                         },
                       ]}
                     />
@@ -278,7 +282,7 @@ export function CustomTabBar({
                       colorFilters={[
                         {
                           keypath: "**",
-                          color: focused ? "#000000" : "#9898A6",
+                          color: focused ? "#FFFFFF" : "#71767B",
                         },
                       ]}
                     />
@@ -326,7 +330,7 @@ export function CustomTabBar({
                 );
               }
               const IconComponent = TAB_CONFIG[route.name];
-              const iconColor = focused ? "#000000" : "#9898A6";
+              const iconColor = focused ? "#FFFFFF" : "#71767B";
               if (!IconComponent) return null;
 
               return (
@@ -347,7 +351,7 @@ export function CustomTabBar({
             })}
           </View>
 
-          {/* Plus / Add Button */}
+          {/* Plus / Add Button (X High-Contrast Pill) */}
           <Pressable
             onPress={() => setMenuVisible(true)}
             style={{
@@ -355,21 +359,21 @@ export function CustomTabBar({
               height: 60,
               width: 60,
               borderRadius: 30,
-              backgroundColor: "#1A1827",
+              backgroundColor: "#EFF3F4",
               alignItems: "center",
               justifyContent: "center",
-              borderColor: "#E5E5EA",
+              borderWidth: 1,
+              borderColor: "rgba(255, 255, 255, 0.25)",
               shadowColor: "#000000",
-              shadowOpacity: 0.04,
-              shadowRadius: 24,
-              shadowOffset: { width: 0, height: 12 },
-              elevation: 5,
+              shadowOpacity: 0.45,
+              shadowRadius: 20,
+              shadowOffset: { width: 0, height: 10 },
+              elevation: 8,
               paddingHorizontal: 8,
               paddingVertical: 7,
-              // height: 65,
             }}
           >
-            <IconPlus size={30} color="#FFFFFF" strokeWidth={2.5} />
+            <IconPlus size={30} color="#0F1419" strokeWidth={2.5} />
           </Pressable>
         </View>
       </BlurView>

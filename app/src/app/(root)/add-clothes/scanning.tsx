@@ -147,8 +147,8 @@ export default function AddClothesScanningScreen() {
   }, [photoUri, router]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
-      <StatusBar style="dark" />
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
+      <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         {/* ── Title ── */}
         <Animated.View
@@ -157,7 +157,7 @@ export default function AddClothesScanningScreen() {
         >
           <Text
             style={{
-              color: "#111827",
+              color: "#FFFFFF",
               fontSize: 26,
               fontWeight: "800",
               letterSpacing: -0.5,
@@ -165,7 +165,7 @@ export default function AddClothesScanningScreen() {
           >
             AI is analyzing{"\n"}your item ✨
           </Text>
-          <Text style={{ color: "#6B7280", fontSize: 14, marginTop: 6 }}>
+          <Text style={{ color: "#8B98A5", fontSize: 14, marginTop: 6 }}>
             Powered by AI Vision
           </Text>
         </Animated.View>
@@ -178,7 +178,9 @@ export default function AddClothesScanningScreen() {
             borderRadius: 28,
             overflow: "hidden",
             height: SCREEN_W * 0.75,
-            backgroundColor: "#F3F4F6",
+            backgroundColor: "#16181C",
+            borderWidth: 1,
+            borderColor: "#2F3336",
           }}
         >
           {photoUri ? (
@@ -191,12 +193,12 @@ export default function AddClothesScanningScreen() {
             <View
               style={{
                 flex: 1,
-                backgroundColor: "#F3F4F6",
+                backgroundColor: "#16181C",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Text style={{ color: "#9CA3AF", fontSize: 14 }}>No image</Text>
+              <Text style={{ color: "#71767B", fontSize: 14 }}>No image</Text>
             </View>
           )}
 
@@ -310,7 +312,7 @@ export default function AddClothesScanningScreen() {
         >
           <Text
             style={{
-              color: "#111827",
+              color: "#FFFFFF",
               fontSize: 16,
               fontWeight: "700",
               marginBottom: 16,
@@ -328,7 +330,7 @@ export default function AddClothesScanningScreen() {
                   height: 4,
                   flex: i <= stepIndex ? 2 : 1,
                   borderRadius: 999,
-                  backgroundColor: i <= stepIndex ? "#7C6AFF" : "#E5E7EB",
+                  backgroundColor: i <= stepIndex ? "#7C6AFF" : "#2F3336",
                   overflow: "hidden",
                 }}
               />
@@ -352,9 +354,9 @@ export default function AddClothesScanningScreen() {
               <View
                 key={tag}
                 style={{
-                  backgroundColor: i <= stepIndex ? "#7C6AFF22" : "#F3F4F6",
+                  backgroundColor: i <= stepIndex ? "#7C6AFF22" : "#16181C",
                   borderWidth: 1,
-                  borderColor: i <= stepIndex ? "#7C6AFF" : "#E5E7EB",
+                  borderColor: i <= stepIndex ? "#7C6AFF" : "#2F3336",
                   paddingHorizontal: 14,
                   paddingVertical: 7,
                   borderRadius: 999,
@@ -368,12 +370,12 @@ export default function AddClothesScanningScreen() {
                     width: 6,
                     height: 6,
                     borderRadius: 3,
-                    backgroundColor: i <= stepIndex ? "#7C6AFF" : "#D1D5DB",
+                    backgroundColor: i <= stepIndex ? "#7C6AFF" : "#536471",
                   }}
                 />
                 <Text
                   style={{
-                    color: i <= stepIndex ? "#7C6AFF" : "#6B7280",
+                    color: i <= stepIndex ? "#A78BFA" : "#8B98A5",
                     fontSize: 12,
                     fontWeight: "600",
                   }}
@@ -381,7 +383,7 @@ export default function AddClothesScanningScreen() {
                   {tag}
                 </Text>
                 {i < stepIndex && (
-                  <Text style={{ color: "#7C6AFF", fontSize: 11 }}>✓</Text>
+                  <Text style={{ color: "#A78BFA", fontSize: 11 }}>✓</Text>
                 )}
               </View>
             ),
@@ -397,7 +399,7 @@ export default function AddClothesScanningScreen() {
             alignItems: "center",
           }}
         >
-          <Text style={{ color: "#6B7280", fontSize: 13, textAlign: "center" }}>
+          <Text style={{ color: "#71767B", fontSize: 13, textAlign: "center" }}>
             This usually takes 5–8 seconds
           </Text>
         </View>

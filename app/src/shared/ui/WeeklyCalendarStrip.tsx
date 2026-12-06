@@ -34,11 +34,11 @@ const DayCell = React.memo(function DayCell({
 
   const isFuture = streakStatus === "future";
 
-  let borderColor = "#C4C4C4";
-  if (isFuture) borderColor = "transparent";
-  else if (isActive) borderColor = "#1D1A27";
-  else if (streakStatus === "streak") borderColor = "#22c55e90";
-  else if (streakStatus === "missed") borderColor = "#ef444490";
+  let borderColor = "#2F3336";
+  if (isFuture) borderColor = "rgba(255, 255, 255, 0.08)";
+  else if (isActive) borderColor = "#EFF3F4";
+  else if (streakStatus === "streak") borderColor = "rgba(0, 186, 124, 0.65)";
+  else if (streakStatus === "missed") borderColor = "rgba(244, 33, 46, 0.55)";
 
   return (
     <Pressable
@@ -53,7 +53,7 @@ const DayCell = React.memo(function DayCell({
           fontFamily: isActive
             ? "TikTokSans16pt-Bold"
             : "TikTokSans16pt-Medium",
-          color: isActive ? "#1D1A27" : isFuture ? "#00000090" : "#555555",
+          color: isActive ? "#FFFFFF" : isFuture ? "#536471" : "#8B98A5",
         }}
       >
         {String(date.getDate())}
@@ -63,10 +63,10 @@ const DayCell = React.memo(function DayCell({
           width: 40,
           height: 40,
           borderRadius: 30,
-          backgroundColor: isActive ? "#1D1A27" : "#FFFFFF",
+          backgroundColor: isActive ? "#EFF3F4" : "rgba(22, 24, 28, 0.72)",
           alignItems: "center",
           justifyContent: "center",
-          borderWidth: isActive || isFuture ? 0 : 1.5,
+          borderWidth: isActive ? 0 : 1.5,
           borderStyle: isFuture ? "solid" : "dashed",
           borderColor,
         }}
@@ -77,7 +77,7 @@ const DayCell = React.memo(function DayCell({
             fontFamily: isActive
               ? "TikTokSans16pt-Bold"
               : "TikTokSans16pt-Medium",
-            color: isActive ? "#FFFFFF" : isFuture ? "#00000090" : "#555555",
+            color: isActive ? "#0F1419" : isFuture ? "#536471" : "#E7E9EA",
           }}
         >
           {dayLabel}

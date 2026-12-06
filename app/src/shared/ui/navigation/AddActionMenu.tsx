@@ -125,16 +125,16 @@ export function AddActionMenu({
               const IconComponent = card.icon;
 
               let chipText = card.chipText;
-              let chipBgColor = "#F1EFFF";
-              let chipTextColor = "#594EE6";
+              let chipBgColor = "rgba(124, 106, 255, 0.20)";
+              let chipTextColor = "#C4B5FD";
 
               if (card.id === "ai-outfit") {
                 if (isPro) {
                   chipText = "Unlimited";
                 } else {
                   chipText = "PRO";
-                  chipBgColor = "#FFF3E0"; // Light orange/gold for PRO
-                  chipTextColor = "#F57C00";
+                  chipBgColor = "rgba(245, 158, 11, 0.20)";
+                  chipTextColor = "#FBBF24";
                 }
               }
 
@@ -142,7 +142,12 @@ export function AddActionMenu({
                 <Pressable
                   key={card.id}
                   onPress={() => handleCardPress(card.route)}
-                  className="w-[48%] h-[240px] rounded-[40px] bg-[#ffffff] mb-4 overflow-hidden"
+                  style={{
+                    borderColor: "rgba(255, 255, 255, 0.14)",
+                    borderWidth: 1,
+                    backgroundColor: "rgba(22, 24, 28, 0.85)",
+                  }}
+                  className="w-[48%] h-[240px] rounded-[40px] mb-4 overflow-hidden"
                 >
                   <View className="flex-1 pt-3 pb-6 px-3 items-center">
                     {!!chipText && (
@@ -193,10 +198,10 @@ export function AddActionMenu({
                     </View>
 
                     <View>
-                      <Text className="text-[#000000] text-xl font-semibold text-center mb-1 mt-2">
+                      <Text className="text-[#E7E9EA] text-xl font-semibold text-center mb-1 mt-2">
                         {card.title}
                       </Text>
-                      <Text className="text-[#000000] text-sm text-center">
+                      <Text className="text-[#71767B] text-sm text-center">
                         {card.subtitle}
                       </Text>
                     </View>
@@ -208,10 +213,10 @@ export function AddActionMenu({
 
           <Pressable
             onPress={onClose}
-            className="self-end rounded-full bg-white items-center justify-center"
+            className="self-end rounded-full bg-[#EFF3F4] items-center justify-center"
             style={{ marginLeft: 12, height: 60, width: 60 }}
           >
-            <IconX size={24} color="#000000" strokeWidth={2} />
+            <IconX size={24} color="#0F1419" strokeWidth={2} />
           </Pressable>
         </Animated.View>
       </Animated.View>

@@ -80,7 +80,7 @@ export function PromptInput({
           value={value}
           onChangeText={onChange}
           placeholder={placeholder}
-          placeholderTextColor="#7E776C"
+          placeholderTextColor="#71767B"
           multiline
           maxLength={maxLength}
           onContentSizeChange={handleContentSizeChange}
@@ -107,13 +107,14 @@ export function PromptInput({
         
         >
           <Pressable
-           className="bg-[#000000] p-2 mb-1 rounded-full"
+            className="bg-[#EFF3F4] p-2 mb-1 rounded-full"
 
             onPress={handleSubmitPress}
             disabled={!canSubmit && !isStreaming}
             hitSlop={10}
             style={({ pressed }) => [
               styles.sendBtn,
+              !canSubmit && !isStreaming && { opacity: 0.35 },
               isStreaming && styles.sendBtnStop,
               pressed && styles.pressed,
             ]}
@@ -121,11 +122,11 @@ export function PromptInput({
             accessibilityLabel={isStreaming ? "Stop generating" : "Send message"}
           >
             {isStreaming ? (
-              <IconPlayerStopFilled size={14} />
+              <IconPlayerStopFilled size={14} color="#FFFFFF" />
             ) : (
               <IconArrowUp
                 size={20}
-                color="#ffffff"
+                color="#0F1419"
                 strokeWidth={2.6}
               />
             )}
@@ -151,10 +152,10 @@ const styles = StyleSheet.create({
     marginBottom: space.xs,
   },
   card: {
-    backgroundColor: "#ffffff",
+    backgroundColor: "#16181C",
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: "#EAE6DF",
+    borderColor: "#2F3336",
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 12,
@@ -163,19 +164,19 @@ const styles = StyleSheet.create({
     ...Platform.select({
       ios: {
         shadowColor: "#000000",
-        shadowOffset: { width: 0, height: 1.5 },
-        shadowOpacity: 0.04,
-        shadowRadius: 6,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.35,
+        shadowRadius: 8,
       },
       android: {
-        elevation: 1,
+        elevation: 2,
       },
     }),
   },
   input: {
     fontSize: 16,
     lineHeight: 22,
-    color: "#1F1B16",
+    color: "#E7E9EA",
     fontFamily: FONT_FAMILY["400"],
     paddingHorizontal: 2,
     paddingTop: 0,

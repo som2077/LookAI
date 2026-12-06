@@ -23,9 +23,9 @@ const AvatarCircle = ({
       height: 60,
       borderRadius: 60,
       borderWidth: 5,
-      borderColor: "#FFFFFF",
+      borderColor: "#16181C",
       overflow: "hidden",
-      backgroundColor: "#F8F7FC80",
+      backgroundColor: "#202327",
       marginLeft,
     }}
   >
@@ -45,7 +45,7 @@ export const RecentlyUploadedHeading = React.memo(
         style={{
           fontFamily: "TikTokSans16pt-Bold",
         }}
-        className="text-[#1D1A27] text-[20px]  mx-10 mt-4"
+        className="text-[#E7E9EA] text-[20px] mx-10 mt-4"
       >
         Recently Styled
       </Text>
@@ -71,12 +71,12 @@ export const NotifyBanner = React.memo(function NotifyBanner() {
         shadowOffset: { width: 0, height: 4 },
         elevation: 10,
       }}
-      className="mx-6 mt-2 flex-row border-[0.4px] border-[#E9EBF8] items-center justify-between bg-[#FFFFFF] rounded-[16px] px-4 py-4"
+      className="mx-6 mt-2 flex-row border border-white/15 items-center justify-between bg-[#16181C]/80 rounded-[16px] px-4 py-4"
     >
       <View className="flex-row items-center flex-1 pr-3">
-        <IconBell size={24} color="#1D1A27" strokeWidth={1.5} />
+        <IconBell size={24} color="#E7E9EA" strokeWidth={1.5} />
         <Text
-          className="ml-3 text-[#1D1A27] font-sans"
+          className="ml-3 text-[#E7E9EA] font-sans"
           style={{ fontSize: 12, lineHeight: 18, flex: 1 }}
         >
           You can switch apps or turn off your phone. {"\n"}
@@ -92,9 +92,9 @@ export const NotifyBanner = React.memo(function NotifyBanner() {
           }).start(() => setIsDismissed(true));
         }}
         hitSlop={10}
-        style={{ padding: 4, backgroundColor: "#F3F4F670", borderRadius: 12 }}
+        style={{ padding: 4, backgroundColor: "rgba(255, 255, 255, 0.08)", borderRadius: 12 }}
       >
-        <IconX size={16} color="#4B5563" strokeWidth={2} />
+        <IconX size={16} color="#8B98A5" strokeWidth={2} />
       </Pressable>
     </Animated.View>
   );
@@ -115,7 +115,7 @@ export const EmptyStyleBanner = React.memo(function EmptyStyleBanner() {
         shadowOffset: { width: 0, height: 12 },
         elevation: 5,
       }}
-      className="mx-6 mt-3  items-center justify-center bg-[#F8F7FC] border-[0.5px] border-[#E9EBF8] rounded-[24px] px-4 py-6"
+      className="mx-6 mt-3 items-center justify-center bg-[#16181C]/80 border border-white/10 rounded-[24px] px-4 py-6"
     >
       <View
         style={{
@@ -136,7 +136,7 @@ export const EmptyStyleBanner = React.memo(function EmptyStyleBanner() {
         ))}
       </View>
       <Text
-        className="text-[#00000090] mt-1 text-center font-TikTokSans16pt-Medium"
+        className="text-[#8B98A5] mt-1 text-center font-TikTokSans16pt-Medium"
         style={{ fontSize: 12, lineHeight: 20 }}
       >
         Tap + add you first style look of the day

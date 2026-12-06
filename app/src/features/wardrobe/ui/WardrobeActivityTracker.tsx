@@ -75,7 +75,7 @@ const GaugeArc = ({
       {/* Background Track */}
       <Path
         d={pathD}
-        stroke="#F2F2F7"
+        stroke="#2F3336"
         strokeWidth={strokeWidth}
         fill="none"
         strokeLinecap="round"
@@ -136,14 +136,16 @@ export const WardrobeActivityTracker = ({
       {/* ─── Card 2: Today's Activity ─── */}
       <View
         style={{
-          backgroundColor: "#FFFFFF",
+          backgroundColor: "rgba(22, 24, 28, 0.82)",
+          borderWidth: 1,
+          borderColor: "rgba(255, 255, 255, 0.12)",
           borderRadius: 24,
           padding: 20,
           shadowColor: "#000",
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.05,
-          shadowRadius: 15,
-          elevation: 1,
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 0.4,
+          shadowRadius: 16,
+          elevation: 6,
           marginBottom: 16,
           marginTop: -15,
 
@@ -158,7 +160,7 @@ export const WardrobeActivityTracker = ({
             marginBottom: 5,
           }}
         >
-          <Text style={{ fontSize: 20, fontWeight: "700", color: "#1D1A27" }}>
+          <Text style={{ fontSize: 20, fontWeight: "700", color: "#E7E9EA" }}>
             Today&apos;s Outfits
           </Text>
           <View style={{ zIndex: 10 }}>
@@ -171,11 +173,11 @@ export const WardrobeActivityTracker = ({
               }}
             >
               <Text
-                style={{ fontSize: 16, fontWeight: "600", color: "#1D1A27" }}
+                style={{ fontSize: 16, fontWeight: "600", color: "#E7E9EA" }}
               >
                 {selectedFilter}
               </Text>
-              <IconChevronDown size={20} color="#1D1A27" />
+              <IconChevronDown size={20} color="#E7E9EA" />
             </Pressable>
 
             {isDropdownVisible && (
@@ -185,14 +187,16 @@ export const WardrobeActivityTracker = ({
                   top: 32,
                   right: 0,
                   width: 150,
-                  backgroundColor: "#FFF",
+                  backgroundColor: "#16181C",
+                  borderWidth: 1,
+                  borderColor: "#2F3336",
                   borderRadius: 12,
                   padding: 8,
                   shadowColor: "#000",
-                  shadowOffset: { width: 0, height: 4 },
-                  shadowOpacity: 0.15,
-                  shadowRadius: 12,
-                  elevation: 8,
+                  shadowOffset: { width: 0, height: 8 },
+                  shadowOpacity: 0.5,
+                  shadowRadius: 14,
+                  elevation: 10,
                   zIndex: 100,
                 }}
               >
@@ -203,7 +207,9 @@ export const WardrobeActivityTracker = ({
                       paddingVertical: 10,
                       paddingHorizontal: 12,
                       backgroundColor:
-                        selectedFilter === option ? "#F2F2F7" : "transparent",
+                        selectedFilter === option
+                          ? "rgba(255, 255, 255, 0.12)"
+                          : "transparent",
                       borderRadius: 8,
                     }}
                     onPress={() => {
@@ -215,7 +221,7 @@ export const WardrobeActivityTracker = ({
                       style={{
                         fontSize: 14,
                         fontWeight: selectedFilter === option ? "700" : "500",
-                        color: "#1D1A27",
+                        color: "#E7E9EA",
                       }}
                     >
                       {option}
@@ -265,7 +271,7 @@ export const WardrobeActivityTracker = ({
                   style={{
                     fontSize: 40,
                     fontWeight: "800",
-                    color: "#1D1A27",
+                    color: "#FFFFFF",
                     letterSpacing: -1,
                   }}
                 >
@@ -275,7 +281,7 @@ export const WardrobeActivityTracker = ({
                   style={{
                     fontSize: 22,
                     fontWeight: "600",
-                    color: "#8E8E93",
+                    color: "#71767B",
                     marginLeft: 4,
                   }}
                 >
@@ -286,7 +292,7 @@ export const WardrobeActivityTracker = ({
                 style={{
                   fontSize: 17,
                   fontWeight: "500",
-                  color: "#1D1A27",
+                  color: "#8B98A5",
                   marginTop: -1,
                 }}
               >
@@ -302,7 +308,9 @@ export const WardrobeActivityTracker = ({
           <View
             style={{
               flex: 1,
-              backgroundColor: "#F7F7F9",
+              backgroundColor: "rgba(255, 255, 255, 0.05)",
+              borderWidth: 1,
+              borderColor: "rgba(255, 255, 255, 0.08)",
               borderRadius: 16,
               padding: 12,
             }}
@@ -318,7 +326,7 @@ export const WardrobeActivityTracker = ({
             >
               <IconCircle size={20} color="#0BB5FF" strokeWidth={3} />
               <Text
-                style={{ fontSize: 10, fontWeight: "600", color: "#1D1A27" }}
+                style={{ fontSize: 10, fontWeight: "600", color: "#E7E9EA" }}
               >
                 Worn Cloths
               </Text>
@@ -327,18 +335,18 @@ export const WardrobeActivityTracker = ({
               style={{
                 flexDirection: "row",
                 alignItems: "baseline",
-                backgroundColor: "#FFFFFF",
+                backgroundColor: "#16181C",
                 padding: 10,
                 borderRadius: 12,
               }}
             >
               <Text
-                style={{ fontSize: 20, fontWeight: "700", color: "#1D1A27" }}
+                style={{ fontSize: 20, fontWeight: "700", color: "#FFFFFF" }}
               >
                 {selectedStats.wornCount}
               </Text>
               <Text
-                style={{ fontSize: 12, fontWeight: "600", color: "#8E8E93" }}
+                style={{ fontSize: 12, fontWeight: "600", color: "#71767B" }}
               >
                 /{selectedStats.wornGoal}
               </Text>
@@ -348,7 +356,9 @@ export const WardrobeActivityTracker = ({
           <View
             style={{
               flex: 1,
-              backgroundColor: "#F7F7F9",
+              backgroundColor: "rgba(255, 255, 255, 0.05)",
+              borderWidth: 1,
+              borderColor: "rgba(255, 255, 255, 0.08)",
               borderRadius: 16,
               padding: 12,
             }}
@@ -364,7 +374,7 @@ export const WardrobeActivityTracker = ({
             >
               <IconCircle size={20} color="#9F55FF" strokeWidth={3} />
               <Text
-                style={{ fontSize: 10, fontWeight: "600", color: "#1D1A27" }}
+                style={{ fontSize: 10, fontWeight: "600", color: "#E7E9EA" }}
               >
                 Total Cloths
               </Text>
@@ -373,18 +383,18 @@ export const WardrobeActivityTracker = ({
               style={{
                 flexDirection: "row",
                 alignItems: "baseline",
-                backgroundColor: "#FFFFFF",
+                backgroundColor: "#16181C",
                 padding: 10,
                 borderRadius: 12,
               }}
             >
               <Text
-                style={{ fontSize: 20, fontWeight: "700", color: "#1D1A27" }}
+                style={{ fontSize: 20, fontWeight: "700", color: "#FFFFFF" }}
               >
                 {selectedStats.totalClothesCount}
               </Text>
               <Text
-                style={{ fontSize: 12, fontWeight: "600", color: "#8E8E93" }}
+                style={{ fontSize: 12, fontWeight: "600", color: "#71767B" }}
               >
                 /{selectedStats.totalClothesGoal}
               </Text>
@@ -394,7 +404,9 @@ export const WardrobeActivityTracker = ({
           <View
             style={{
               flex: 1,
-              backgroundColor: "#F7F7F9",
+              backgroundColor: "rgba(255, 255, 255, 0.05)",
+              borderWidth: 1,
+              borderColor: "rgba(255, 255, 255, 0.08)",
               borderRadius: 16,
               padding: 12,
             }}
@@ -413,8 +425,7 @@ export const WardrobeActivityTracker = ({
                 style={{
                   fontSize: 10,
                   fontWeight: "600",
-                  color: "#1D1A27",
-                  // marginLeft: ,
+                  color: "#E7E9EA",
                 }}
               >
                 Unworn Cloths
@@ -424,18 +435,18 @@ export const WardrobeActivityTracker = ({
               style={{
                 flexDirection: "row",
                 alignItems: "baseline",
-                backgroundColor: "#FFFFFF",
+                backgroundColor: "#16181C",
                 padding: 10,
                 borderRadius: 12,
               }}
             >
               <Text
-                style={{ fontSize: 20, fontWeight: "700", color: "#1D1A27" }}
+                style={{ fontSize: 20, fontWeight: "700", color: "#FFFFFF" }}
               >
                 {selectedStats.unwornCount}
               </Text>
               <Text
-                style={{ fontSize: 12, fontWeight: "600", color: "#8E8E93" }}
+                style={{ fontSize: 12, fontWeight: "600", color: "#71767B" }}
               >
                 /{selectedStats.unwornGoal}
               </Text>
@@ -460,18 +471,18 @@ export const WardrobeActivityTracker = ({
                 height: 18,
                 borderRadius: 9,
                 borderWidth: 1.5,
-                borderColor: "#8E8E93",
+                borderColor: "#71767B",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
               <Text
-                style={{ fontSize: 10, fontWeight: "700", color: "#8E8E93" }}
+                style={{ fontSize: 10, fontWeight: "700", color: "#71767B" }}
               >
                 i
               </Text>
             </View>
-            <Text style={{ fontSize: 14, fontWeight: "500", color: "#1D1A27" }}>
+            <Text style={{ fontSize: 14, fontWeight: "500", color: "#E7E9EA" }}>
               You&apos;ve hit {overallProgress}% of your goal!
             </Text>
           </View>

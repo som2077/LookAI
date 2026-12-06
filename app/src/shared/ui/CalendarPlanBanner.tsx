@@ -43,7 +43,7 @@ export function CalendarPlanBanner({
           style={{
             fontSize: 19,
             fontWeight: "700",
-            color: "#1D1A27",
+            color: "#E7E9EA",
             marginBottom: 10,
             marginLeft: 25,
           }}
@@ -54,7 +54,9 @@ export function CalendarPlanBanner({
       <View style={{ paddingHorizontal: title ? 10 : 0 }}>
         <View
           style={{
-            backgroundColor: "#F8F8FA",
+            backgroundColor: "rgba(22, 24, 28, 0.78)",
+            borderWidth: 1,
+            borderColor: "rgba(255, 255, 255, 0.12)",
             borderRadius: 24,
             padding: 16,
             flexDirection: "row",
@@ -74,16 +76,18 @@ export function CalendarPlanBanner({
                 width: 70,
                 height: 70,
                 borderRadius: 35,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: "rgba(255, 255, 255, 0.08)",
+                borderWidth: 1,
+                borderColor: "rgba(255, 255, 255, 0.10)",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
               {getOccasionIcon(
                 plan.occasion?.split(",")[0].trim() || "Occasion",
-                "#111827",
+                "#E7E9EA",
                 32,
-              ) || <IconTag size={32} color="#111827" />}
+              ) || <IconTag size={32} color="#E7E9EA" />}
             </View>
           </View>
 
@@ -102,7 +106,7 @@ export function CalendarPlanBanner({
                 style={{
                   fontSize: 15,
                   fontWeight: "500",
-                  color: "#111827",
+                  color: "#E7E9EA",
                   flex: 1,
                   marginRight: 8,
                 }}
@@ -112,7 +116,9 @@ export function CalendarPlanBanner({
               <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <View
                   style={{
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: "rgba(255, 255, 255, 0.10)",
+                    borderWidth: 1,
+                    borderColor: "rgba(255, 255, 255, 0.12)",
                     borderRadius: 12,
                     paddingHorizontal: 10,
                     paddingVertical: 4,
@@ -123,7 +129,7 @@ export function CalendarPlanBanner({
                     style={{
                       fontSize: 12,
                       fontWeight: "600",
-                      color: "#111827",
+                      color: "#E7E9EA",
                     }}
                   >
                     {plan.createdAt
@@ -137,7 +143,7 @@ export function CalendarPlanBanner({
                       setIsPlanDropdownVisible(!isPlanDropdownVisible)
                     }
                   >
-                    <IconDots size={20} color="#111827" />
+                    <IconDots size={20} color="#E7E9EA" />
                   </TouchableOpacity>
                   {isPlanDropdownVisible && (
                     <View
@@ -145,14 +151,16 @@ export function CalendarPlanBanner({
                         position: "absolute",
                         top: 25,
                         right: 0,
-                        backgroundColor: "#FFFFFF",
-                        borderRadius: 8,
+                        backgroundColor: "#16181C",
+                        borderWidth: 1,
+                        borderColor: "#2F3336",
+                        borderRadius: 12,
                         padding: 8,
                         shadowColor: "#000",
-                        shadowOffset: { width: 0, height: 2 },
-                        shadowOpacity: 0.1,
-                        shadowRadius: 4,
-                        elevation: 3,
+                        shadowOffset: { width: 0, height: 6 },
+                        shadowOpacity: 0.45,
+                        shadowRadius: 12,
+                        elevation: 8,
                         zIndex: 50,
                         width: 130,
                       }}
@@ -171,12 +179,12 @@ export function CalendarPlanBanner({
                               onEdit();
                             }}
                           >
-                            <IconEdit size={18} color="#4B5563" />
+                            <IconEdit size={18} color="#E7E9EA" />
                             <Text
                               style={{
                                 marginLeft: 8,
                                 fontSize: 14,
-                                color: "#4B5563",
+                                color: "#E7E9EA",
                                 fontWeight: "500",
                               }}
                             >
@@ -186,7 +194,7 @@ export function CalendarPlanBanner({
                           <View
                             style={{
                               height: 1,
-                              backgroundColor: "#F3F4F6",
+                              backgroundColor: "#2F3336",
                               marginVertical: 2,
                             }}
                           />
@@ -234,12 +242,12 @@ export function CalendarPlanBanner({
                 marginBottom: 5,
               }}
             >
-              <IconTag size={16} color="#111827" />
+              <IconTag size={16} color="#E7E9EA" />
               <Text
                 style={{
                   fontSize: 15,
                   fontWeight: "600",
-                  color: "#111827",
+                  color: "#E7E9EA",
                   marginLeft: 6,
                 }}
               >
@@ -267,7 +275,7 @@ export function CalendarPlanBanner({
                   style={{
                     fontSize: 12,
                     fontWeight: "500",
-                    color: "#111827",
+                    color: "#71767B",
                     marginLeft: 4,
                     marginRight: 12,
                   }}
@@ -275,12 +283,12 @@ export function CalendarPlanBanner({
                   {new Date(plan.time).toLocaleDateString("en-GB")}
                 </Text>
 
-                <IconClock size={16} color="#111827" />
+                <IconClock size={16} color="#71767B" />
                 <Text
                   style={{
                     fontSize: 14,
                     fontWeight: "500",
-                    color: "#111827",
+                    color: "#E7E9EA",
                     marginLeft: 4,
                   }}
                 >
@@ -301,10 +309,10 @@ export function CalendarPlanBanner({
                         height: 32,
                         borderRadius: 16,
                         borderWidth: 2,
-                        borderColor: "#F3F4F6",
+                        borderColor: "#16181C",
                         marginLeft: index === 0 ? 0 : -15,
                         zIndex: 10 - index,
-                        backgroundColor: "#D1D5DB",
+                        backgroundColor: "#202327",
                       }}
                     />
                   ))
@@ -318,10 +326,10 @@ export function CalendarPlanBanner({
                           height: 32,
                           borderRadius: 16,
                           borderWidth: 2,
-                          borderColor: "#F3F4F6",
+                          borderColor: "#16181C",
                           marginLeft: index === 0 ? 0 : -12,
                           zIndex: 10 - index,
-                          backgroundColor: "#D1D5DB",
+                          backgroundColor: "#202327",
                         }}
                       />
                     ))}

@@ -83,17 +83,17 @@ export default function NicknameScreen() {
       <OnboardingHeader step={7} />
 
       <View className="mt-4">
-        <Text className="text-4xl font-sans font-semibold tracking-tight text-[#1D1A27]">
+        <Text className="text-4xl font-sans font-semibold tracking-tight text-white">
           Create nickname
         </Text>
-        <Text className="mt-3 text-[15px] font-sans leading-relaxed text-[#4B4852]">
+        <Text className="mt-3 text-[15px] font-sans leading-relaxed text-[#8B98A5]">
           This can be anything you like and can be changed later.
         </Text>
       </View>
 
       {/* Nickname Input Section */}
       <View className="mt-8">
-        <Text className="text-base font-sans font-semibold text-[#1D1A27] mb-2">
+        <Text className="text-base font-sans font-semibold text-[#E7E9EA] mb-2">
           Nickname
         </Text>
         <TextInput
@@ -102,18 +102,18 @@ export default function NicknameScreen() {
             if (text.length <= MAX_LENGTH) setNickname(text);
           }}
           placeholder="Add your nickname"
-          placeholderTextColor="#5A5566"
+          placeholderTextColor="#71767B"
           maxLength={MAX_LENGTH}
-          className="rounded-xl border bg-[#F3F4F6] border-gray-200 px-5 py-5 text-base font-sans font-medium text-[#1D1A27]"
+          className="rounded-xl border bg-[#16181C] border-[#2F3336] px-5 py-5 text-base font-sans font-medium text-white"
         />
-        <Text className="mt-2 text-sm font-sans text-[#5A5566]">
+        <Text className="mt-2 text-sm font-sans text-[#71767B]">
           {nickname.length}/{MAX_LENGTH}
         </Text>
       </View>
 
       {/* Username Input Section */}
       <View className="mt-6">
-        <Text className="text-base font-sans font-semibold text-[#1D1A27] mb-2">
+        <Text className="text-base font-sans font-semibold text-[#E7E9EA] mb-2">
           Username
         </Text>
         <TextInput
@@ -124,16 +124,16 @@ export default function NicknameScreen() {
             if (filtered.length <= MAX_LENGTH) setUsername(filtered);
           }}
           placeholder="Add your handle"
-          placeholderTextColor="#5A5566"
+          placeholderTextColor="#71767B"
           maxLength={MAX_LENGTH}
           autoCapitalize="none"
-          className={`rounded-xl border bg-[#F3F4F6] px-5 py-5 text-base font-sans font-medium text-[#1D1A27] ${
-            usernameError ? "border-red-500" : "border-gray-200"
+          className={`rounded-xl border bg-[#16181C] px-5 py-5 text-base font-sans font-medium text-white ${
+            usernameError ? "border-red-500" : "border-[#2F3336]"
           }`}
         />
         <View className="flex-row justify-between items-start mt-2">
           <View className="flex-1">
-            <Text className="text-xs font-sans text-[#5A5566]">
+            <Text className="text-xs font-sans text-[#71767B]">
               Only letters, numbers, and underscores
             </Text>
             {!!usernameError && (
@@ -142,7 +142,7 @@ export default function NicknameScreen() {
               </Text>
             )}
           </View>
-          <Text className="text-sm font-sans text-[#5A5566]">
+          <Text className="text-sm font-sans text-[#71767B]">
             {username.length}/{MAX_LENGTH}
           </Text>
         </View>

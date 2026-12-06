@@ -10,37 +10,37 @@
  */
 
 export const colors = {
-  // Surfaces — warm paper, not pure white
-  bg: "#FFFFFFF",
-  surface: "#F2EDE4", // assistant panel / muted bubble
-  surfaceMuted: "#F4EFE6", // hover / skeleton
-  border: "#E2D9C8",
-  borderSubtle: "#5d4a25",
+  // Surfaces — X "Lights Out" OLED dark + elevated slate
+  bg: "#000000",
+  surface: "#16181C", // assistant panel / elevated card
+  surfaceMuted: "#202327", // subtle surface / hover / skeleton
+  border: "#2F3336",
+  borderSubtle: "rgba(255,255,255,0.12)",
 
-  // Text — soft black, warmer than #1D1A27
-  text: "#1F1B16",
-  textMuted: "#6F6657",
-  textSubtle: "#A39885",
-  textInverse: "#FAF7F2",
+  // Text
+  text: "#E7E9EA",
+  textMuted: "#8B98A5",
+  textSubtle: "#71767B",
+  textInverse: "#0F1419",
 
   // Accents
-  userBubble: "#1F1B16", // dark bubble on right (Claude convention)
-  focus: "#1F1B16",
-  warn: "#92400E",
-  warnBg: "#FEF3C7",
-  warnBorder: "#FCD34D",
-  success: "#7C8A4A", // olive-moss (not generic green) — earth, not tech
-  error: "#B23A2A", // brick, not neon red
+  userBubble: "#1D9BF0", // high-contrast X blue user bubble (or #202327)
+  focus: "#EFF3F4",
+  warn: "#F59E0B",
+  warnBg: "rgba(245,158,11,0.14)",
+  warnBorder: "rgba(245,158,11,0.35)",
+  success: "#00BA7C",
+  error: "#F4212E",
 
-  // Brand — deep clay/burnt sienna. Earth dye, not terracotta.
-  brand: "#B8541E",
-  brandBg: "#F7E9DA",
+  // Brand
+  brand: "#7C6AFF",
+  brandBg: "rgba(124,106,255,0.16)",
 
   // Status badges
-  statusPending: "#A39885",
-  statusRunning: "#1F1B16",
-  statusDone: "#7C8A4A",
-  statusError: "#B23A2A",
+  statusPending: "#71767B",
+  statusRunning: "#1D9BF0",
+  statusDone: "#00BA7C",
+  statusError: "#F4212E",
 } as const;
 
 export const space = {

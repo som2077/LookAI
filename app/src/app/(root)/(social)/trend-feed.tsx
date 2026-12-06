@@ -37,24 +37,19 @@ const TrendRowItem = React.memo(function TrendRowItem({
   index: number;
 }) {
   const rankBg =
-    index === 0 ? "#FFF8E7" : index === 1 ? "#F5F5F5" : index === 2 ? "#FFF4F0" : "#F9F9FB";
+    index === 0 ? "rgba(245, 158, 11, 0.16)" : index === 1 ? "rgba(255, 255, 255, 0.08)" : index === 2 ? "rgba(244, 33, 46, 0.16)" : "rgba(255, 255, 255, 0.05)";
 
   return (
     <Pressable
       style={{
         flexDirection: "row",
         alignItems: "center",
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "rgba(22, 24, 28, 0.80)",
         borderRadius: 20,
         borderWidth: 1,
-        borderColor: "#F0EEF8",
+        borderColor: "rgba(255, 255, 255, 0.12)",
         padding: 12,
         gap: 12,
-        shadowColor: "#000",
-        shadowOpacity: 0.03,
-        shadowRadius: 8,
-        shadowOffset: { width: 0, height: 2 },
-        elevation: 1,
       }}
     >
       {/* Rank circle */}
@@ -68,7 +63,7 @@ const TrendRowItem = React.memo(function TrendRowItem({
           justifyContent: "center",
         }}
       >
-        <Text style={{ fontSize: 11, fontWeight: "800", color: "#1D1A27" }}>
+        <Text style={{ fontSize: 11, fontWeight: "800", color: "#E7E9EA" }}>
           #{trend.rank}
         </Text>
       </View>
@@ -104,14 +99,14 @@ const TrendRowItem = React.memo(function TrendRowItem({
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 3 }}>
           <Text
-            style={{ fontSize: 13, fontWeight: "700", color: "#1D1A27" }}
+            style={{ fontSize: 13, fontWeight: "700", color: "#E7E9EA" }}
             numberOfLines={1}
           >
             {trend.title}
           </Text>
           {trend.isPremium && <IconCrown size={11} color="#F59E0B" />}
         </View>
-        <Text style={{ fontSize: 10, color: "#9B9BAF", fontWeight: "500", marginBottom: 5 }}>
+        <Text style={{ fontSize: 10, color: "#71767B", fontWeight: "500", marginBottom: 5 }}>
           {trend.subtitle}
         </Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -207,10 +202,10 @@ const SectionBlock = React.memo(function SectionBlock({
             {icon}
           </View>
           <View>
-            <Text style={{ fontSize: 16, fontWeight: "700", color: "#1D1A27" }}>
+            <Text style={{ fontSize: 16, fontWeight: "700", color: "#E7E9EA" }}>
               {label}
             </Text>
-            <Text style={{ fontSize: 11, color: "#9B9BAF", fontWeight: "500", marginTop: 1 }}>
+            <Text style={{ fontSize: 11, color: "#71767B", fontWeight: "500", marginTop: 1 }}>
               {subtitle}
             </Text>
           </View>
@@ -265,8 +260,8 @@ export default function TrendFeedScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#FFFFFF" }} edges={["top", "bottom"]}>
-      <StatusBar style="dark" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#000000" }} edges={["top", "bottom"]}>
+      <StatusBar style="light" />
 
       {/* ── Header ── */}
       <View
@@ -285,19 +280,21 @@ export default function TrendFeedScreen() {
             width: 40,
             height: 40,
             borderRadius: 20,
-            backgroundColor: "#F4F4F6",
+            backgroundColor: "rgba(22, 24, 28, 0.80)",
+            borderWidth: 1,
+            borderColor: "rgba(255, 255, 255, 0.14)",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <IconArrowLeft size={20} color="#1D1A27" />
+          <IconArrowLeft size={20} color="#E7E9EA" />
         </Pressable>
 
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 20, fontWeight: "800", color: "#1D1A27" }}>
+          <Text style={{ fontSize: 20, fontWeight: "800", color: "#FFFFFF" }}>
             Trend Feed
           </Text>
-          <Text style={{ fontSize: 11, color: "#9B9BAF", fontWeight: "500", marginTop: 1 }}>
+          <Text style={{ fontSize: 11, color: "#71767B", fontWeight: "500", marginTop: 1 }}>
             Indore · Updated today
           </Text>
         </View>
@@ -307,12 +304,14 @@ export default function TrendFeedScreen() {
             width: 40,
             height: 40,
             borderRadius: 20,
-            backgroundColor: "#F4F4F6",
+            backgroundColor: "rgba(22, 24, 28, 0.80)",
+            borderWidth: 1,
+            borderColor: "rgba(255, 255, 255, 0.14)",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <IconSearch size={18} color="#1D1A27" strokeWidth={2.5} />
+          <IconSearch size={18} color="#E7E9EA" strokeWidth={2.5} />
         </Pressable>
       </View>
 
@@ -324,11 +323,11 @@ export default function TrendFeedScreen() {
 
         {/* 📍 Near You / Local */}
         <SectionBlock
-          icon={<IconMapPin size={18} color="#6366F1" />}
+          icon={<IconMapPin size={18} color="#818CF8" />}
           label="Near You · Indore"
           subtitle="Trending in your city"
-          accentColor="#6366F1"
-          iconBg="#EEF2FF"
+          accentColor="#818CF8"
+          iconBg="rgba(99, 102, 241, 0.16)"
           badge="📍 Local"
           trends={LOCAL_TRENDS}
         />
@@ -338,18 +337,18 @@ export default function TrendFeedScreen() {
           style={{
             marginHorizontal: 20,
             height: 1,
-            backgroundColor: "#F0EEF8",
+            backgroundColor: "#2F3336",
             marginBottom: 32,
           }}
         />
 
         {/* ⭐ Celebrity */}
         <SectionBlock
-          icon={<IconStar size={18} color="#EC4899" />}
+          icon={<IconStar size={18} color="#F472B6" />}
           label="Celebrity Looks"
           subtitle="Bollywood & beyond"
-          accentColor="#EC4899"
-          iconBg="#FDF2F8"
+          accentColor="#F472B6"
+          iconBg="rgba(236, 72, 153, 0.16)"
           badge="⭐ Celeb"
           trends={CELEBRITY_TRENDS}
         />
@@ -359,18 +358,18 @@ export default function TrendFeedScreen() {
           style={{
             marginHorizontal: 20,
             height: 1,
-            backgroundColor: "#F0EEF8",
+            backgroundColor: "#2F3336",
             marginBottom: 32,
           }}
         />
 
         {/* 🌍 Global */}
         <SectionBlock
-          icon={<IconFlame size={18} color="#EF4444" />}
+          icon={<IconFlame size={18} color="#F4212E" />}
           label="Global Trends"
           subtitle="Worldwide fashion pulse"
-          accentColor="#EF4444"
-          iconBg="#FEF2F2"
+          accentColor="#F4212E"
+          iconBg="rgba(244, 33, 46, 0.16)"
           badge="🌍 Global"
           trends={GLOBAL_TRENDS}
         />
@@ -383,7 +382,9 @@ export default function TrendFeedScreen() {
             gap: 12,
             marginHorizontal: 20,
             marginTop: 4,
-            backgroundColor: "#1D1A27",
+            backgroundColor: "rgba(22, 24, 28, 0.85)",
+            borderWidth: 1,
+            borderColor: "rgba(255, 255, 255, 0.14)",
             borderRadius: 24,
             paddingHorizontal: 18,
             paddingVertical: 18,

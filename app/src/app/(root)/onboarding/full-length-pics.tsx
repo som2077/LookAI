@@ -133,10 +133,10 @@ export default function FullLengthPicsScreen() {
       <OnboardingHeader step={6} />
 
       <View className="mt-4">
-        <Text className="text-4xl font-sans font-semibold tracking-tight text-[#1D1A27]">
+        <Text className="text-4xl font-sans font-semibold tracking-tight text-white">
           Full length pics
         </Text>
-        <Text className="mt-3 text-[15px] font-sans leading-relaxed text-[#4B4852]">
+        <Text className="mt-3 text-[15px] font-sans leading-relaxed text-[#8B98A5]">
           This helps AI understand your body shape and styling needs.
         </Text>
       </View>
@@ -185,7 +185,7 @@ export default function FullLengthPicsScreen() {
                     shadowRadius: 12,
                     elevation: 5,
                   }}
-                  className="h-[280px] w-[200px] rounded-[24px] bg-white p-[6px]"
+                  className="h-[280px] w-[200px] rounded-[24px] bg-[#16181C] border border-[#2F3336] p-[6px]"
                 >
                   <Image
                     source={{ uri: img.uri }}
@@ -194,10 +194,10 @@ export default function FullLengthPicsScreen() {
                   />
                   <TouchableOpacity
                     onPress={() => removeImage(idx)}
-                    className="absolute -right-3 -top-3 h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm border border-[#E5E7EB]"
+                    className="absolute -right-3 -top-3 h-8 w-8 items-center justify-center rounded-full bg-[#16181C] border border-[#2F3336]"
                     style={{ zIndex: 20 }}
                   >
-                    <IconX size={16} color="#1D1A27" />
+                    <IconX size={16} color="#E7E9EA" />
                   </TouchableOpacity>
                 </View>
               );
@@ -218,12 +218,12 @@ export default function FullLengthPicsScreen() {
                   ],
                   zIndex: selectedImages.length === 1 ? 5 : 4,
                 }}
-                className="h-[280px] w-[200px] items-center justify-center rounded-[24px] border-2 border-dashed border-[#D1D1D8] bg-[#F9F9FB]"
+                className="h-[280px] w-[200px] items-center justify-center rounded-[24px] border-2 border-dashed border-[#2F3336] bg-[#16181C]"
               >
-                <View className="h-12 w-12 items-center justify-center rounded-full bg-[#ECEDF9]">
-                  <IconUpload size={24} color="#1D1A27" />
+                <View className="h-12 w-12 items-center justify-center rounded-full bg-[#202327]">
+                  <IconUpload size={24} color="#E7E9EA" />
                 </View>
-                <Text className="mt-3 text-sm font-sans font-medium text-[#1D1A27]">
+                <Text className="mt-3 text-sm font-sans font-medium text-white">
                   {selectedImages.length === 1 ? "Add 2nd Pic" : "Add 3rd Pic"}
                 </Text>
               </TouchableOpacity>
@@ -245,9 +245,9 @@ export default function FullLengthPicsScreen() {
       </View>
 
       {/* Tips */}
-      <View className="mt-6 flex-row items-start rounded-2xl bg-[#F5F4F8] p-4">
-        <IconInfoCircle size={20} color="#1D1A27" className="mt-0.5" />
-        <Text className="ml-3 flex-1 text-sm font-sans leading-relaxed text-[#000000]">
+      <View className="mt-6 flex-row items-start rounded-2xl bg-[#16181C] border border-[#2F3336] p-4">
+        <IconInfoCircle size={20} color="#8B98A5" className="mt-0.5" />
+        <Text className="ml-3 flex-1 text-sm font-sans leading-relaxed text-[#E7E9EA]">
           Please upload a clear full-length photo with no close-ups, glasses,
           hats, AirPods, bags, pets, or phones.
         </Text>
@@ -259,12 +259,12 @@ export default function FullLengthPicsScreen() {
           activeOpacity={0.9}
           onPress={showPreview ? uploadToSupabase : handlePickImages}
           disabled={uploading}
-          className="items-center justify-center rounded-[32px] bg-[#1D1A27] py-5"
+          className="items-center justify-center rounded-[32px] bg-[#EFF3F4] py-5"
         >
           {uploading ? (
-            <ActivityIndicator color="#ffffff" />
+            <ActivityIndicator color="#0F1419" />
           ) : (
-            <Text className="text-base font-sans font-semibold text-white">
+            <Text className="text-base font-sans font-bold text-[#0F1419]">
               {showPreview ? "Continue" : "Select Images"}
             </Text>
           )}
@@ -275,7 +275,7 @@ export default function FullLengthPicsScreen() {
           onPress={handleSkip}
           className="items-center justify-center py-3"
         >
-          <Text className="text-sm font-sans font-semibold text-[#6B7280]">
+          <Text className="text-sm font-sans font-semibold text-[#8B98A5]">
             Skip for now
           </Text>
         </TouchableOpacity>

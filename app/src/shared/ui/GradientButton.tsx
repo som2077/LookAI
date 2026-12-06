@@ -66,7 +66,7 @@ export const GradientButton = ({
         {/* Rotating Background */}
         <Animated.View style={[styles.rotatingBox, animatedStyle]}>
           <LinearGradient
-            colors={["#ff00cc", "#000000", "#ff00cc", "#000000"]}
+            colors={["#7C6AFF", "#16181C", "#1D9BF0", "#16181C"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={StyleSheet.absoluteFillObject}
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     position: "relative",
-    backgroundColor: "#FFFFFF", // fallback
+    backgroundColor: "#16181C", // fallback
   },
   rotatingBox: {
     position: "absolute",
@@ -108,13 +108,13 @@ const styles = StyleSheet.create({
     left: 2,
     right: 2,
     bottom: 2,
-    backgroundColor: "#FFFFFF", // The inner background color matching the banner roughly
+    backgroundColor: "#16181C",
     borderRadius: 18,
     justifyContent: "center",
     alignItems: "center",
   },
   text: {
-    color: "#000000",
+    color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "700",
     letterSpacing: 0.5,

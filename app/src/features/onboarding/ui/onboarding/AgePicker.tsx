@@ -43,18 +43,19 @@ export function AgePicker({
     <>
       {/* Big number + arrow */}
       <View className="items-center">
-        <Text className="text-[70px] font-bold leading-[80px] text-[#1D1A27]">
+        <Text className="text-[70px] font-bold leading-[80px] text-white">
           {age}
         </Text>
         <Image
           source={require("@/assets/images/polygon.png")}
           className="mt-3 h-10 w-10 "
+          style={{ tintColor: "#FFFFFF" }}
           resizeMode="contain"
         />
       </View>
 
-      {/* Picker strip — black background */}
-      <View className="mt-8 overflow-hidden bg-[#000000] py-[30px]">
+      {/* Picker strip — elevated dark surface */}
+      <View className="mt-8 overflow-hidden bg-[#16181C] border-y border-[#2F3336] py-[30px]">
         <FlatList
           data={ages}
           keyExtractor={(item) => item.toString()}

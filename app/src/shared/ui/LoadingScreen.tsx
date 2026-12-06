@@ -12,8 +12,8 @@ interface LoadingScreenProps {
 
 export function LoadingScreen({
   label,
-  color = "#4C36F5",
-  backgroundColor = "#F8F7FC",
+  color = "#7C6AFF",
+  backgroundColor = "#000000",
 }: LoadingScreenProps) {
   return (
     <View
@@ -32,7 +32,7 @@ export function LoadingScreen({
             marginTop: 14,
             fontSize: 14,
             fontWeight: "600",
-            color: "#5A5A6A",
+            color: "#71767B",
             textAlign: "center",
           }}
         >

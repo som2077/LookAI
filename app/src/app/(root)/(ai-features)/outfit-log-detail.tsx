@@ -120,7 +120,7 @@ export default function OutfitLogDetailScreen() {
       {/* ── Top Header Bar ── */}
       <View style={styles.topHeader}>
         <Pressable onPress={() => router.back()} style={styles.topHeaderBtn}>
-          <IconArrowLeft size={24} color="#1D1A27" strokeWidth={2} />
+          <IconArrowLeft size={24} color="#E7E9EA" strokeWidth={2} />
         </Pressable>
         <Text style={styles.topHeaderTitle}>
           {isEditing ? "Edit Outfit" : "Outfit Details"}
@@ -149,22 +149,22 @@ export default function OutfitLogDetailScreen() {
               style={styles.topHeaderBtn}
             >
               {outfit.isSaved ? (
-                <IconBookmarkFilled size={24} color="#1D1A27" />
+                <IconBookmarkFilled size={24} color="#FFFFFF" />
               ) : (
-                <IconBookmark size={24} color="#1D1A27" strokeWidth={2} />
+                <IconBookmark size={24} color="#E7E9EA" strokeWidth={2} />
               )}
             </Pressable>
           )}
           {isEditing ? (
             <Pressable onPress={handleSaveEdits} style={styles.topHeaderBtn}>
-              <IconCheck size={24} color="#1D1A27" strokeWidth={2} />
+              <IconCheck size={24} color="#00BA7C" strokeWidth={2} />
             </Pressable>
           ) : (
             <Pressable
               onPress={() => setIsMenuOpen(true)}
               style={styles.topHeaderBtn}
             >
-              <IconDotsVertical size={24} color="#1D1A27" strokeWidth={2} />
+              <IconDotsVertical size={24} color="#E7E9EA" strokeWidth={2} />
             </Pressable>
           )}
         </View>
@@ -189,11 +189,11 @@ export default function OutfitLogDetailScreen() {
                 setIsEditing(true);
               }}
             >
-              <IconEdit size={20} color="#1D1A27" />
+              <IconEdit size={20} color="#E7E9EA" />
               <Text style={styles.menuItemText}>Edit</Text>
             </Pressable>
             <Pressable style={styles.menuItem}>
-              <IconShare size={20} color="#1D1A27" />
+              <IconShare size={20} color="#E7E9EA" />
               <Text style={styles.menuItemText}>Share</Text>
             </Pressable>
 
@@ -242,7 +242,7 @@ export default function OutfitLogDetailScreen() {
                     styles.heroTitle,
                     {
                       borderBottomWidth: 1,
-                      borderColor: "#E2E2EA",
+                      borderColor: "#2F3336",
                       paddingBottom: 4,
                       marginBottom: 8,
                     },
@@ -250,21 +250,21 @@ export default function OutfitLogDetailScreen() {
                   value={editName}
                   onChangeText={setEditName}
                   placeholder="Outfit Name"
-                  placeholderTextColor="#9B9BAF"
+                  placeholderTextColor="#71767B"
                 />
                 <TextInput
                   style={[
                     styles.heroSubtitle,
                     {
                       borderBottomWidth: 1,
-                      borderColor: "#E2E2EA",
+                      borderColor: "#2F3336",
                       paddingBottom: 4,
                     },
                   ]}
                   value={editSubtitle}
                   onChangeText={setEditSubtitle}
                   placeholder="Subtitle (e.g. Jacket · Jeans)"
-                  placeholderTextColor="#9B9BAF"
+                  placeholderTextColor="#71767B"
                 />
               </>
             ) : (
@@ -342,7 +342,7 @@ export default function OutfitLogDetailScreen() {
               },
             ].map(({ label, value }) => {
               const color =
-                value >= 88 ? "#000000" : value >= 72 ? "#000000" : "#000000";
+                value >= 88 ? "#00BA7C" : value >= 72 ? "#7C6AFF" : "#F59E0B";
               return (
                 <View key={label} style={styles.barItemContainer}>
                   <View style={styles.barTextRow}>
@@ -377,7 +377,7 @@ export default function OutfitLogDetailScreen() {
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#FFFFFF" },
+  root: { flex: 1, backgroundColor: "#000000" },
 
   // Top Header
   topHeader: {
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
   topHeaderTitle: {
     fontSize: 18,
     fontFamily: "TikTokSans16pt-Bold",
-    color: "#1D1A27",
+    color: "#FFFFFF",
   },
   topHeaderBtn: {
     width: 40,
@@ -406,13 +406,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     borderRadius: 28,
     overflow: "hidden",
-    backgroundColor: "#F0F0F4",
+    backgroundColor: "#14161A",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     marginBottom: 15,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 8,
-    elevation: 2,
   },
   imageActionsRow: {
     position: "absolute",
@@ -425,7 +422,9 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "rgba(255,255,255,0.75)",
+    backgroundColor: "rgba(22,24,28,0.78)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.14)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -441,31 +440,25 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   heroTitle: {
-    color: "#1D1A27",
+    color: "#FFFFFF",
     fontSize: 24,
     fontFamily: "TikTokSans16pt-Medium",
     letterSpacing: -0.5,
     marginBottom: 4,
   },
   heroSubtitle: {
-    color: "#7E7C8C",
+    color: "#8B98A5",
     fontSize: 14,
     fontFamily: "TikTokSans16pt-Regular",
   },
 
   // Score Card
   scoreCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#2F3336",
     borderRadius: 16,
     padding: 16,
-    // marginBottom: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 8,
-    elevation: 1,
   },
   scoreHeader: {
     flexDirection: "row",
@@ -476,32 +469,29 @@ const styles = StyleSheet.create({
   scoreTitle: {
     fontSize: 16,
     fontFamily: "TikTokSans16pt-Bold",
-    color: "#1D1A27",
+    color: "#FFFFFF",
   },
   scoreValue: {
     fontSize: 16,
     fontFamily: "TikTokSans16pt-Bold",
-    color: "#1D1A27",
+    color: "#FFFFFF",
   },
   scoreBarBg: {
     height: 8,
-    backgroundColor: "#F0F0F6",
+    backgroundColor: "#202327",
     borderRadius: 10,
     marginBottom: 16,
-    // borderRadius: 3,/
-    borderWidth: 0.1,
-    borderColor: "#000000",
     overflow: "hidden",
   },
   scoreBarFill: {
     height: "100%",
-    backgroundColor: "#1D1A27",
+    backgroundColor: "#EFF3F4",
     borderRadius: 4,
   },
   scoreText: {
     fontSize: 13,
     fontFamily: "TikTokSans16pt-Medium",
-    color: "#4C4B5E",
+    color: "#8B98A5",
     lineHeight: 20,
   },
 
@@ -509,23 +499,18 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontFamily: "TikTokSans16pt-Bold",
-    color: "#1D1A27",
+    color: "#FFFFFF",
     // marginBottom: 16,
   },
 
   // Breakdown container
   breakdownContainer: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
     borderRadius: 16,
     padding: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 8,
-    elevation: 1,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#2F3336",
     marginTop: 12,
   },
   breakdownHeader: {
@@ -537,16 +522,16 @@ const styles = StyleSheet.create({
   breakdownTitle: {
     fontSize: 20,
     fontFamily: "TikTokSans16pt-Bold",
-    color: "#000000",
+    color: "#FFFFFF",
   },
   breakdownBadge: {
-    backgroundColor: "#F0F0F6",
+    backgroundColor: "#202327",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 10,
   },
   breakdownBadgeText: {
-    color: "#000000",
+    color: "#E7E9EA",
     fontSize: 12,
     fontFamily: "TikTokSans16pt-Bold",
   },
@@ -564,7 +549,7 @@ const styles = StyleSheet.create({
   barLabel: {
     fontSize: 14,
     fontFamily: "TikTokSans16pt-Medium",
-    color: "#00000090",
+    color: "#8B98A5",
   },
   barValue: {
     fontSize: 14,
@@ -572,10 +557,8 @@ const styles = StyleSheet.create({
   },
   barTrack: {
     height: 8,
-    backgroundColor: "#F0F0F6",
+    backgroundColor: "#202327",
     borderRadius: 10,
-    borderWidth: 0.1,
-    borderColor: "#000000",
     overflow: "hidden",
   },
   barFill: {
@@ -585,18 +568,13 @@ const styles = StyleSheet.create({
 
   // AI tip
   tipCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
     borderRadius: 24,
     padding: 20,
     marginBottom: 20,
     marginTop: 12,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.03)",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 8,
-    elevation: 1,
+    borderColor: "#2F3336",
   },
   tipHeader: {
     flexDirection: "row",
@@ -610,21 +588,21 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: "#EDE9FE",
+    backgroundColor: "rgba(124,106,255,0.18)",
     alignItems: "center",
     justifyContent: "center",
   },
   tipTitle: {
     fontSize: 14.5,
     fontFamily: "TikTokSans16pt-Bold",
-    color: "#1D1A27",
+    color: "#FFFFFF",
     marginBottom: 2.5,
     marginLeft: -6,
   },
   tipText: {
     fontSize: 14,
     fontFamily: "TikTokSans16pt-Medium",
-    color: "#4C4B5E",
+    color: "#E7E9EA",
     lineHeight: 22,
   },
 
@@ -633,23 +611,23 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#000000",
     gap: 12,
   },
   notFoundText: {
     fontSize: 16,
     fontFamily: "TikTokSans16pt-Medium",
-    color: "#9B9BAF",
+    color: "#8B98A5",
   },
   backBtn: {
     marginTop: 8,
-    backgroundColor: "#1D1A27",
+    backgroundColor: "#EFF3F4",
     borderRadius: 20,
     paddingHorizontal: 24,
     paddingVertical: 12,
   },
   backBtnText: {
-    color: "#FFFFFF",
+    color: "#0F1419",
     fontSize: 14,
     fontFamily: "TikTokSans16pt-Bold",
   },
@@ -672,7 +650,7 @@ const styles = StyleSheet.create({
   ringLabel: {
     fontSize: 10,
     fontFamily: "TikTokSans16pt-Medium",
-    color: "#9B9BAF",
+    color: "#8B98A5",
   },
   chip: {
     flexDirection: "row",
@@ -686,19 +664,19 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "rgba(0,0,0,0.05)",
+    backgroundColor: "rgba(255,255,255,0.08)",
     alignItems: "center",
     justifyContent: "center",
   },
   chipLabel: {
     fontSize: 12,
     fontFamily: "TikTokSans16pt-Medium",
-    color: "#4C4B5E",
+    color: "#8B98A5",
   },
   chipValue: {
     fontSize: 14,
     fontFamily: "TikTokSans16pt-Bold",
-    color: "#1D1A27",
+    color: "#FFFFFF",
   },
   paletteContainer: {
     marginTop: 24,
@@ -718,32 +696,32 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.08)",
+    borderColor: "rgba(255,255,255,0.16)",
   },
   paletteHex: {
     fontSize: 10,
     fontFamily: "TikTokSans16pt-Medium",
-    color: "#5A5A6A",
+    color: "#8B98A5",
   },
   // Menu Dropdown
   menuOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0)",
+    backgroundColor: "rgba(0,0,0,0.45)",
   },
   menuContainer: {
     position: "absolute",
     right: 16,
     width: 200,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
     borderRadius: 16,
     paddingVertical: 8,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
     elevation: 8,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.05)",
+    borderColor: "#2F3336",
   },
   menuItem: {
     flexDirection: "row",
@@ -755,11 +733,11 @@ const styles = StyleSheet.create({
   menuItemText: {
     fontSize: 15,
     fontFamily: "TikTokSans16pt-Medium",
-    color: "#1D1A27",
+    color: "#E7E9EA",
   },
   menuDivider: {
     height: 1,
-    backgroundColor: "#F0F0F6",
+    backgroundColor: "#2F3336",
     marginVertical: 4,
   },
 });

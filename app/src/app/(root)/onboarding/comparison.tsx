@@ -73,7 +73,7 @@ export default function ComparisonScreen() {
       <OnboardingHeader step={8} />
 
       <View className="mt-4">
-        <Text className="text-4xl font-sans font-semibold tracking-tight  text-[#1D1A27]">
+        <Text className="text-4xl font-sans font-semibold tracking-tight text-white">
           Get ready twice as fast with Look AI vs on your own
         </Text>
       </View>
@@ -81,22 +81,22 @@ export default function ComparisonScreen() {
       <View className="flex-1 justify-center mt-8">
         <Animated.View
           entering={FadeInDown.duration(400).delay(100)}
-          className="w-full bg-[#F5F4F8] rounded-[32px] py-10 px-4 items-center"
+          className="w-full bg-[#16181C] border border-[#2F3336] rounded-[32px] py-10 px-4 items-center"
         >
           <View className="flex-row w-full justify-between items-end h-[280px] px-2 gap-4">
             {/* Left Card - Without Look AI */}
-            <View className="flex-1 bg-white rounded-[24px] p-2 h-full">
+            <View className="flex-1 bg-[#202327] border border-[#2F3336] rounded-[24px] p-2 h-full">
               <View className="h-[80px] justify-center">
-                <Text className="text-center font-sans font-medium text-[13px] leading-[18px] text-[#1D1A27]">
+                <Text className="text-center font-sans font-medium text-[13px] leading-[18px] text-[#E7E9EA]">
                   Without{"\n"}Look AI
                 </Text>
               </View>
               <View className="flex-1 justify-end">
                 <Animated.View
                   style={leftBarStyle}
-                  className="w-full bg-[#F5F4F8] rounded-[20px] items-center justify-center overflow-hidden"
+                  className="w-full bg-[#2F3336] rounded-[20px] items-center justify-center overflow-hidden"
                 >
-                  <Text className="font-sans font-bold text-[15px] text-[#1D1A27]">
+                  <Text className="font-sans font-bold text-[15px] text-[#E7E9EA]">
                     20%
                   </Text>
                 </Animated.View>
@@ -104,18 +104,18 @@ export default function ComparisonScreen() {
             </View>
 
             {/* Right Card - With Look AI */}
-            <View className="flex-1 bg-white rounded-[24px] p-2 h-full">
+            <View className="flex-1 bg-[#202327] border border-[#2F3336] rounded-[24px] p-2 h-full">
               <View className="h-[80px] justify-center">
-                <Text className="text-center font-sans font-medium text-[13px] leading-[18px] text-[#1D1A27]">
+                <Text className="text-center font-sans font-medium text-[13px] leading-[18px] text-white">
                   With{"\n"}Look AI
                 </Text>
               </View>
               <View className="flex-1 justify-end">
                 <Animated.View
                   style={rightBarStyle}
-                  className="w-full bg-[#1D1A27] rounded-[20px] items-center justify-center overflow-hidden"
+                  className="w-full bg-[#EFF3F4] rounded-[20px] items-center justify-center overflow-hidden"
                 >
-                  <Text className="font-sans font-bold text-[16px] text-white">
+                  <Text className="font-sans font-bold text-[16px] text-[#0F1419]">
                     {rightText}
                   </Text>
                 </Animated.View>
@@ -125,7 +125,7 @@ export default function ComparisonScreen() {
         </Animated.View>
 
         <Animated.View entering={FadeInDown.duration(400).delay(200)}>
-          <Text className="text-center font-sans font-medium text-base text-[#4B4852] mt-8">
+          <Text className="text-center font-sans font-medium text-base text-[#8B98A5] mt-8">
             Look AI makes your morning easy.
           </Text>
         </Animated.View>

@@ -4,6 +4,7 @@ import { useRevenueCat } from "@/features/payments/model/useRevenueCat";
 import { useStreakSync } from "@/features/streaks/api/useStreakSync";
 import { useStreakStore } from "@/features/streaks/model/useStreakStore";
 import { StreakPopup } from "@/shared/ui/StreakPopup";
+import { BrandLogo } from "@/shared/ui/BrandLogo";
 import { showToast } from "@/shared/ui/toast-store";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import {
@@ -302,8 +303,8 @@ export default function OutfitScreen() {
   ]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#9CA3AF" }}>
-      <StatusBar style="dark" />
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
+      <StatusBar style="light" />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
         {/* Header */}
         <View
@@ -317,13 +318,8 @@ export default function OutfitScreen() {
             zIndex: 10,
           }}
         >
-          <ExpoImage
-            source={require("@/assets/images/getStartedLogo.png")}
-            style={{ height: 44, width: 120, marginLeft: -12 }}
-            contentFit="contain"
-            cachePolicy="memory-disk"
-          />
-          <View style={{ width: 64, height: 28, borderRadius: 14, backgroundColor: "#FFFFFF" }} />
+          <BrandLogo size="md" />
+          <View style={{ width: 64, height: 28, borderRadius: 14, backgroundColor: "#16181C", borderWidth: 1, borderColor: "#2F3336" }} />
         </View>
 
         {loading ? (
@@ -336,12 +332,12 @@ export default function OutfitScreen() {
               paddingHorizontal: 32,
             }}
           >
-            <ActivityIndicator size="large" color="#4C36F5" />
+            <ActivityIndicator size="large" color="#7C6AFF" />
             <Text
               style={{
                 fontSize: 18,
                 fontWeight: "700",
-                color: "#1D1A27",
+                color: "#FFFFFF",
                 marginTop: 24,
               }}
             >
@@ -350,7 +346,7 @@ export default function OutfitScreen() {
             <Text
               style={{
                 fontSize: 13,
-                color: "#1D1A27",
+                color: "#8B98A5",
                 marginTop: 8,
                 textAlign: "center",
               }}
@@ -364,7 +360,9 @@ export default function OutfitScreen() {
             <View
               style={{
                 flex: 1,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: "#16181C",
+                borderWidth: 1,
+                borderColor: "#2F3336",
                 borderRadius: 32,
                 padding: 16,
                 overflow: "hidden",
@@ -386,12 +384,14 @@ export default function OutfitScreen() {
                     width: 40,
                     height: 40,
                     borderRadius: 20,
-                    backgroundColor: "#00000010",
+                    backgroundColor: "#202327",
+                    borderWidth: 1,
+                    borderColor: "#2F3336",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <IconShare size={20} color="#000000" />
+                  <IconShare size={20} color="#E7E9EA" />
                 </Pressable>
                 <Pressable
                   onPress={handleDownload}
@@ -399,19 +399,21 @@ export default function OutfitScreen() {
                     width: 40,
                     height: 40,
                     borderRadius: 20,
-                    backgroundColor: "#00000010",
+                    backgroundColor: "#202327",
+                    borderWidth: 1,
+                    borderColor: "#2F3336",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <IconDownload size={20} color="#000000" />
+                  <IconDownload size={20} color="#E7E9EA" />
                 </Pressable>
               </View>
 
               <View
                 style={{
                   flex: 1,
-                  backgroundColor: "#F3F4F6",
+                  backgroundColor: "#14161A",
                   borderRadius: 24,
                   overflow: "hidden",
                   alignItems: "center",
@@ -429,14 +431,14 @@ export default function OutfitScreen() {
               onPress={() => setResultImageUrl(null)}
               style={{
                 width: "100%",
-                backgroundColor: "#1D1A27",
+                backgroundColor: "#EFF3F4",
                 borderRadius: 50,
                 paddingVertical: 18,
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 16 }}>Go Back</Text>
+              <Text style={{ color: "#0F1419", fontWeight: "700", fontSize: 16 }}>Go Back</Text>
             </Pressable>
           </View>
         ) : (
@@ -447,7 +449,9 @@ export default function OutfitScreen() {
               onPress={() => handleSelectImage(setPersonImage)}
               style={{
                 flex: 1,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: "#16181C",
+                borderWidth: 1,
+                borderColor: "#2F3336",
                 borderRadius: 32,
                 marginBottom: 12,
                 overflow: "hidden",
@@ -466,16 +470,16 @@ export default function OutfitScreen() {
                 <View style={{ alignItems: "center", padding: 24 }}>
                   {/* Placeholder Illustration */}
                   <View style={{ width: 100, height: 130, marginBottom: 24, position: "relative" }}>
-                    <View style={{ position: "absolute", top: 10, right: -10, width: "100%", height: "100%", borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 20 }} />
-                    <View style={{ position: "absolute", top: 5, right: -5, width: "100%", height: "100%", borderWidth: 1, borderColor: "#D1D5DB", borderRadius: 20 }} />
-                    <View style={{ width: "100%", height: "100%", borderWidth: 1.5, borderColor: "#9CA3AF", borderRadius: 20, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" }}>
-                      <IconUser size={48} color="#9CA3AF" />
+                    <View style={{ position: "absolute", top: 10, right: -10, width: "100%", height: "100%", borderWidth: 1, borderColor: "#2F3336", borderRadius: 20 }} />
+                    <View style={{ position: "absolute", top: 5, right: -5, width: "100%", height: "100%", borderWidth: 1, borderColor: "#536471", borderRadius: 20 }} />
+                    <View style={{ width: "100%", height: "100%", borderWidth: 1.5, borderColor: "#71767B", borderRadius: 20, backgroundColor: "#202327", alignItems: "center", justifyContent: "center" }}>
+                      <IconUser size={48} color="#8B98A5" />
                     </View>
                   </View>
-                  <Text style={{ fontSize: 18, fontWeight: "700", color: "#1D1A27", marginBottom: 6 }}>
+                  <Text style={{ fontSize: 18, fontWeight: "700", color: "#FFFFFF", marginBottom: 6 }}>
                     Upload Your Own Photo
                   </Text>
-                  <Text style={{ fontSize: 14, color: "#4B5563" }}>
+                  <Text style={{ fontSize: 14, color: "#8B98A5" }}>
                     Select or take a photo to start
                   </Text>
                 </View>
@@ -484,8 +488,8 @@ export default function OutfitScreen() {
               {/* Plus Button */}
               {!personImage && (
                 <View style={{ position: "absolute", bottom: 20, left: 0, right: 0, alignItems: "center" }}>
-                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "#F3F4F6", alignItems: "center", justifyContent: "center" }}>
-                    <IconPlus size={20} color="#1D1A27" />
+                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "#202327", borderWidth: 1, borderColor: "#2F3336", alignItems: "center", justifyContent: "center" }}>
+                    <IconPlus size={20} color="#E7E9EA" />
                   </View>
                 </View>
               )}
@@ -496,7 +500,9 @@ export default function OutfitScreen() {
               onPress={() => handleSelectImage(setOutfitImage)}
               style={{
                 flex: 1,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: "#16181C",
+                borderWidth: 1,
+                borderColor: "#2F3336",
                 borderRadius: 32,
                 marginTop: 12,
                 marginBottom: 24,
@@ -516,16 +522,16 @@ export default function OutfitScreen() {
                 <View style={{ alignItems: "center", padding: 24 }}>
                   {/* Placeholder Illustration */}
                   <View style={{ width: 100, height: 130, marginBottom: 24, position: "relative" }}>
-                    <View style={{ position: "absolute", top: 10, right: -10, width: "100%", height: "100%", borderWidth: 1, borderColor: "#E5E7EB", borderRadius: 20 }} />
-                    <View style={{ position: "absolute", top: 5, right: -5, width: "100%", height: "100%", borderWidth: 1, borderColor: "#D1D5DB", borderRadius: 20 }} />
-                    <View style={{ width: "100%", height: "100%", borderWidth: 1.5, borderColor: "#9CA3AF", borderRadius: 20, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" }}>
-                      <IconHanger size={48} color="#9CA3AF" />
+                    <View style={{ position: "absolute", top: 10, right: -10, width: "100%", height: "100%", borderWidth: 1, borderColor: "#2F3336", borderRadius: 20 }} />
+                    <View style={{ position: "absolute", top: 5, right: -5, width: "100%", height: "100%", borderWidth: 1, borderColor: "#536471", borderRadius: 20 }} />
+                    <View style={{ width: "100%", height: "100%", borderWidth: 1.5, borderColor: "#71767B", borderRadius: 20, backgroundColor: "#202327", alignItems: "center", justifyContent: "center" }}>
+                      <IconHanger size={48} color="#8B98A5" />
                     </View>
                   </View>
-                  <Text style={{ fontSize: 18, fontWeight: "700", color: "#1D1A27", marginBottom: 6 }}>
+                  <Text style={{ fontSize: 18, fontWeight: "700", color: "#FFFFFF", marginBottom: 6 }}>
                     Upload Your Outfit Image
                   </Text>
-                  <Text style={{ fontSize: 14, color: "#4B5563" }}>
+                  <Text style={{ fontSize: 14, color: "#8B98A5" }}>
                     Upload or snap a photo to try on
                   </Text>
                 </View>
@@ -534,8 +540,8 @@ export default function OutfitScreen() {
               {/* Plus Button */}
               {!outfitImage && (
                 <View style={{ position: "absolute", bottom: 20, left: 0, right: 0, alignItems: "center" }}>
-                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "#F3F4F6", alignItems: "center", justifyContent: "center" }}>
-                    <IconPlus size={20} color="#1D1A27" />
+                  <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "#202327", borderWidth: 1, borderColor: "#2F3336", alignItems: "center", justifyContent: "center" }}>
+                    <IconPlus size={20} color="#E7E9EA" />
                   </View>
                 </View>
               )}
@@ -549,7 +555,9 @@ export default function OutfitScreen() {
                   width: 56,
                   height: 56,
                   borderRadius: 28,
-                  backgroundColor: "#000000",
+                  backgroundColor: "#16181C",
+                  borderWidth: 1,
+                  borderColor: "#2F3336",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
@@ -578,7 +586,7 @@ export default function OutfitScreen() {
                 }}
                 style={{
                   flex: 1,
-                  backgroundColor: "#000000",
+                  backgroundColor: "#EFF3F4",
                   borderRadius: 28,
                   flexDirection: "row",
                   alignItems: "center",
@@ -586,8 +594,8 @@ export default function OutfitScreen() {
                   gap: 10,
                 }}
               >
-                <IconSparklesFilled size={20} color="#FFFFFF" />
-                <Text style={{ color: "#FFFFFF", fontWeight: "600", fontSize: 16 }}>
+                <IconSparklesFilled size={20} color="#0F1419" />
+                <Text style={{ color: "#0F1419", fontWeight: "700", fontSize: 16 }}>
                   Generated Try On
                 </Text>
               </Pressable>
@@ -605,7 +613,7 @@ export default function OutfitScreen() {
           <View
             style={{
               flex: 1,
-              backgroundColor: "rgba(0,0,0,0.6)",
+              backgroundColor: "rgba(0,0,0,0.72)",
               justifyContent: "center",
               alignItems: "center",
               padding: 24,
@@ -613,16 +621,18 @@ export default function OutfitScreen() {
           >
             <View
               style={{
-                backgroundColor: "#FFFFFF",
+                backgroundColor: "#16181C",
+                borderWidth: 1,
+                borderColor: "#2F3336",
                 borderRadius: 24,
                 padding: 32,
                 alignItems: "center",
                 width: "100%",
                 shadowColor: "#000",
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.25,
-                shadowRadius: 4,
-                elevation: 5,
+                shadowOffset: { width: 0, height: 8 },
+                shadowOpacity: 0.45,
+                shadowRadius: 16,
+                elevation: 8,
               }}
             >
               <View
@@ -630,19 +640,19 @@ export default function OutfitScreen() {
                   width: 64,
                   height: 64,
                   borderRadius: 32,
-                  backgroundColor: "#E8F5E9",
+                  backgroundColor: "rgba(0,186,124,0.16)",
                   alignItems: "center",
                   justifyContent: "center",
                   marginBottom: 16,
                 }}
               >
-                <IconCheck size={32} color="#4CAF50" />
+                <IconCheck size={32} color="#00BA7C" />
               </View>
               <Text
                 style={{
                   fontSize: 20,
                   fontWeight: "700",
-                  color: "#1D1A27",
+                  color: "#FFFFFF",
                   marginBottom: 8,
                 }}
               >
@@ -651,7 +661,7 @@ export default function OutfitScreen() {
               <Text
                 style={{
                   fontSize: 14,
-                  color: "#9B9BAF",
+                  color: "#8B98A5",
                   textAlign: "center",
                   marginBottom: 24,
                 }}
@@ -662,7 +672,7 @@ export default function OutfitScreen() {
               <Pressable
                 onPress={() => setShowSuccessModal(false)}
                 style={{
-                  backgroundColor: "#1D1A27",
+                  backgroundColor: "#EFF3F4",
                   borderRadius: 50,
                   width: "100%",
                   paddingVertical: 16,
@@ -673,7 +683,7 @@ export default function OutfitScreen() {
                   style={{
                     fontSize: 16,
                     fontWeight: "700",
-                    color: "#FFFFFF",
+                    color: "#0F1419",
                   }}
                 >
                   OK

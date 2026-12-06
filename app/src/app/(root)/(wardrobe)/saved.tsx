@@ -79,8 +79,8 @@ export default function SavedScreen() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
-      <StatusBar style="dark" />
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
+      <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         {/* Header */}
         <View
@@ -103,9 +103,9 @@ export default function SavedScreen() {
               padding: 4,
             }}
           >
-            <IconArrowLeft size={24} color="#000000" strokeWidth={2} />
+            <IconArrowLeft size={24} color="#E7E9EA" strokeWidth={2} />
           </Pressable>
-          <Text style={{ fontSize: 20, fontWeight: "700", color: "#000000" }}>
+          <Text style={{ fontSize: 20, fontWeight: "700", color: "#FFFFFF" }}>
             Saved
           </Text>
           <Pressable
@@ -121,7 +121,7 @@ export default function SavedScreen() {
               style={{
                 fontSize: 15,
                 fontWeight: "700",
-                color: isManaging ? "#EF4444" : "#1D1A27",
+                color: isManaging ? "#F4212E" : "#1D9BF0",
               }}
             >
               {isManaging ? "Done" : "Manage"}
@@ -134,7 +134,7 @@ export default function SavedScreen() {
           style={{
             paddingHorizontal: 16,
             borderBottomWidth: 1,
-            borderBottomColor: "#F3F4F6",
+            borderBottomColor: "#2F3336",
             marginBottom: 12,
           }}
         >
@@ -152,14 +152,14 @@ export default function SavedScreen() {
                     paddingVertical: 12,
                     borderBottomWidth: 2,
                     borderBottomColor:
-                      activeCategory === cat ? "#1D1A27" : "transparent",
+                      activeCategory === cat ? "#1D9BF0" : "transparent",
                   }}
                 >
                   <Text
                     style={{
                       fontSize: 15,
                       fontWeight: activeCategory === cat ? "700" : "500",
-                      color: activeCategory === cat ? "#1D1A27" : "#9CA3AF",
+                      color: activeCategory === cat ? "#FFFFFF" : "#71767B",
                     }}
                   >
                     {cat}

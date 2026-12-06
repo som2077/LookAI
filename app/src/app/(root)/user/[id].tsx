@@ -33,7 +33,7 @@ export default function PublicUserProfileScreen() {
   }, [userPosts]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F1F5F9" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         {/* Header */}
         <View
@@ -48,7 +48,7 @@ export default function PublicUserProfileScreen() {
             onPress={() => router.back()}
             style={{ padding: 4 }}
           >
-            <IconChevronLeft size={28} color="#1D1A27" />
+            <IconChevronLeft size={28} color="#E7E9EA" />
           </TouchableOpacity>
         </View>
 
@@ -101,18 +101,18 @@ export default function PublicUserProfileScreen() {
                   height: 88,
                   borderRadius: 44,
                   borderWidth: 4,
-                  borderColor: "#F3F4F6",
+                  borderColor: "#000000",
                 }}
               />
               <TouchableOpacity style={{ marginBottom: 12, marginRight: 8 }}>
-                <IconLink size={20} color="#6B7280" />
+                <IconLink size={20} color="#71767B" />
               </TouchableOpacity>
             </View>
 
             {/* Name, Handle, Bio */}
             <View style={{ marginTop: 12, marginLeft: 16 }}>
               <Text
-                style={{ fontSize: 22, fontWeight: "800", color: "#1D1A27" }}
+                style={{ fontSize: 22, fontWeight: "800", color: "#FFFFFF" }}
               >
                 {userInfo.nickname || "Style Explorer"}
               </Text>
@@ -120,13 +120,13 @@ export default function PublicUserProfileScreen() {
                 style={{
                   fontSize: 14,
                   fontWeight: "600",
-                  color: "#6D28D9",
+                  color: "#A78BFA",
                   marginTop: 4,
                 }}
               >
                 @{userInfo.username}
               </Text>
-              <Text style={{ fontSize: 13, color: "#6B7280", marginTop: 6 }}>
+              <Text style={{ fontSize: 13, color: "#71767B", marginTop: 6 }}>
                 Independent Designer | Studio Else
               </Text>
             </View>
@@ -142,7 +142,7 @@ export default function PublicUserProfileScreen() {
             >
               <View>
                 <Text
-                  style={{ fontSize: 12, color: "#9CA3AF", fontWeight: "600" }}
+                  style={{ fontSize: 12, color: "#71767B", fontWeight: "600" }}
                 >
                   Followers
                 </Text>
@@ -150,7 +150,7 @@ export default function PublicUserProfileScreen() {
                   style={{
                     fontSize: 18,
                     fontWeight: "800",
-                    color: "#1D1A27",
+                    color: "#FFFFFF",
                     marginTop: 4,
                   }}
                 >
@@ -159,7 +159,7 @@ export default function PublicUserProfileScreen() {
               </View>
               <View>
                 <Text
-                  style={{ fontSize: 12, color: "#9CA3AF", fontWeight: "600" }}
+                  style={{ fontSize: 12, color: "#71767B", fontWeight: "600" }}
                 >
                   Following
                 </Text>
@@ -167,7 +167,7 @@ export default function PublicUserProfileScreen() {
                   style={{
                     fontSize: 18,
                     fontWeight: "800",
-                    color: "#1D1A27",
+                    color: "#FFFFFF",
                     marginTop: 4,
                   }}
                 >
@@ -176,7 +176,7 @@ export default function PublicUserProfileScreen() {
               </View>
               <View>
                 <Text
-                  style={{ fontSize: 12, color: "#9CA3AF", fontWeight: "600" }}
+                  style={{ fontSize: 12, color: "#71767B", fontWeight: "600" }}
                 >
                   Posts
                 </Text>
@@ -184,7 +184,7 @@ export default function PublicUserProfileScreen() {
                   style={{
                     fontSize: 18,
                     fontWeight: "800",
-                    color: "#1D1A27",
+                    color: "#FFFFFF",
                     marginTop: 4,
                   }}
                 >
@@ -193,7 +193,7 @@ export default function PublicUserProfileScreen() {
               </View>
               <View>
                 <Text
-                  style={{ fontSize: 12, color: "#9CA3AF", fontWeight: "600" }}
+                  style={{ fontSize: 12, color: "#71767B", fontWeight: "600" }}
                 >
                   Likes
                 </Text>
@@ -201,7 +201,7 @@ export default function PublicUserProfileScreen() {
                   style={{
                     fontSize: 18,
                     fontWeight: "800",
-                    color: "#1D1A27",
+                    color: "#FFFFFF",
                     marginTop: 4,
                   }}
                 >
@@ -221,9 +221,9 @@ export default function PublicUserProfileScreen() {
                 gap: 8,
               }}
             >
-              <IconLayoutGrid size={20} color="#1D1A27" />
+              <IconLayoutGrid size={20} color="#E7E9EA" />
               <Text
-                style={{ fontSize: 18, fontWeight: "700", color: "#1D1A27" }}
+                style={{ fontSize: 18, fontWeight: "700", color: "#E7E9EA" }}
               >
                 Outfits
               </Text>
@@ -231,7 +231,7 @@ export default function PublicUserProfileScreen() {
 
             {userPosts.length === 0 ? (
               <View style={{ alignItems: "center", paddingVertical: 40 }}>
-                <Text style={{ fontSize: 15, color: "#9CA3AF" }}>
+                <Text style={{ fontSize: 15, color: "#71767B" }}>
                   No posts yet.
                 </Text>
               </View>

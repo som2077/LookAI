@@ -47,10 +47,10 @@ export function HeightPicker({
     <View className="flex-1 items-center">
       {/* Big number + Cm */}
       <View className="mt-16 flex-row items-end">
-        <Text className="text-[70px] font-bold leading-[80px] text-[#1D1A27]">
+        <Text className="text-[70px] font-bold leading-[80px] text-white">
           {height}
         </Text>
-        <Text className="mb-3 ml-1 text-[20px] font-semibold text-[#6E6A79]">
+        <Text className="mb-3 ml-1 text-[20px] font-semibold text-[#8B98A5]">
           Cm
         </Text>
       </View>
@@ -79,10 +79,10 @@ export function HeightPicker({
                 ? "TikTokSans16pt-Medium"
                 : "TikTokSans16pt-Regular";
             const color = isSelected
-              ? "#1D1A27"
+              ? "#FFFFFF"
               : i === 1 || i === 3
-                ? "#6B7280"
-                : "#9CA3AF";
+                ? "#8B98A5"
+                : "#536471";
             return (
               <Text key={i} style={{ fontSize, fontFamily, color }}>
                 {inRange ? val : ""}
@@ -94,7 +94,7 @@ export function HeightPicker({
         {/* Dark ruler */}
         <View
           style={{ width: 90, height: RULER_H }}
-          className="overflow-hidden rounded-2xl bg-black"
+          className="overflow-hidden rounded-2xl bg-[#16181C] border border-[#2F3336]"
         >
           <FlatList
             data={values}
@@ -146,7 +146,7 @@ export function HeightPicker({
           className="ml-2 h-[30px] w-[30px]"
           style={{
             transform: [{ rotate: "270deg" }],
-            tintColor: "#000000",
+            tintColor: "#FFFFFF",
           }}
           resizeMode="contain"
         />

@@ -52,8 +52,8 @@ const SelectionTile = React.memo(function SelectionTile({
           width: itemWidth,
           height: itemWidth,
           borderRadius: 12,
-          borderWidth: isSelected ? 3 : 0,
-          borderColor: "#111827",
+          borderWidth: isSelected ? 3 : 1,
+          borderColor: isSelected ? "#EFF3F4" : "#2F3336",
         }}
         contentFit="cover"
         cachePolicy="memory-disk"
@@ -65,12 +65,12 @@ const SelectionTile = React.memo(function SelectionTile({
             position: "absolute",
             top: 8,
             right: 8,
-            backgroundColor: "#111827",
+            backgroundColor: "#EFF3F4",
             borderRadius: 12,
             padding: 4,
           }}
         >
-          <IconCheck size={14} color="#FFFFFF" />
+          <IconCheck size={14} color="#0F1419" />
         </View>
       )}
     </TouchableOpacity>
@@ -142,7 +142,7 @@ export default function WardrobeSelectionScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#000000" }}>
       <View
         style={{
           flexDirection: "row",
@@ -153,9 +153,9 @@ export default function WardrobeSelectionScreen() {
         }}
       >
         <TouchableOpacity onPress={() => router.back()}>
-          <IconArrowLeft size={24} color="#111827" />
+          <IconArrowLeft size={24} color="#E7E9EA" />
         </TouchableOpacity>
-        <Text style={{ fontSize: 18, fontWeight: "600", color: "#111827" }}>
+        <Text style={{ fontSize: 18, fontWeight: "600", color: "#FFFFFF" }}>
           Select Items ({selectedImages.length}/5)
         </Text>
         <TouchableOpacity
@@ -166,7 +166,7 @@ export default function WardrobeSelectionScreen() {
             style={{
               fontSize: 16,
               fontWeight: "600",
-              color: selectedImages.length > 0 ? "#111827" : "#9CA3AF",
+              color: selectedImages.length > 0 ? "#1D9BF0" : "#536471",
             }}
           >
             Done
@@ -178,9 +178,9 @@ export default function WardrobeSelectionScreen() {
         <TouchableOpacity
           onPress={openGallery}
           style={{
-            backgroundColor: "#F9FAFB",
+            backgroundColor: "rgba(22, 24, 28, 0.80)",
             borderWidth: 1,
-            borderColor: "#E5E7EB",
+            borderColor: "#2F3336",
             borderStyle: "dashed",
             padding: 20,
             borderRadius: 16,
@@ -189,8 +189,8 @@ export default function WardrobeSelectionScreen() {
             justifyContent: "center",
           }}
         >
-          <IconPhoto size={24} color="#4B5563" style={{ marginRight: 12 }} />
-          <Text style={{ fontSize: 16, fontWeight: "500", color: "#4B5563" }}>
+          <IconPhoto size={24} color="#8B98A5" style={{ marginRight: 12 }} />
+          <Text style={{ fontSize: 16, fontWeight: "500", color: "#E7E9EA" }}>
             Choose from Gallery
           </Text>
         </TouchableOpacity>
@@ -200,7 +200,7 @@ export default function WardrobeSelectionScreen() {
         style={{
           fontSize: 16,
           fontWeight: "600",
-          color: "#111827",
+          color: "#E7E9EA",
           marginBottom: 16,
           paddingHorizontal: 24,
         }}
@@ -224,13 +224,13 @@ export default function WardrobeSelectionScreen() {
           <TouchableOpacity
             onPress={handleDone}
             style={{
-              backgroundColor: "#111827",
+              backgroundColor: "#EFF3F4",
               padding: 16,
               borderRadius: 16,
               alignItems: "center",
             }}
           >
-            <Text style={{ color: "#FFFFFF", fontSize: 16, fontWeight: "600" }}>
+            <Text style={{ color: "#0F1419", fontSize: 16, fontWeight: "700" }}>
               Add {selectedImages.length} Item(s) to Plan
             </Text>
           </TouchableOpacity>

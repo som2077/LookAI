@@ -193,7 +193,7 @@ function RepliesBottomSheet({
               bottom: 0,
               left: 0,
               right: 0,
-              backgroundColor: "rgba(0,0,0,0.35)",
+              backgroundColor: "rgba(0,0,0,0.72)",
             }}
           >
             <TouchableOpacity
@@ -205,7 +205,9 @@ function RepliesBottomSheet({
 
           <Animated.View
             style={{
-              backgroundColor: "#ffffff",
+              backgroundColor: "#16181C",
+              borderTopWidth: 1,
+              borderTopColor: "rgba(255, 255, 255, 0.12)",
               borderTopLeftRadius: 28,
               borderTopRightRadius: 28,
               paddingBottom: 20,
@@ -221,7 +223,6 @@ function RepliesBottomSheet({
                   alignItems: "center",
                   paddingTop: 14,
                   paddingBottom: 6,
-                  // marginBottom: 1,
                 }}
               >
                 <View
@@ -229,20 +230,10 @@ function RepliesBottomSheet({
                     width: 40,
                     height: 4,
                     borderRadius: 2,
-                    backgroundColor: "#000000",
+                    backgroundColor: "#2F3336",
                   }}
                 />
               </View>
-              {/* <Text
-                style={{
-                  textAlign: "center",
-                  fontSize: 18,
-                  fontWeight: "600",
-                  marginBottom: 4,
-                }}
-              >
-                Replies
-              </Text> */}
             </View>
 
             <ScrollView
@@ -259,11 +250,11 @@ function RepliesBottomSheet({
                     gap: 8,
                   }}
                 >
-                  <ActivityIndicator color="#4C36F5" size="small" />
+                  <ActivityIndicator color="#7C6AFF" size="small" />
                   <Text
                     style={{
                       textAlign: "center",
-                      color: "#9CA3AF",
+                      color: "#71767B",
                       fontSize: 13,
                     }}
                   >
@@ -274,7 +265,7 @@ function RepliesBottomSheet({
                 <Text
                   style={{
                     textAlign: "center",
-                    color: "#9CA3AF",
+                    color: "#71767B",
                     marginTop: 20,
                     marginBottom: 20,
                   }}
@@ -297,14 +288,16 @@ function RepliesBottomSheet({
                         width: 32,
                         height: 32,
                         borderRadius: 16,
-                        backgroundColor: "#E5E7EB",
+                        backgroundColor: "#202327",
                       }}
                       contentFit="cover"
                     />
                     <View
                       style={{
                         flex: 1,
-                        backgroundColor: "#F8F7FC",
+                        backgroundColor: "#202327",
+                        borderWidth: 1,
+                        borderColor: "#2F3336",
                         padding: 10,
                         borderRadius: 12,
                       }}
@@ -313,7 +306,7 @@ function RepliesBottomSheet({
                         style={{
                           fontWeight: "600",
                           fontSize: 13,
-                          color: "#1D1A27",
+                          color: "#E7E9EA",
                           marginBottom: 2,
                         }}
                       >
@@ -321,7 +314,7 @@ function RepliesBottomSheet({
                           comment.user_profiles?.username ||
                           "Style Explorer"}
                       </RNText>
-                      <Text style={{ fontSize: 14, color: "#4B5563" }}>
+                      <Text style={{ fontSize: 14, color: "#8B98A5" }}>
                         {comment.content}
                       </Text>
                     </View>
@@ -337,7 +330,7 @@ function RepliesBottomSheet({
                   paddingVertical: 12,
                   paddingBottom: 10,
                   borderTopWidth: 1,
-                  borderTopColor: "#F3F4F6",
+                  borderTopColor: "#2F3336",
                   flexDirection: "row",
                   alignItems: "center",
                 }}
@@ -347,10 +340,10 @@ function RepliesBottomSheet({
                     flexDirection: "row",
                     alignItems: "center",
                     flex: 1,
-                    backgroundColor: "#F9FAFB",
+                    backgroundColor: "#202327",
                     borderRadius: 20,
                     borderWidth: 1,
-                    borderColor: "#E5E7EB",
+                    borderColor: "#2F3336",
                     paddingHorizontal: 6,
                     paddingVertical: 4,
                     minHeight: 44,
@@ -358,13 +351,13 @@ function RepliesBottomSheet({
                 >
                   <TextInput
                     placeholder="Type your reply..."
-                    placeholderTextColor="#9CA3AF"
+                    placeholderTextColor="#71767B"
                     value={replyText}
                     onChangeText={setReplyText}
                     style={{
                       flex: 1,
                       fontSize: 14,
-                      color: "#1D1A27",
+                      color: "#E7E9EA",
                       paddingHorizontal: 10,
                       paddingVertical: 4,
                     }}
@@ -384,7 +377,7 @@ function RepliesBottomSheet({
                       }
                     }}
                     style={{
-                      backgroundColor: replyText.trim() ? "#1D1A27" : "#E5E7EB",
+                      backgroundColor: replyText.trim() ? "#EFF3F4" : "#2F3336",
                       width: 32,
                       height: 32,
                       borderRadius: 16,
@@ -396,13 +389,13 @@ function RepliesBottomSheet({
                     {isSubmittingReply ? (
                       <ActivityIndicator
                         size="small"
-                        color={replyText.trim() ? "#FFFFFF" : "#9CA3AF"}
+                        color={replyText.trim() ? "#0F1419" : "#71767B"}
                       />
                     ) : (
                       <IconArrowNarrowUp
                         strokeWidth={2.5}
                         size={16}
-                        color={replyText.trim() ? "#FFFFFF" : "#9CA3AF"}
+                        color={replyText.trim() ? "#0F1419" : "#71767B"}
                       />
                     )}
                   </TouchableOpacity>
@@ -551,8 +544,10 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
       style={{
         flexDirection: "row",
         alignItems: "flex-start",
-        marginBottom: 24,
-        backgroundColor: "fff00",
+        marginBottom: 20,
+        paddingBottom: 20,
+        borderBottomWidth: 0.5,
+        borderBottomColor: "#2F3336",
       }}
     >
       {/* Left Column: Squircle Avatar */}
@@ -562,7 +557,9 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
           width: 44,
           height: 44,
           borderRadius: 14,
-          backgroundColor: "#F3F4F6",
+          backgroundColor: "#202327",
+          borderWidth: 1,
+          borderColor: "rgba(255, 255, 255, 0.10)",
         }}
         contentFit="cover"
       />
@@ -590,7 +587,7 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
               style={{
                 fontSize: 15,
                 fontWeight: "700",
-                color: "#111827",
+                color: "#E7E9EA",
               }}
             >
               {displayUsername}
@@ -598,7 +595,7 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
             <Text
               style={{
                 fontSize: 13,
-                color: "#9CA3AF",
+                color: "#71767B",
                 fontWeight: "400",
               }}
             >
@@ -611,7 +608,7 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
                 onPress={() => setShowOptions((prev) => !prev)}
                 style={{ padding: 4 }}
               >
-                <IconDots size={20} color="#9CA3AF" />
+                <IconDots size={20} color="#71767B" />
               </TouchableOpacity>
 
               {showOptions && (
@@ -620,18 +617,18 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
                     position: "absolute",
                     top: 30,
                     right: 1,
-                    backgroundColor: "#FFFFFF",
+                    backgroundColor: "#16181C",
                     borderRadius: 12,
                     padding: 4,
                     shadowColor: "#000",
-                    shadowOffset: { width: 0, height: 4 },
-                    shadowOpacity: 0.1,
+                    shadowOffset: { width: 0, height: 6 },
+                    shadowOpacity: 0.45,
                     shadowRadius: 12,
-                    elevation: 1,
+                    elevation: 6,
                     width: 115,
                     zIndex: 100,
                     borderWidth: 1,
-                    borderColor: "#F3F4F6",
+                    borderColor: "#2F3336",
                   }}
                 >
                   <TouchableOpacity
@@ -647,12 +644,12 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
                       deletePost(post.id);
                     }}
                   >
-                    <IconTrash size={18} color="#EF4444" />
+                    <IconTrash size={18} color="#F4212E" />
                     <Text
                       style={{
                         fontSize: 15,
                         fontWeight: "500",
-                        color: "#EF4444",
+                        color: "#F4212E",
                       }}
                     >
                       Delete
@@ -669,7 +666,7 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
           <Text
             style={{
               fontSize: 15,
-              color: "#1F2937",
+              color: "#E7E9EA",
               lineHeight: 22,
               marginBottom: post.image_url ? 12 : 6,
             }}
@@ -688,9 +685,9 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
                 width: "100%",
                 borderRadius: 22,
                 overflow: "hidden",
-                backgroundColor: "#F3F4F6",
+                backgroundColor: "#16181C",
                 borderWidth: 1,
-                borderColor: "rgba(0,0,0,0.05)",
+                borderColor: "rgba(255, 255, 255, 0.12)",
                 marginBottom: 10,
               }}
             >
@@ -758,8 +755,12 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
                 style={{
                   flexDirection: "row",
                   alignItems: "center",
-                  backgroundColor: isMine ? "#F8F7FC" : "#F8F7FC",
-                  borderColor: isMine ? "#E5E7EB" : "#E5E7EB",
+                  backgroundColor: isMine
+                    ? "rgba(29, 155, 240, 0.18)"
+                    : "rgba(255, 255, 255, 0.06)",
+                  borderColor: isMine
+                    ? "rgba(29, 155, 240, 0.45)"
+                    : "rgba(255, 255, 255, 0.10)",
                   borderWidth: 1,
                   paddingHorizontal: 10,
                   paddingVertical: 5,
@@ -771,7 +772,7 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
                   style={{
                     fontSize: 13,
                     fontWeight: "600",
-                    color: isMine ? "#2563EB" : "#374151",
+                    color: isMine ? "#1D9BF0" : "#E7E9EA",
                     marginLeft: 5,
                   }}
                 >
@@ -789,14 +790,14 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
               width: 32,
               height: 32,
               borderRadius: 16,
-              backgroundColor: "#F8F7FC",
-              borderColor: "#E5E7EB",
+              backgroundColor: "rgba(255, 255, 255, 0.06)",
+              borderColor: "rgba(255, 255, 255, 0.12)",
               borderWidth: 1,
               justifyContent: "center",
               alignItems: "center",
             }}
           >
-            <IconMoodPlus size={18} color="#00000095" />
+            <IconMoodPlus size={18} color="#8B98A5" />
           </TouchableOpacity>
         </View>
 
@@ -808,17 +809,12 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
               flexDirection: "row",
               flexWrap: "wrap",
               gap: 3,
-              backgroundColor: "#F8F7FC",
-              borderColor: "#E5E7EB",
+              backgroundColor: "#16181C",
+              borderColor: "#2F3336",
               borderWidth: 1,
               borderRadius: 50,
               padding: 5,
               marginTop: 8,
-              // shadowColor: "#000",
-              // shadowOffset: { width: 0, height: 2 },
-              // shadowOpacity: 0.08,
-              // shadowRadius: 6,
-              // elevation: 2,
             }}
           >
             {POPULAR_REACTIONS.map((emoji) => (
@@ -833,7 +829,7 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
                   padding: 7,
                   borderRadius: 50,
                   backgroundColor: myReactions.includes(emoji)
-                    ? "#ffffff"
+                    ? "rgba(255, 255, 255, 0.14)"
                     : "transparent",
                 }}
               >
@@ -865,9 +861,9 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
                     height: 40,
                     borderRadius: 12,
                     borderWidth: 2,
-                    borderColor: "#FFFFFF",
+                    borderColor: "#000000",
                     marginLeft: index > 0 ? -12 : 0,
-                    backgroundColor: "#F3F4F6",
+                    backgroundColor: "#202327",
                   }}
                   contentFit="cover"
                 />
@@ -879,7 +875,7 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
             style={{
               fontSize: 16,
               fontWeight: "500",
-              color: "#3B82F6",
+              color: "#1D9BF0",
             }}
           >
             {replyCount} {replyCount === 1 ? "reply" : "replies"}
@@ -889,7 +885,7 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
             style={{
               fontSize: 14,
               fontWeight: "500",
-              color: "#00000095",
+              color: "#71767B",
               marginLeft: "auto",
             }}
           >
@@ -1049,7 +1045,7 @@ function FeedTab() {
             fontSize: 24,
             fontWeight: "800",
             fontFamily: "BricolageGrotesque_800ExtraBold",
-            color: "#1D1A27",
+            color: "#FFFFFF",
             letterSpacing: -0.5,
           }}
         >
@@ -1062,8 +1058,8 @@ function FeedTab() {
               height: 40,
               borderRadius: 100,
               borderWidth: 1,
-              borderColor: "#E2E2EA",
-              backgroundColor: "#F8F7FC95",
+              borderColor: "rgba(255, 255, 255, 0.14)",
+              backgroundColor: "rgba(22, 24, 28, 0.80)",
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -1072,7 +1068,7 @@ function FeedTab() {
               setTimeout(() => inputRef.current?.focus(), 100);
             }}
           >
-            <IconPlus size={20} color="#1D1A27" strokeWidth={1.8} />
+            <IconPlus size={20} color="#E7E9EA" strokeWidth={1.8} />
           </TouchableOpacity>
           <TouchableOpacity
             style={{
@@ -1080,14 +1076,14 @@ function FeedTab() {
               height: 40,
               borderRadius: 100,
               borderWidth: 1,
-              borderColor: "#E2E2EA",
-              backgroundColor: "#F8F7FC95",
+              borderColor: "rgba(255, 255, 255, 0.14)",
+              backgroundColor: "rgba(22, 24, 28, 0.80)",
               alignItems: "center",
               justifyContent: "center",
             }}
             onPress={() => router.push("/(root)/notifications")}
           >
-            <IconBell size={20} color="#1D1A27" strokeWidth={1.8} />
+            <IconBell size={20} color="#E7E9EA" strokeWidth={1.8} />
             {unreadCount > 0 && (
               <View
                 style={{
@@ -1097,9 +1093,9 @@ function FeedTab() {
                   width: 8,
                   height: 8,
                   borderRadius: 4,
-                  backgroundColor: "#EF4444",
+                  backgroundColor: "#F4212E",
                   borderWidth: 1,
-                  borderColor: "#F3F4F6",
+                  borderColor: "#16181C",
                 }}
               />
             )}
@@ -1140,7 +1136,7 @@ function FeedTab() {
               style={{
                 textAlign: "center",
                 fontSize: 15,
-                color: "#9CA3AF",
+                color: "#71767B",
                 lineHeight: 22,
               }}
             >
@@ -1154,7 +1150,11 @@ function FeedTab() {
             keyExtractor={(item: any) => item.id}
             showsVerticalScrollIndicator={false}
             refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                tintColor="#EFF3F4"
+              />
             }
             contentContainerStyle={{ paddingBottom: 40 }}
             renderItem={({ item: post }: { item: any }) => (
@@ -1171,13 +1171,13 @@ function FeedTab() {
             ListFooterComponent={
               loadingMore ? (
                 <View style={{ paddingVertical: 24, alignItems: "center" }}>
-                  <ActivityIndicator color="#4C36F5" />
+                  <ActivityIndicator color="#7C6AFF" />
                 </View>
               ) : hasMore ? null : (
                 <Text
                   style={{
                     textAlign: "center",
-                    color: "#9CA3AF",
+                    color: "#71767B",
                     fontSize: 12,
                     paddingVertical: 16,
                   }}
@@ -1194,17 +1194,11 @@ function FeedTab() {
       {isComposing && (
         <View
           style={{
-            // backgroundColor: "#FFFFFF",
-            borderTopWidth: 0.7,
-            borderTopColor: "#F3F4F6",
+            borderTopWidth: 1,
+            borderTopColor: "#2F3336",
+            backgroundColor: "rgba(10, 10, 12, 0.92)",
             paddingHorizontal: 12,
             paddingVertical: 12,
-            // shadowColor: "#000",
-            // shadowOffset: { width: 0, height: -2 },
-            // shadowOpacity: 0.05,
-            // shadowRadius: 6,
-            // elevation: 4,
-            // marginTop: 10,
           }}
         >
           {imageUri && (
@@ -1225,7 +1219,9 @@ function FeedTab() {
                   position: "absolute",
                   top: -8,
                   right: -8,
-                  backgroundColor: "#000000ff",
+                  backgroundColor: "#16181C",
+                  borderWidth: 1,
+                  borderColor: "#2F3336",
                   borderRadius: 12,
                   width: 34,
                   height: 34,
@@ -1241,10 +1237,10 @@ function FeedTab() {
             style={{
               flexDirection: "row",
               alignItems: "center",
-              backgroundColor: "#F9FAFB",
+              backgroundColor: "#16181C",
               borderRadius: 24,
               borderWidth: 1,
-              borderColor: "#E5E7EB",
+              borderColor: "#2F3336",
               paddingHorizontal: 6,
               paddingVertical: 4,
               minHeight: 48,
@@ -1256,25 +1252,27 @@ function FeedTab() {
                 width: 36,
                 height: 36,
                 borderRadius: 18,
-                backgroundColor: "#000000",
+                backgroundColor: "#202327",
+                borderWidth: 1,
+                borderColor: "#2F3336",
                 justifyContent: "center",
                 alignItems: "center",
                 marginRight: 8,
               }}
             >
-              <IconPlusFilled size={18} color="#FFFFFF" />
+              <IconPlusFilled size={18} color="#EFF3F4" />
             </TouchableOpacity>
 
             <TextInput
               ref={inputRef}
               placeholder="Type a message..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#71767B"
               value={inputText}
               onChangeText={setInputText}
               style={{
                 flex: 1,
                 fontSize: 15,
-                color: "#1D1A27",
+                color: "#E7E9EA",
                 paddingVertical: 8,
               }}
             />
@@ -1287,7 +1285,7 @@ function FeedTab() {
                 height: 36,
                 borderRadius: 18,
                 backgroundColor:
-                  inputText.trim() || imageUri ? "#1D1A27" : "#E5E7EB",
+                  inputText.trim() || imageUri ? "#EFF3F4" : "#2F3336",
                 justifyContent: "center",
                 alignItems: "center",
                 marginLeft: 8,
@@ -1296,13 +1294,13 @@ function FeedTab() {
               {uploading ? (
                 <ActivityIndicator
                   size="small"
-                  color={inputText.trim() || imageUri ? "#FFFFFF" : "#9CA3AF"}
+                  color={inputText.trim() || imageUri ? "#0F1419" : "#71767B"}
                 />
               ) : (
                 <IconArrowNarrowUp
                   strokeWidth={2.5}
                   size={18}
-                  color={inputText.trim() || imageUri ? "#FFFFFF" : "#9CA3AF"}
+                  color={inputText.trim() || imageUri ? "#0F1419" : "#71767B"}
                 />
               )}
             </TouchableOpacity>
@@ -1321,11 +1319,11 @@ export default function ExploreScreen() {
   }, []);
   return (
     <SwipeTabWrapper tabIndex={2}>
-      <StatusBar style="dark" />
-      <View style={{ flex: 1 }}>
+      <StatusBar style="light" />
+      <View style={{ flex: 1, backgroundColor: "#000000" }}>
         <LinearGradient
-          colors={["#DDDCEA", "#FFFFFF99"]}
-          locations={[0, 0.2]}
+          colors={["rgba(29, 155, 240, 0.12)", "rgba(124, 106, 255, 0.08)", "#000000"]}
+          locations={[0, 0.15, 0.35]}
           style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
         />
         <SafeAreaView

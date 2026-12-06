@@ -118,7 +118,7 @@ export function SkeletonCard({ style }: SkeletonCardProps) {
 
 const styles = StyleSheet.create({
   base: {
-    backgroundColor: "#E4E4EC",
+    backgroundColor: "#1D1F23",
     borderRadius: 8,
     overflow: "hidden",
   },
@@ -133,9 +133,9 @@ const styles = StyleSheet.create({
   card: {
     gap: 14,
     padding: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(22, 24, 28, 0.72)",
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#F0F0F5",
+    borderColor: "rgba(255, 255, 255, 0.10)",
   },
 });

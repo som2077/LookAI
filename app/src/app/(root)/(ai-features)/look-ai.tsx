@@ -34,32 +34,32 @@ const OUTFIT_DATA = [
     label: "Top",
     name: "White Linen Shirt",
     icon: IconShirt,
-    color: "#4C4B5E",
-    bgColor: "#F4F4F6",
+    color: "#E7E9EA",
+    bgColor: "#202327",
   },
   {
     id: "bottom",
     label: "Bottom",
     name: "Navy Cotton Trousers",
     icon: TrousersIcon,
-    color: "#3B82F6",
-    bgColor: "#EFF6FF",
+    color: "#60A5FA",
+    bgColor: "rgba(59,130,246,0.16)",
   },
   {
     id: "shoes",
     label: "Shoes",
     name: "Tan Loafers",
     icon: IconShoe,
-    color: "#D97706",
-    bgColor: "#FFFBEB",
+    color: "#FBBF24",
+    bgColor: "rgba(245,158,11,0.16)",
   },
   {
     id: "accessory",
     label: "Accessory",
     name: "Silver Watch",
     icon: IconDeviceWatch,
-    color: "#1D1A27",
-    bgColor: "#F4F4F6",
+    color: "#A78BFA",
+    bgColor: "rgba(124,106,255,0.16)",
   },
 ];
 
@@ -67,33 +67,26 @@ export default function LookAIScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView className="flex-1 bg-[#FAFAFC]" edges={["top"]}>
-      <StatusBar style="dark" />
+    <SafeAreaView className="flex-1 bg-black" edges={["top"]}>
+      <StatusBar style="light" />
 
       {/* Header */}
-      <View className="flex-row items-center justify-between px-6 py-4 bg-[#FAFAFC] z-10">
+      <View className="flex-row items-center justify-between px-6 py-4 bg-black z-10">
         <TouchableOpacity
           onPress={() => router.back()}
           activeOpacity={0.7}
-          className="w-11 h-11 rounded-full bg-white items-center justify-center border border-[#E9EBF8]"
-          style={{
-            shadowColor: "#000",
-            shadowOpacity: 0.03,
-            shadowRadius: 10,
-            shadowOffset: { width: 0, height: 2 },
-            elevation: 1,
-          }}
+          className="w-11 h-11 rounded-full bg-[#16181C] items-center justify-center border border-[#2F3336]"
         >
-          <IconChevronLeft size={22} color="#1D1A27" />
+          <IconChevronLeft size={22} color="#E7E9EA" />
         </TouchableOpacity>
 
         <View className="flex-row items-center justify-center gap-1.5 absolute left-0 right-0 -z-10">
-          <IconSparkles size={20} color="#9333EA" fill="#9333EA" />
+          <IconSparkles size={20} color="#A78BFA" fill="#A78BFA" />
           <Text
             style={{
               fontFamily: "TikTokSans16pt-Bold",
               fontSize: 20,
-              color: "#1D1A27",
+              color: "#FFFFFF",
             }}
           >
             LookAI
@@ -111,17 +104,10 @@ export default function LookAIScreen() {
         {/* Weather Card */}
         <Animated.View
           entering={FadeInDown.duration(500).springify()}
-          className="rounded-[32px] overflow-hidden border border-[#E9EBF8]"
-          style={{
-            shadowColor: "#000",
-            shadowOpacity: 0.04,
-            shadowRadius: 24,
-            shadowOffset: { width: 0, height: 12 },
-            elevation: 2,
-          }}
+          className="rounded-[32px] overflow-hidden border border-[#2F3336]"
         >
           <LinearGradient
-            colors={["#FFFFFF", "#F4F6FB"]}
+            colors={["#1C1F26", "#16181C"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             className="p-6"
@@ -132,7 +118,7 @@ export default function LookAIScreen() {
                   style={{
                     fontFamily: "TikTokSans16pt-Medium",
                     fontSize: 13,
-                    color: "#8E8D98",
+                    color: "#8B98A5",
                     letterSpacing: 0.5,
                   }}
                 >
@@ -142,7 +128,7 @@ export default function LookAIScreen() {
                   style={{
                     fontFamily: "TikTokSans16pt-Bold",
                     fontSize: 56,
-                    color: "#1D1A27",
+                    color: "#FFFFFF",
                     marginTop: 4,
                   }}
                 >
@@ -152,7 +138,7 @@ export default function LookAIScreen() {
                   style={{
                     fontFamily: "TikTokSans16pt-Bold",
                     fontSize: 16,
-                    color: "#1D1A27",
+                    color: "#E7E9EA",
                     marginTop: 2,
                   }}
                 >
@@ -168,29 +154,29 @@ export default function LookAIScreen() {
             </View>
 
             <View className="flex-row gap-3 mt-8">
-              <View className="bg-white/80 rounded-full px-4 py-2.5 flex-row items-center gap-2 border border-[#E9EBF8]">
+              <View className="bg-[#202327] rounded-full px-4 py-2.5 flex-row items-center gap-2 border border-[#2F3336]">
                 <IconDroplets size={16} color="#3B82F6" />
                 <Text
                   style={{
                     fontFamily: "TikTokSans16pt-Bold",
                     fontSize: 12,
-                    color: "#1D1A27",
+                    color: "#E7E9EA",
                   }}
                 >
                   Humidity 40%
                 </Text>
               </View>
 
-              <View className="bg-white/80 rounded-full px-4 py-2.5 flex-row items-center gap-2 border border-[#E9EBF8]">
-                <IconWind size={16} color="#6B7280" />
+              <View className="bg-[#202327] rounded-full px-4 py-2.5 flex-row items-center gap-2 border border-[#2F3336]">
+                <IconWind size={16} color="#8B98A5" />
                 <Text
                   style={{
                     fontFamily: "TikTokSans16pt-Bold",
                     fontSize: 12,
-                    color: "#1D1A27",
+                    color: "#E7E9EA",
                   }}
                 >
-                  IconWind 12km/h
+                  Wind 12km/h
                 </Text>
               </View>
             </View>
@@ -201,29 +187,22 @@ export default function LookAIScreen() {
         <Animated.View
           entering={FadeInDown.delay(100).duration(500).springify()}
           className="mt-6 rounded-[24px] overflow-hidden"
-          style={{
-            shadowColor: "#9333EA",
-            shadowOpacity: 0.08,
-            shadowRadius: 16,
-            shadowOffset: { width: 0, height: 6 },
-            elevation: 3,
-          }}
         >
           <LinearGradient
-            colors={["#FAF5FF", "#F3E8FF"]}
+            colors={["rgba(124,106,255,0.18)", "rgba(124,106,255,0.08)"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            className="p-5 border border-[#E9D5FF] rounded-[24px]"
+            className="p-5 border border-[rgba(124,106,255,0.32)] rounded-[24px]"
           >
             <View className="flex-row items-start gap-3">
-              <View className="w-8 h-8 rounded-full bg-[#9333EA] items-center justify-center mt-1">
+              <View className="w-8 h-8 rounded-full bg-[#7C6AFF] items-center justify-center mt-1">
                 <IconSparkles size={14} color="#FFFFFF" fill="#FFFFFF" />
               </View>
               <Text
                 style={{
                   fontFamily: "TikTokSans16pt-Medium",
                   fontSize: 14,
-                  color: "#4C4B5E",
+                  color: "#E7E9EA",
                   lineHeight: 22,
                   flex: 1,
                 }}
@@ -242,7 +221,7 @@ export default function LookAIScreen() {
           style={{
             fontFamily: "TikTokSans16pt-Bold",
             fontSize: 20,
-            color: "#1D1A27",
+            color: "#FFFFFF",
             marginTop: 32,
           }}
           className="mb-4"
@@ -261,14 +240,7 @@ export default function LookAIScreen() {
             >
               <TouchableOpacity
                 activeOpacity={0.8}
-                className="bg-white border border-[#E9EBF8] rounded-[24px] p-4 flex-row items-center"
-                style={{
-                  shadowColor: "#000",
-                  shadowOpacity: 0.02,
-                  shadowRadius: 10,
-                  shadowOffset: { width: 0, height: 4 },
-                  elevation: 1,
-                }}
+                className="bg-[#16181C] border border-[#2F3336] rounded-[24px] p-4 flex-row items-center"
               >
                 <View
                   className="w-14 h-14 rounded-[18px] items-center justify-center mr-4"
@@ -281,7 +253,7 @@ export default function LookAIScreen() {
                     style={{
                       fontFamily: "TikTokSans16pt-Bold",
                       fontSize: 12,
-                      color: "#8E8D98",
+                      color: "#71767B",
                       textTransform: "uppercase",
                       letterSpacing: 0.5,
                       marginBottom: 2,
@@ -293,7 +265,7 @@ export default function LookAIScreen() {
                     style={{
                       fontFamily: "TikTokSans16pt-Bold",
                       fontSize: 16,
-                      color: "#1D1A27",
+                      color: "#FFFFFF",
                     }}
                   >
                     {item.name}
@@ -301,7 +273,7 @@ export default function LookAIScreen() {
                 </View>
 
                 {/* Simulated checkbox circle */}
-                <View className="w-6 h-6 rounded-full border-2 border-[#E9EBF8] mr-2" />
+                <View className="w-6 h-6 rounded-full border-2 border-[#2F3336] mr-2" />
               </TouchableOpacity>
             </Animated.View>
           ))}

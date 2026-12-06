@@ -58,35 +58,35 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#1D1A27",
+    color: "#E7E9EA",
     marginBottom: 10,
   },
   row: {
     flexDirection: "row",
   },
   chip: {
-    backgroundColor: "#EEF2FF",
+    backgroundColor: "rgba(124,106,255,0.14)",
     borderRadius: 24,
     paddingHorizontal: 14,
     paddingVertical: 10,
     marginRight: 8,
-    borderWidth: 1.5,
-    borderColor: "#C7D2FE",
+    borderWidth: 1,
+    borderColor: "rgba(124,106,255,0.35)",
   },
   chipPressed: {
-    backgroundColor: "#4F46E5",
-    borderColor: "#4F46E5",
+    backgroundColor: "#7C6AFF",
+    borderColor: "#7C6AFF",
   },
   chipDisabled: {
-    backgroundColor: "#F3F4F6",
-    borderColor: "#E5E7EB",
+    backgroundColor: "#16181C",
+    borderColor: "#2F3336",
   },
   chipText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#4F46E5",
+    color: "#A78BFA",
   },
   chipTextDisabled: {
-    color: "#9CA3AF",
+    color: "#71767B",
   },
 });

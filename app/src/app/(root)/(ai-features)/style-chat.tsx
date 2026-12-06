@@ -971,10 +971,10 @@ const errorStyles = StyleSheet.create({
     marginTop: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: 'rgba(245,158,11,0.14)',
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#FCD34D',
+    borderColor: 'rgba(245,158,11,0.35)',
   },
   row: {
     flexDirection: 'row',
@@ -985,17 +985,17 @@ const errorStyles = StyleSheet.create({
   text: {
     flex: 1,
     fontSize: 12,
-    color: '#92400E',
+    color: '#FBBF24',
   },
   retryBtn: {
-    backgroundColor: '#92400E',
+    backgroundColor: '#F59E0B',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,
   },
   retryText: {
-    color: '#FFFFFF',
+    color: '#0F1419',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 });

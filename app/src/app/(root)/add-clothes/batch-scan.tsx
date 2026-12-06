@@ -186,13 +186,13 @@ export default function BatchScanScreen() {
   };
 
   if (items.length === 0) {
-    return <View style={{ flex: 1, backgroundColor: "#FFFFFF" }} />;
+    return <View style={{ flex: 1, backgroundColor: "#000000" }} />;
   }
 
   const renderHeader = () => (
     <View style={styles.header}>
       <Pressable onPress={() => router.back()} style={styles.iconBtn}>
-        <IconArrowLeft size={24} color="#111827" />
+        <IconArrowLeft size={24} color="#E7E9EA" />
       </Pressable>
 
       <View style={{ flex: 1, alignItems: "center", marginLeft: 65 }}>
@@ -223,7 +223,7 @@ export default function BatchScanScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       {renderHeader()}
       {viewMode === "detail" ? (
         <DetailView
@@ -265,7 +265,7 @@ export default function BatchScanScreen() {
             disabled={saving || selectedIds.length === 0}
           >
             {saving ? (
-              <ActivityIndicator color="#111827" />
+              <ActivityIndicator color="#0F1419" />
             ) : (
               <Text style={styles.saveBtnText}>Add to Closet</Text>
             )}
@@ -321,9 +321,9 @@ function DetailView({
       <View style={styles.actionRow}>
         <Pressable onPress={onSelectAll} style={styles.selectAllBtn}>
           {allSelected ? (
-            <IconSquareCheck size={24} color="#000000" />
+            <IconSquareCheck size={24} color="#EFF3F4" />
           ) : (
-            <IconSquare size={24} color="#D1D5DB" />
+            <IconSquare size={24} color="#536471" />
           )}
           <Text style={styles.selectAllText}>Select all</Text>
         </Pressable>
@@ -342,9 +342,9 @@ function DetailView({
                 style={styles.checkbox}
               >
                 {isSelected ? (
-                  <IconSquareCheck size={24} color="#000000" />
+                  <IconSquareCheck size={24} color="#EFF3F4" />
                 ) : (
-                  <IconSquare size={24} color="#D1D5DB" />
+                  <IconSquare size={24} color="#536471" />
                 )}
               </Pressable>
 
@@ -369,7 +369,7 @@ function DetailView({
                   </View>
                   <View style={styles.itemDetails}>
                     <View style={styles.categoryBadge}>
-                      <IconShirt size={12} color="#111827" />
+                      <IconShirt size={12} color="#E7E9EA" />
                       <Text style={styles.categoryText}>
                         {item.data?.category}
                       </Text>
@@ -413,7 +413,7 @@ const SimpleViewSlide = React.memo(function SimpleViewSlide({
         {item.status === "loading" ? (
           <View style={{ marginTop: 40, alignItems: "center" }}>
             <ActivityIndicator size="large" color="#7C6AFF" />
-            <Text style={{ color: "#6B7280", marginTop: 16 }}>
+            <Text style={{ color: "#8B98A5", marginTop: 16 }}>
               Analyzing...
             </Text>
           </View>
@@ -623,7 +623,7 @@ function SimpleView({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#000000",
   },
   header: {
     flexDirection: "row",
@@ -636,7 +636,7 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   toggleContainer: {
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#16181C",
     borderRadius: 8,
     padding: 6,
   },
@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   toggleText: {
-    color: "#111827",
+    color: "#E7E9EA",
     fontWeight: "600",
     fontSize: 14,
   },
@@ -658,7 +658,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
+    borderBottomColor: "#2F3336",
   },
   selectAllBtn: {
     flexDirection: "row",
@@ -667,12 +667,12 @@ const styles = StyleSheet.create({
     marginLeft: 5,
   },
   selectAllText: {
-    color: "#111827",
+    color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "600",
   },
   deleteText: {
-    color: "#EF4444",
+    color: "#F4212E",
     fontSize: 14,
     fontWeight: "600",
     marginRight: 10,
@@ -683,7 +683,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
+    borderBottomColor: "#2F3336",
     gap: 16,
   },
   checkbox: {
@@ -698,7 +698,7 @@ const styles = StyleSheet.create({
   skeletonImage: {
     width: 60,
     height: 80,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#16181C",
     borderRadius: 8,
   },
   skeletonDetails: {
@@ -708,13 +708,13 @@ const styles = StyleSheet.create({
   skeletonLine1: {
     height: 16,
     width: "80%",
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#202327",
     borderRadius: 4,
   },
   skeletonLine2: {
     height: 16,
     width: "50%",
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#202327",
     borderRadius: 4,
   },
   errorRow: {
@@ -734,7 +734,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 80,
     borderRadius: 8,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#16181C",
   },
   badgeIcon: {
     position: "absolute",
@@ -751,7 +751,7 @@ const styles = StyleSheet.create({
   categoryBadge: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#202327",
     alignSelf: "flex-start",
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -759,17 +759,17 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   categoryText: {
-    color: "#111827",
+    color: "#E7E9EA",
     fontSize: 10,
     fontWeight: "600",
   },
   itemTitle: {
-    color: "#111827",
+    color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "600",
   },
   itemSeason: {
-    color: "#6B7280",
+    color: "#8B98A5",
     fontSize: 12,
   },
   carouselHeader: {
@@ -777,20 +777,24 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   carouselPill: {
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
   },
   carouselText: {
-    color: "#111827",
+    color: "#E7E9EA",
     fontSize: 12,
     fontWeight: "600",
   },
   carouselImageContainer: {
     alignItems: "center",
     position: "relative",
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     borderRadius: 24,
     padding: 20,
     marginBottom: 32,
@@ -807,15 +811,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#202327",
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#2F3336",
   },
   carouselBtnText: {
-    color: "#111827",
+    color: "#E7E9EA",
     fontSize: 12,
     fontWeight: "500",
   },
@@ -828,7 +832,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   formLabel: {
-    color: "#6B7280",
+    color: "#8B98A5",
     fontSize: 14,
   },
   formValueContainer: {
@@ -840,7 +844,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   formValue: {
-    color: "#111827",
+    color: "#FFFFFF",
     fontSize: 14,
     fontWeight: "500",
     flexShrink: 1,
@@ -851,25 +855,25 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#2F3336",
   },
   bottomBar: {
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 12,
     borderTopWidth: 1,
-    borderTopColor: "#E5E7EB",
-    backgroundColor: "#FFFFFF",
+    borderTopColor: "#2F3336",
+    backgroundColor: "#000000",
   },
   saveBtn: {
-    backgroundColor: "#111827",
+    backgroundColor: "#EFF3F4",
     paddingVertical: 16,
     borderRadius: 999,
     alignItems: "center",
   },
   saveBtnText: {
-    color: "#FFFFFF",
+    color: "#0F1419",
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "700",
   },
 });

@@ -59,7 +59,7 @@ export default function StylistChatScreen() {
 
   return (
     <AssistantRuntimeProvider runtime={runtime}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <StylistThread runtime={runtime} />
       <WardrobeSearchTool />
       <ScheduleEventTool />

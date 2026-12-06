@@ -40,21 +40,21 @@ export function EmptyState({
           width: 88,
           height: 88,
           borderRadius: 44,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: "rgba(22, 24, 28, 0.80)",
           alignItems: "center",
           justifyContent: "center",
           marginBottom: 20,
-          borderWidth: 0.5,
-          borderColor: "#E9EBF8",
+          borderWidth: 1,
+          borderColor: "rgba(255, 255, 255, 0.12)",
         }}
       >
-        <Icon size={36} color="#000000" strokeWidth={1.2} />
+        <Icon size={36} color="#E7E9EA" strokeWidth={1.2} />
       </View>
       <Text
         style={{
           fontSize: 18,
           fontWeight: "700",
-          color: "#1D1A27",
+          color: "#E7E9EA",
           marginBottom: 8,
           textAlign: "center",
         }}
@@ -65,7 +65,7 @@ export function EmptyState({
         <Text
           style={{
             fontSize: 13,
-            color: "#00000090",
+            color: "#71767B",
             textAlign: "center",
             lineHeight: 20,
             marginBottom: onCta ? 15 : 0,
@@ -78,7 +78,7 @@ export function EmptyState({
         <Pressable
           onPress={onCta}
           style={({ pressed }) => ({
-            backgroundColor: "#1D1A27",
+            backgroundColor: "#EFF3F4",
             borderRadius: 26,
             paddingHorizontal: 28,
             paddingVertical: 14,
@@ -88,7 +88,7 @@ export function EmptyState({
             opacity: pressed ? 0.85 : 1,
           })}
         >
-          <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "700" }}>
+          <Text style={{ color: "#0F1419", fontSize: 14, fontWeight: "700" }}>
             {ctaTitle}
           </Text>
         </Pressable>

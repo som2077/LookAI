@@ -13,11 +13,11 @@ export type BadgeVariant =
   | "neutral";
 
 const COLOR_MAP: Record<BadgeVariant, { bg: string; fg: string }> = {
-  pending: { bg: "#F3F4F6", fg: colors.statusPending },
-  running: { bg: "#EEF2FF", fg: colors.statusRunning },
-  completed: { bg: "#ECFDF5", fg: colors.statusDone },
-  error: { bg: "#FEF2F2", fg: colors.statusError },
-  neutral: { bg: colors.surface, fg: colors.textMuted },
+  pending: { bg: "rgba(113,118,123,0.16)", fg: colors.statusPending },
+  running: { bg: "rgba(29,155,240,0.16)", fg: colors.statusRunning },
+  completed: { bg: "rgba(0,186,124,0.16)", fg: colors.statusDone },
+  error: { bg: "rgba(244,33,46,0.16)", fg: colors.statusError },
+  neutral: { bg: colors.surfaceMuted, fg: colors.textMuted },
 };
 
 export interface BadgeProps {

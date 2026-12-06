@@ -1,5 +1,5 @@
+import { BrandLogo } from "@/shared/ui/BrandLogo";
 import * as Calendar from "expo-calendar";
-import { Image as ExpoImage } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useEffect, useState } from "react";
 import { Text, View } from "react-native";
@@ -86,7 +86,7 @@ export function UpcomingEvents({
         style={{
           fontSize: 18,
           fontWeight: "700",
-          color: "#1D1A27",
+          color: "#E7E9EA",
           marginBottom: 10,
           marginLeft: 10,
         }}
@@ -97,18 +97,18 @@ export function UpcomingEvents({
         <View key={event.id} style={{ marginBottom: 8 }}>
           <View
             style={{
-              backgroundColor: "#FFFFFF",
+              backgroundColor: "rgba(22, 24, 28, 0.80)",
               padding: 16,
               borderRadius: 16,
               borderWidth: 1,
-              borderColor: "#E2E2EA",
+              borderColor: "rgba(255, 255, 255, 0.12)",
             }}
           >
             <Text
               style={{
                 fontSize: 15,
                 fontWeight: "700",
-                color: "#1D1A27",
+                color: "#E7E9EA",
               }}
             >
               {event.title}
@@ -116,7 +116,7 @@ export function UpcomingEvents({
             <Text
               style={{
                 fontSize: 12,
-                color: "#5A5A6A",
+                color: "#71767B",
                 marginTop: 4,
                 fontWeight: "500",
               }}
@@ -134,7 +134,7 @@ export function UpcomingEvents({
           {/* AI Suggestion Box */}
           {showAISuggestion && idx === 0 && (
             <LinearGradient
-              colors={["#F8F7FF", "#EAE8FF"]}
+              colors={["rgba(124, 106, 255, 0.14)", "rgba(22, 24, 28, 0.88)"]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={{
@@ -147,7 +147,7 @@ export function UpcomingEvents({
                 borderBottomRightRadius: 16,
                 borderWidth: 1,
                 borderTopWidth: 0,
-                borderColor: "#EAE8FF",
+                borderColor: "rgba(124, 106, 255, 0.28)",
                 zIndex: -1,
               }}
             >
@@ -155,20 +155,15 @@ export function UpcomingEvents({
                 style={{
                   flexDirection: "row",
                   alignItems: "center",
-                  marginTop: -9,
-                  marginLeft: -9,
+                  marginBottom: 6,
                 }}
               >
-                <ExpoImage
-                  source={require("@/assets/images/getStartedLogo.png")}
-                  style={{ width: 70, height: 30 }}
-                  contentFit="contain"
-                />
+                <BrandLogo size="sm" />
               </View>
               <Text
                 style={{
                   fontSize: 12,
-                  color: "#4A5568",
+                  color: "#8B98A5",
                   lineHeight: 18,
                   fontWeight: "500",
                 }}

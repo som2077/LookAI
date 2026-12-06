@@ -1,7 +1,9 @@
 import { completeOAuthFromUrl } from "@/shared/auth/oauth";
 import { supabase } from "@/shared/supabase/client";
+import { BrandLogo } from "@/shared/ui/BrandLogo";
 import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
+import { StatusBar } from "expo-status-bar";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import React, { useEffect, useRef, useState } from "react";
@@ -149,16 +151,13 @@ export default function SignIn() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#ffff]" edges={["top", "bottom"]}>
+    <SafeAreaView className="flex-1 bg-black" edges={["top", "bottom"]}>
+      <StatusBar style="light" />
       <View className="flex-1 px-5 pb-10">
         {/* ── Header ── */}
         <View className="items-center mt-5 mb-5">
-          <Image
-            source={require("@/assets/images/getStartedLogo.png")}
-            style={{ width: 150, height: 60 }}
-            resizeMode="contain"
-          />
-          <Text className="text-[#374151] font-medium text-[16px] mt-2 text-center">
+          <BrandLogo size="md" />
+          <Text className="text-[#8B98A5] font-medium text-[16px] mt-2 text-center">
             Welcome to your AI stylist
           </Text>
         </View>
@@ -228,14 +227,14 @@ export default function SignIn() {
                   >
                     <Animated.View style={animatedStyle}>
                       <LinearGradient
-                        colors={["#000000ff", "#864646ff", "#e71caaff", "#161618ff"]}
+                        colors={["#FFFFFF", "#A78BFA", "#1D9BF0", "#E7E9EA"]}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 0 }}
                         style={{ flex: 1 }}
                       />
                     </Animated.View>
                   </MaskedView>
-                  <Text className="mt-2 text-center text-[15px] font-semibold text-[#1D1A27] leading-[20px] px-6">
+                  <Text className="mt-2 text-center text-[15px] font-semibold text-[#8B98A5] leading-[20px] px-6">
                     {item.desc}
                   </Text>
                 </View>
@@ -249,7 +248,7 @@ export default function SignIn() {
               <TouchableOpacity
                 key={i}
                 onPress={() => carouselRef.current?.scrollTo({ index: i, animated: true })}
-                className={`h-2 rounded-full ${activeIndex === i ? "w-6 bg-[#000000]" : "w-2 bg-[#D8D6DD]"
+                className={`h-2 rounded-full ${activeIndex === i ? "w-6 bg-[#EFF3F4]" : "w-2 bg-[#2F3336]"
                   }`}
                 style={{
                   marginHorizontal: 4, // for space-x-2 fallback
@@ -271,10 +270,10 @@ export default function SignIn() {
           <TouchableOpacity
             onPress={onGooglePress}
             disabled={isLoading}
-            className="flex-row items-center justify-center rounded-2xl border border-[#D8D6DD] bg-white py-5"
+            className="flex-row items-center justify-center rounded-full bg-[#EFF3F4] py-5"
           >
             {isLoading ? (
-              <ActivityIndicator color="#2563EB" />
+              <ActivityIndicator color="#0F1419" />
             ) : (
               <>
                 <Image
@@ -282,7 +281,7 @@ export default function SignIn() {
                   className="mr-2 h-5 w-5"
                   resizeMode="contain"
                 />
-                <Text className="text-base font-semibold text-[#1D1A27] ">
+                <Text className="text-base font-bold text-[#0F1419]">
                   Continue with Google
                 </Text>
               </>
@@ -290,13 +289,13 @@ export default function SignIn() {
           </TouchableOpacity>
 
           {/* Terms */}
-          <Text className="mt-2 px-5 text-center text-[11px] leading-5 font-medium text-[#1b1b1b]">
+          <Text className="mt-2 px-5 text-center text-[11px] leading-5 font-medium text-[#8B98A5]">
             By continuing, you accept our{" "}
-            <Text className="font-bold text-[#1D1A27] underline">
+            <Text className="font-bold text-white underline">
               Terms of conditions
             </Text>{" "}
             and acknowledge our{" "}
-            <Text className="font-bold text-[#1D1A27] underline">
+            <Text className="font-bold text-white underline">
               Privacy Policy
             </Text>
             . You can tap them to view details.

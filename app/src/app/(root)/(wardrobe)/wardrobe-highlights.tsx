@@ -284,9 +284,9 @@ const RANGE_DATA: Record<
 
 const CATEGORIES_PROGRESS = [
   { name: "Outerwear", percentage: 45, count: 6, color: "#CD7C46" },
-  { name: "Bottoms", percentage: 32, count: 8, color: "#1D1A27" },
-  { name: "Dresses", percentage: 18, count: 4, color: "#1D9E75" },
-  { name: "Footwear", percentage: 5, count: 2, color: "#9B9BAF" },
+  { name: "Bottoms", percentage: 32, count: 8, color: "#1D9BF0" },
+  { name: "Dresses", percentage: 18, count: 4, color: "#00BA7C" },
+  { name: "Footwear", percentage: 5, count: 2, color: "#A78BFA" },
 ];
 
 export default function WardrobeHighlightsScreen() {
@@ -335,10 +335,10 @@ export default function WardrobeHighlightsScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: "#FFFFFF" }}
+      style={{ flex: 1, backgroundColor: "#000000" }}
       edges={["top"]}
     >
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
 
       {/* Header */}
       <View
@@ -357,12 +357,14 @@ export default function WardrobeHighlightsScreen() {
             width: 40,
             height: 40,
             borderRadius: 20,
-            backgroundColor: "#F4F4F6",
+            backgroundColor: "rgba(22, 24, 28, 0.80)",
+            borderWidth: 1,
+            borderColor: "rgba(255, 255, 255, 0.14)",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <IconArrowLeft size={20} color="#1D1A27" />
+          <IconArrowLeft size={20} color="#E7E9EA" />
         </Pressable>
 
         <View style={{ flex: 1 }}>
@@ -370,7 +372,7 @@ export default function WardrobeHighlightsScreen() {
             style={{
               fontSize: 20,
               fontFamily: "TikTokSans16pt-Bold",
-              color: "#1D1A27",
+              color: "#FFFFFF",
             }}
           >
             Wardrobe Highlights
@@ -379,7 +381,7 @@ export default function WardrobeHighlightsScreen() {
             style={{
               fontSize: 11,
               fontFamily: "TikTokSans16pt-Medium",
-              color: "#9B9BAF",
+              color: "#71767B",
               marginTop: 1,
             }}
           >
@@ -395,14 +397,7 @@ export default function WardrobeHighlightsScreen() {
       >
         {/* Dynamic Bezier Curve Highlights Card */}
         <View
-          className="bg-white rounded-[24px] border border-[#E9EBF8] px-5 pt-5 pb-4 mx-5 mb-6"
-          style={{
-            shadowColor: "#000000",
-            shadowOpacity: 0.02,
-            shadowRadius: 10,
-            shadowOffset: { width: 0, height: 4 },
-            elevation: 1,
-          }}
+          className="bg-[#16181C]/85 rounded-[24px] border border-white/15 px-5 pt-5 pb-4 mx-5 mb-6"
         >
           {/* Metadata Block */}
           <View className="mb-2">
@@ -410,7 +405,7 @@ export default function WardrobeHighlightsScreen() {
               style={{
                 fontSize: 12,
                 fontFamily: "TikTokSans16pt-Medium",
-                color: "#7E7C8C",
+                color: "#71767B",
               }}
             >
               Wardrobe Utilization Rate
@@ -419,7 +414,7 @@ export default function WardrobeHighlightsScreen() {
               style={{
                 fontSize: 22,
                 fontFamily: "TikTokSans16pt-Bold",
-                color: "#1D1A27",
+                color: "#FFFFFF",
               }}
             >
               {activeData.growth}
@@ -455,7 +450,7 @@ export default function WardrobeHighlightsScreen() {
                 y1={95}
                 x2={x3}
                 y2={95}
-                stroke="#F0F0F2"
+                stroke="#2F3336"
                 strokeWidth={1}
                 strokeDasharray="4,4"
               />
@@ -464,7 +459,7 @@ export default function WardrobeHighlightsScreen() {
                 y1={65}
                 x2={x3}
                 y2={65}
-                stroke="#F0F0F2"
+                stroke="#2F3336"
                 strokeWidth={1}
                 strokeDasharray="4,4"
               />
@@ -473,7 +468,7 @@ export default function WardrobeHighlightsScreen() {
                 y1={30}
                 x2={x3}
                 y2={30}
-                stroke="#F0F0F2"
+                stroke="#2F3336"
                 strokeWidth={1}
                 strokeDasharray="4,4"
               />
@@ -484,7 +479,7 @@ export default function WardrobeHighlightsScreen() {
                 y1={yBaseline}
                 x2={x3}
                 y2={yBaseline}
-                stroke="#EBEBEB"
+                stroke="#2F3336"
                 strokeWidth={1}
               />
 
@@ -505,7 +500,7 @@ export default function WardrobeHighlightsScreen() {
                 cx={x0}
                 cy={y0}
                 r={4}
-                fill="#FFFFFF"
+                fill="#16181C"
                 stroke="#CD7C46"
                 strokeWidth={1.5}
               />
@@ -614,7 +609,7 @@ export default function WardrobeHighlightsScreen() {
           </View>
 
           {/* Time range tab selector (3 Days, 7 Days, 15 Days, 30 Days) */}
-          <View className="flex-row items-center justify-between bg-[#F4F5F9] rounded-full p-1 mt-3">
+          <View className="flex-row items-center justify-between bg-white/5 border border-white/10 rounded-full p-1 mt-3">
             {RANGES.map((range) => {
               const isActive = selectedRange === range;
               return (
@@ -625,15 +620,10 @@ export default function WardrobeHighlightsScreen() {
                   style={
                     isActive
                       ? {
-                          backgroundColor: "#FFFFFF",
+                          backgroundColor: "rgba(255, 255, 255, 0.14)",
                           borderRadius: 9999,
-                          shadowColor: "#000000",
-                          shadowOpacity: 0.05,
-                          shadowRadius: 3,
-                          shadowOffset: { width: 0, height: 1.5 },
-                          elevation: 2,
                           borderWidth: 0.5,
-                          borderColor: "#EBEBEB",
+                          borderColor: "rgba(255, 255, 255, 0.18)",
                         }
                       : {}
                   }
@@ -644,7 +634,7 @@ export default function WardrobeHighlightsScreen() {
                       fontFamily: isActive
                         ? "TikTokSans16pt-Bold"
                         : "TikTokSans16pt-Medium",
-                      color: isActive ? "#1D1A27" : "#7E7C8C",
+                      color: isActive ? "#FFFFFF" : "#71767B",
                     }}
                   >
                     {range}
@@ -661,14 +651,14 @@ export default function WardrobeHighlightsScreen() {
             style={{
               fontSize: 16,
               fontFamily: "TikTokSans16pt-Bold",
-              color: "#1D1A27",
+              color: "#E7E9EA",
               marginBottom: 12,
             }}
           >
             Utilization by Category
           </Text>
 
-          <View className="bg-white rounded-[20px] border border-[#E9EBF8] p-5">
+          <View className="bg-[#16181C]/85 rounded-[20px] border border-white/15 p-5">
             {CATEGORIES_PROGRESS.map((cat, i) => (
               <View
                 key={cat.name}
@@ -679,12 +669,12 @@ export default function WardrobeHighlightsScreen() {
               >
                 <View className="flex-row justify-between mb-1.5">
                   <View className="flex-row items-center gap-2">
-                    <IconShirt size={14} color="#7E7C8C" />
+                    <IconShirt size={14} color="#71767B" />
                     <Text
                       style={{
                         fontSize: 13,
                         fontFamily: "TikTokSans16pt-SemiBold",
-                        color: "#1D1A27",
+                        color: "#E7E9EA",
                       }}
                     >
                       {cat.name}
@@ -704,7 +694,7 @@ export default function WardrobeHighlightsScreen() {
                 <View
                   style={{
                     height: 6,
-                    backgroundColor: "#F0F0F4",
+                    backgroundColor: "#2F3336",
                     borderRadius: 3,
                     overflow: "hidden",
                   }}
@@ -729,7 +719,7 @@ export default function WardrobeHighlightsScreen() {
             style={{
               fontSize: 16,
               fontFamily: "TikTokSans16pt-Bold",
-              color: "#1D1A27",
+              color: "#E7E9EA",
               marginBottom: 12,
             }}
           >
@@ -739,14 +729,7 @@ export default function WardrobeHighlightsScreen() {
           {activeData.list.map((item) => (
             <View
               key={item.id}
-              className="bg-white rounded-[20px] border border-[#E9EBF8] p-4 mb-3 flex-row gap-4"
-              style={{
-                shadowColor: "#000000",
-                shadowOpacity: 0.02,
-                shadowRadius: 8,
-                shadowOffset: { width: 0, height: 2 },
-                elevation: 1,
-              }}
+              className="bg-[#16181C]/85 rounded-[20px] border border-white/15 p-4 mb-3 flex-row gap-4"
             >
               {/* Photo preview container */}
               <View
@@ -755,9 +738,9 @@ export default function WardrobeHighlightsScreen() {
                   height: 70,
                   borderRadius: 14,
                   borderWidth: 1,
-                  borderColor: "#E9EBF8",
+                  borderColor: "rgba(255, 255, 255, 0.12)",
                   overflow: "hidden",
-                  backgroundColor: "#F8F8FC",
+                  backgroundColor: "#202327",
                 }}
               >
                 <ExpoImage
@@ -775,14 +758,14 @@ export default function WardrobeHighlightsScreen() {
                     style={{
                       fontSize: 15,
                       fontFamily: "TikTokSans16pt-Bold",
-                      color: "#1D1A27",
+                      color: "#E7E9EA",
                     }}
                   >
                     {item.title}
                   </Text>
                   <View
                     style={{
-                      backgroundColor: item.statusBg,
+                      backgroundColor: item.statusBg === "#000000" ? "#202327" : item.statusBg,
                       paddingHorizontal: 8,
                       paddingVertical: 3,
                       borderRadius: 6,
@@ -804,23 +787,23 @@ export default function WardrobeHighlightsScreen() {
                   style={{
                     fontSize: 11,
                     fontFamily: "TikTokSans16pt-Medium",
-                    color: "#9B9BAF",
+                    color: "#71767B",
                     marginTop: 2,
                   }}
                 >
                   Category:{" "}
-                  <Text style={{ color: "#1D1A27" }}>{item.category}</Text> ·
+                  <Text style={{ color: "#E7E9EA" }}>{item.category}</Text> ·
                   Last worn:{" "}
-                  <Text style={{ color: "#1D1A27" }}>{item.lastWorn}</Text>
+                  <Text style={{ color: "#E7E9EA" }}>{item.lastWorn}</Text>
                 </Text>
 
-                <View className="flex-row items-center gap-4 mt-3 border-t border-[#F0F2FA] pt-2">
+                <View className="flex-row items-center gap-4 mt-3 border-t border-[#2F3336] pt-2">
                   <View>
                     <Text
                       style={{
                         fontSize: 9,
                         fontFamily: "TikTokSans16pt-Medium",
-                        color: "#9B9BAF",
+                        color: "#71767B",
                       }}
                     >
                       Wears
@@ -840,7 +823,7 @@ export default function WardrobeHighlightsScreen() {
                       style={{
                         fontSize: 9,
                         fontFamily: "TikTokSans16pt-Medium",
-                        color: "#9B9BAF",
+                        color: "#71767B",
                       }}
                     >
                       Cost/Wear
@@ -849,7 +832,7 @@ export default function WardrobeHighlightsScreen() {
                       style={{
                         fontSize: 12,
                         fontFamily: "TikTokSans16pt-Bold",
-                        color: "#1D1A27",
+                        color: "#E7E9EA",
                       }}
                     >
                       {item.costPerWear}
@@ -860,7 +843,7 @@ export default function WardrobeHighlightsScreen() {
                       style={{
                         fontSize: 9,
                         fontFamily: "TikTokSans16pt-Medium",
-                        color: "#9B9BAF",
+                        color: "#71767B",
                       }}
                     >
                       Styling partner
@@ -869,7 +852,7 @@ export default function WardrobeHighlightsScreen() {
                       style={{
                         fontSize: 11,
                         fontFamily: "TikTokSans16pt-Bold",
-                        color: "#1D1A27",
+                        color: "#E7E9EA",
                       }}
                       numberOfLines={1}
                     >
@@ -888,7 +871,7 @@ export default function WardrobeHighlightsScreen() {
             style={{
               fontSize: 16,
               fontFamily: "TikTokSans16pt-Bold",
-              color: "#1D1A27",
+              color: "#E7E9EA",
               marginBottom: 12,
             }}
           >
@@ -896,25 +879,25 @@ export default function WardrobeHighlightsScreen() {
           </Text>
 
           {/* Advice Item 1 */}
-          <View className="bg-[#FFF8F0] border border-[#FFE7C8] rounded-[20px] p-4 flex-row gap-3 mb-3">
+          <View className="bg-[#CD7C46]/10 border border-[#CD7C46]/30 rounded-[20px] p-4 flex-row gap-3 mb-3">
             <View
               style={{
                 width: 32,
                 height: 32,
                 borderRadius: 16,
-                backgroundColor: "#FFF0DC",
+                backgroundColor: "rgba(205, 124, 70, 0.22)",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <IconSparkles size={16} color="#CD7C46" />
+              <IconSparkles size={16} color="#F59E0B" />
             </View>
             <View style={{ flex: 1 }}>
               <Text
                 style={{
                   fontSize: 13,
                   fontFamily: "TikTokSans16pt-Bold",
-                  color: "#1D1A27",
+                  color: "#E7E9EA",
                 }}
               >
                 Improve Blazer Utilization
@@ -923,7 +906,7 @@ export default function WardrobeHighlightsScreen() {
                 style={{
                   fontSize: 11,
                   fontFamily: "TikTokSans16pt-Medium",
-                  color: "#7E7C8C",
+                  color: "#8B98A5",
                   marginTop: 2,
                   lineHeight: 15,
                 }}
@@ -936,25 +919,25 @@ export default function WardrobeHighlightsScreen() {
           </View>
 
           {/* Advice Item 2 */}
-          <View className="bg-[#EEFDF7] border border-[#D1F7E8] rounded-[20px] p-4 flex-row gap-3">
+          <View className="bg-[#00BA7C]/10 border border-[#00BA7C]/30 rounded-[20px] p-4 flex-row gap-3">
             <View
               style={{
                 width: 32,
                 height: 32,
                 borderRadius: 16,
-                backgroundColor: "#DDFCF0",
+                backgroundColor: "rgba(0, 186, 124, 0.20)",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <IconInfoCircle size={16} color="#1D9E75" />
+              <IconInfoCircle size={16} color="#00BA7C" />
             </View>
             <View style={{ flex: 1 }}>
               <Text
                 style={{
                   fontSize: 13,
                   fontFamily: "TikTokSans16pt-Bold",
-                  color: "#1D1A27",
+                  color: "#E7E9EA",
                 }}
               >
                 Keep Wardrobe Fresh
@@ -963,7 +946,7 @@ export default function WardrobeHighlightsScreen() {
                 style={{
                   fontSize: 11,
                   fontFamily: "TikTokSans16pt-Medium",
-                  color: "#7E7C8C",
+                  color: "#8B98A5",
                   marginTop: 2,
                   lineHeight: 15,
                 }}

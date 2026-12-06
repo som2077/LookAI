@@ -155,7 +155,7 @@ export function InlineDatePickerCard({
               setPickerOpen(false);
             }}
             mode="time"
-            theme="light"
+            theme="dark"
             locale="en-US"
             is24hourSource="locale"
           />
@@ -168,7 +168,9 @@ export function InlineDatePickerCard({
 const styles = StyleSheet.create({
   container: { paddingHorizontal: 16, marginBottom: 12 },
   card: {
-    backgroundColor: "#F0EFEC",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     borderRadius: 28,
     padding: 20,
     width: "100%",
@@ -184,23 +186,25 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#202327",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     alignItems: "center",
     justifyContent: "center",
   },
-  iconGlyph: { fontSize: 16, color: "#1F1F1F", lineHeight: 18 },
+  iconGlyph: { fontSize: 16, color: "#E7E9EA", lineHeight: 18 },
   title: {
     fontSize: 17,
     fontWeight: "600",
-    color: "#1F1F1F",
+    color: "#FFFFFF",
   },
   promptText: {
     fontSize: 15,
     fontWeight: "600",
     marginBottom: 4,
-    color: "#1F1F1F",
+    color: "#E7E9EA",
   },
-  occasion: { fontSize: 12, color: "#6B7280", marginBottom: 10 },
+  occasion: { fontSize: 12, color: "#8B98A5", marginBottom: 10 },
   monthRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -209,10 +213,10 @@ const styles = StyleSheet.create({
   monthText: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#1F1F1F",
+    color: "#FFFFFF",
     marginRight: 6,
   },
-  sparkle: { fontSize: 12, color: "#1F1F1F" },
+  sparkle: { fontSize: 12, color: "#A78BFA" },
   weekStrip: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -228,24 +232,24 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   dayCellSelected: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#EFF3F4",
   },
   dayLabel: {
     fontSize: 11,
-    color: "#9CA3AF",
+    color: "#71767B",
     marginBottom: 6,
     fontWeight: "500",
   },
   dayLabelSelected: {
-    color: "#1F1F1F",
+    color: "#0F1419",
   },
   dayNumber: {
     fontSize: 16,
-    color: "#1F1F1F",
+    color: "#E7E9EA",
     fontWeight: "600",
   },
   dayNumberSelected: {
-    color: "#1F1F1F",
+    color: "#0F1419",
   },
   timeRow: {
     flexDirection: "row",
@@ -254,20 +258,22 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 4,
   },
-  timeLabel: { fontSize: 13, color: "#6B7280", fontWeight: "600" },
+  timeLabel: { fontSize: 13, color: "#8B98A5", fontWeight: "600" },
   timePill: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#202327",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,
   },
-  timePillText: { fontSize: 14, color: "#111827", fontWeight: "600" },
+  timePillText: { fontSize: 14, color: "#E7E9EA", fontWeight: "600" },
   confirmBtn: {
     marginTop: 16,
-    backgroundColor: "#000",
+    backgroundColor: "#EFF3F4",
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 999,
     alignItems: "center",
   },
-  confirmBtnText: { color: "#FFF", fontSize: 16, fontWeight: "600" },
+  confirmBtnText: { color: "#0F1419", fontSize: 16, fontWeight: "700" },
 });

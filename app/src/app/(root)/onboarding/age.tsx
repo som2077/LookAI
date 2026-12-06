@@ -24,10 +24,10 @@ export default function AgeScreen() {
       </View>
 
       {/* Title */}
-      <Text className="px-6 mt-4 text-4xl font-sans font-semibold tracking-tight text-[#1D1A27]">
+      <Text className="px-6 mt-4 text-4xl font-sans font-semibold tracking-tight text-white">
         How old are you?
       </Text>
-      <Text className="px-6 mt-2  text-[15px] font-sans leading-relaxed text-[#6B7280]">
+      <Text className="px-6 mt-2  text-[15px] font-sans leading-relaxed text-[#8B98A5]">
         This will be used to calibrate your custom plan
       </Text>
 

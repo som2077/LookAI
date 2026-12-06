@@ -270,8 +270,8 @@ const BentoCard = React.memo(function BentoCard({
         height,
         borderRightWidth: 0.5,
         borderBottomWidth: 0.5,
-        borderColor: "#00000010",
-        backgroundColor: "transparent",
+        borderColor: "#2F3336",
+        backgroundColor: "#0A0B0E",
         padding: 8,
       }}
     >
@@ -285,7 +285,7 @@ const BentoCard = React.memo(function BentoCard({
             cachePolicy="memory-disk"
           />
         ) : (
-          <View style={{ flex: 1, backgroundColor: "#F3F4F6" }} />
+          <View style={{ flex: 1, backgroundColor: "#1D1F23", borderRadius: 12 }} />
         )}
       </View>
     </Pressable>
@@ -340,21 +340,21 @@ const EmptyState = React.memo(function EmptyState({
           width: 88,
           height: 88,
           borderRadius: 44,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: "rgba(22, 24, 28, 0.85)",
           alignItems: "center",
           justifyContent: "center",
           marginBottom: 20,
-          borderWidth: 0.5,
-          borderColor: "#E9EBF8",
+          borderWidth: 1,
+          borderColor: "rgba(255, 255, 255, 0.12)",
         }}
       >
-        <IconHanger size={36} color="#000000" strokeWidth={1.2} />
+        <IconHanger size={36} color="#E7E9EA" strokeWidth={1.2} />
       </View>
       <Text
         style={{
           fontSize: 18,
           fontWeight: "700",
-          color: "#1D1A27",
+          color: "#E7E9EA",
           marginBottom: 8,
         }}
       >
@@ -363,7 +363,7 @@ const EmptyState = React.memo(function EmptyState({
       <Text
         style={{
           fontSize: 13,
-          color: "#00000090",
+          color: "#71767B",
           textAlign: "center",
           lineHeight: 20,
           marginBottom: 15,
@@ -375,7 +375,7 @@ const EmptyState = React.memo(function EmptyState({
       <Pressable
         onPress={onAdd}
         style={{
-          backgroundColor: "#1D1A27",
+          backgroundColor: "#EFF3F4",
           borderRadius: 26,
           paddingHorizontal: 28,
           paddingVertical: 14,
@@ -384,8 +384,8 @@ const EmptyState = React.memo(function EmptyState({
           gap: 8,
         }}
       >
-        <IconPlus size={16} color="#FFFFFF" strokeWidth={2.5} />
-        <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "700" }}>
+        <IconPlus size={16} color="#0F1419" strokeWidth={2.5} />
+        <Text style={{ color: "#0F1419", fontSize: 14, fontWeight: "700" }}>
           Add your first item
         </Text>
       </Pressable>
@@ -457,7 +457,7 @@ function BottomSheet({
       onRequestClose={onClose}
     >
       <Pressable
-        style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.35)" }}
+        style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.72)" }}
         onPress={onClose}
       />
       <Animated.View
@@ -466,7 +466,9 @@ function BottomSheet({
           bottom: 0,
           left: 0,
           right: 0,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: "#16181C",
+          borderTopWidth: 1,
+          borderTopColor: "rgba(255, 255, 255, 0.12)",
           borderTopLeftRadius: 28,
           borderTopRightRadius: 28,
           paddingBottom: 40,
@@ -482,7 +484,7 @@ function BottomSheet({
                 width: 40,
                 height: 4,
                 borderRadius: 2,
-                backgroundColor: "#E2E2EA",
+                backgroundColor: "#2F3336",
               }}
             />
           </View>
@@ -646,7 +648,7 @@ export default function WardrobeScreen() {
           name: item.customName || item.subCategory || item.category,
           category: item.category as CategoryId,
           color: item.primaryColor ?? "—",
-          bgColor: "#F8F7FC",
+          bgColor: "#16181C",
           occasion: item.occasion?.[0] ?? "Casual",
           wears: item.wearCount ?? 0,
           isNew: true,
@@ -694,7 +696,7 @@ export default function WardrobeScreen() {
           name: outfit.name || categoryLabel,
           category: activeFilters.category as CategoryId,
           color: "—",
-          bgColor: "#F8F7FC",
+          bgColor: "#16181C",
           occasion: outfit.occasion,
           wears: outfit.wears ?? 0,
           isNew: false,
@@ -805,11 +807,11 @@ export default function WardrobeScreen() {
 
   return (
     <SwipeTabWrapper tabIndex={1}>
-      <StatusBar style="dark" />
-      <View style={{ flex: 1 }}>
+      <StatusBar style="light" />
+      <View style={{ flex: 1, backgroundColor: "#000000" }}>
         <LinearGradient
-          colors={["#DDDCEA", "#FFFFFF"]}
-          locations={[0, 0.2]}
+          colors={["rgba(124, 106, 255, 0.14)", "#000000"]}
+          locations={[0, 0.25]}
           style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
         />
         <SafeAreaView
@@ -834,7 +836,7 @@ export default function WardrobeScreen() {
               <Text
                 style={{
                   fontSize: 24,
-                  color: "#1D1A27",
+                  color: "#FFFFFF",
                   fontWeight: "800",
                 }}
               >
@@ -849,13 +851,13 @@ export default function WardrobeScreen() {
                   height: 40,
                   borderRadius: 100,
                   borderWidth: 1,
-                  borderColor: "#E2E2EA",
-                  backgroundColor: "#F8F7FC95",
+                  borderColor: "rgba(255, 255, 255, 0.14)",
+                  backgroundColor: "rgba(22, 24, 28, 0.80)",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <IconPlus size={20} color="#1D1A27" strokeWidth={1.8} />
+                <IconPlus size={20} color="#E7E9EA" strokeWidth={1.8} />
               </Pressable>
             </View>
           </View>
@@ -867,7 +869,6 @@ export default function WardrobeScreen() {
               paddingBottom: 10,
               paddingTop: 2,
               backgroundColor: "transparent",
-              // marginBottom:5
             }}
           >
             <ScrollView
@@ -882,16 +883,16 @@ export default function WardrobeScreen() {
                   width: 44,
                   height: 44,
                   borderRadius: 14,
-                  borderWidth: 0.7,
-                  borderColor: "#E2E2EA",
-                  backgroundColor: "#F8F7FC95",
+                  borderWidth: 1,
+                  borderColor: "rgba(255, 255, 255, 0.12)",
+                  backgroundColor: "rgba(22, 24, 28, 0.80)",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
                 <IconAdjustmentsHorizontal
                   size={20}
-                  color="#1D1A27"
+                  color="#E7E9EA"
                   strokeWidth={1.8}
                 />
                 {hasActiveFilter && (
@@ -903,9 +904,9 @@ export default function WardrobeScreen() {
                       width: 8,
                       height: 8,
                       borderRadius: 4,
-                      backgroundColor: "#3B82F6",
+                      backgroundColor: "#1D9BF0",
                       borderWidth: 1.5,
-                      borderColor: "#FFFFFF",
+                      borderColor: "#16181C",
                     }}
                   />
                 )}
@@ -921,9 +922,9 @@ export default function WardrobeScreen() {
                   paddingHorizontal: 14,
                   paddingVertical: 10,
                   borderRadius: 50,
-                  borderWidth: 0.7,
-                  borderColor: "#E2E2EA",
-                  backgroundColor: "#F8F7FC95",
+                  borderWidth: 1,
+                  borderColor: "rgba(255, 255, 255, 0.12)",
+                  backgroundColor: "rgba(22, 24, 28, 0.80)",
                   height: 44,
                 }}
               >
@@ -931,12 +932,12 @@ export default function WardrobeScreen() {
                   style={{
                     fontSize: 14,
                     fontWeight: "500",
-                    color: "#1D1A27",
+                    color: "#E7E9EA",
                   }}
                 >
                   {sortLabel}
                 </Text>
-                <IconChevronDown size={14} color="#6B7280" strokeWidth={2.5} />
+                <IconChevronDown size={14} color="#71767B" strokeWidth={2.5} />
               </Pressable>
 
               {/* Active filter removable chip */}
@@ -958,21 +959,20 @@ export default function WardrobeScreen() {
                     paddingVertical: 10,
                     borderRadius: 50,
                     borderWidth: 0,
-                    backgroundColor: "#1D1A27",
+                    backgroundColor: "#EFF3F4",
                     height: 44,
                   }}
                 >
                   <Text
                     style={{
                       fontSize: 14,
-                      fontWeight: "500",
-                      color: "#FFFFFF",
-                      // marginRight:10
+                      fontWeight: "600",
+                      color: "#0F1419",
                     }}
                   >
                     {categoryLabel}
                   </Text>
-                  <IconX size={13} color="#FFFFFF" strokeWidth={2.5} />
+                  <IconX size={13} color="#0F1419" strokeWidth={2.5} />
                 </Pressable>
               )}
             </ScrollView>
@@ -982,7 +982,7 @@ export default function WardrobeScreen() {
           <View
             style={{
               borderBottomWidth: 1,
-              borderBottomColor: "#F0F0F0",
+              borderBottomColor: "#2F3336",
               marginBottom: 0,
             }}
           >
@@ -1012,7 +1012,7 @@ export default function WardrobeScreen() {
                       style={{
                         fontSize: 14,
                         fontWeight: isActive ? "600" : "400",
-                        color: isActive ? "#000000" : "#9B9BAF",
+                        color: isActive ? "#FFFFFF" : "#71767B",
                       }}
                     >
                       {tab.label}
@@ -1024,8 +1024,9 @@ export default function WardrobeScreen() {
                           bottom: -1,
                           left: 0,
                           right: 0,
-                          height: 2,
-                          backgroundColor: "#000000",
+                          height: 2.5,
+                          borderRadius: 2,
+                          backgroundColor: "#1D9BF0",
                         }}
                       />
                     )}
@@ -1092,10 +1093,9 @@ export default function WardrobeScreen() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#1D1A27",
+              color: "#E7E9EA",
               paddingHorizontal: 16,
               marginTop: 10,
-              // textAlign: "center",
               marginBottom: 13,
             }}
           >
@@ -1106,7 +1106,6 @@ export default function WardrobeScreen() {
               flexDirection: "row",
               flexWrap: "wrap",
               paddingHorizontal: 16,
-              // paddingVertical:12,
               justifyContent: "flex-start",
               gap: 10,
               paddingBottom: 16,
@@ -1130,20 +1129,20 @@ export default function WardrobeScreen() {
                     paddingHorizontal: 16,
                     paddingVertical: 10,
                     borderRadius: 30,
-                    backgroundColor: isActive ? "#1D1A27" : "#F4F4F6",
+                    backgroundColor: isActive ? "#EFF3F4" : "#202327",
                     borderWidth: isActive ? 0 : 1,
-                    borderColor: "#E2E2EA",
+                    borderColor: "#2F3336",
                   }}
                 >
                   {getCategoryIcon(
                     chip.label,
-                    isActive ? "#FFFFFF" : "#6B7280",
+                    isActive ? "#0F1419" : "#8B98A5",
                   )}
                   <Text
                     style={{
                       fontSize: 14,
                       fontWeight: "600",
-                      color: isActive ? "#FFFFFF" : "#6B7280",
+                      color: isActive ? "#0F1419" : "#8B98A5",
                     }}
                   >
                     {chip.label}
@@ -1158,9 +1157,8 @@ export default function WardrobeScreen() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#1D1A27",
+              color: "#E7E9EA",
               paddingHorizontal: 16,
-              // textAlign: "center",
               marginTop: 10,
               marginBottom: 13,
             }}
@@ -1189,20 +1187,20 @@ export default function WardrobeScreen() {
                 paddingVertical: 10,
                 borderRadius: 30,
                 backgroundColor:
-                  tempFilters.occasion === "all" ? "#1D1A27" : "#F4F4F6",
+                  tempFilters.occasion === "all" ? "#EFF3F4" : "#202327",
                 borderWidth: tempFilters.occasion === "all" ? 0 : 1,
-                borderColor: "#E2E2EA",
+                borderColor: "#2F3336",
               }}
             >
               {getOccasionIcon(
                 "all occasions",
-                tempFilters.occasion === "all" ? "#FFFFFF" : "#6B7280",
+                tempFilters.occasion === "all" ? "#0F1419" : "#8B98A5",
               )}
               <Text
                 style={{
                   fontSize: 14,
                   fontWeight: "600",
-                  color: tempFilters.occasion === "all" ? "#FFFFFF" : "#6B7280",
+                  color: tempFilters.occasion === "all" ? "#0F1419" : "#8B98A5",
                 }}
               >
                 All Occasions
@@ -1223,17 +1221,17 @@ export default function WardrobeScreen() {
                     paddingHorizontal: 16,
                     paddingVertical: 10,
                     borderRadius: 50,
-                    backgroundColor: isActive ? "#1D1A27" : "#F4F4F6",
+                    backgroundColor: isActive ? "#EFF3F4" : "#202327",
                     borderWidth: isActive ? 0 : 1,
-                    borderColor: "#E2E2EA",
+                    borderColor: "#2F3336",
                   }}
                 >
-                  {getOccasionIcon(occ, isActive ? "#FFFFFF" : "#6B7280")}
+                  {getOccasionIcon(occ, isActive ? "#0F1419" : "#8B98A5")}
                   <Text
                     style={{
                       fontSize: 14,
                       fontWeight: "600",
-                      color: isActive ? "#FFFFFF" : "#6B7280",
+                      color: isActive ? "#0F1419" : "#8B98A5",
                     }}
                   >
                     {occ}
@@ -1248,7 +1246,7 @@ export default function WardrobeScreen() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#1D1A27",
+              color: "#E7E9EA",
               paddingHorizontal: 16,
               marginTop: 10,
               marginBottom: 13,
@@ -1277,20 +1275,20 @@ export default function WardrobeScreen() {
                 paddingVertical: 10,
                 borderRadius: 50,
                 backgroundColor:
-                  tempFilters.season === "all" ? "#1D1A27" : "#F4F4F6",
+                  tempFilters.season === "all" ? "#EFF3F4" : "#202327",
                 borderWidth: tempFilters.season === "all" ? 0 : 1,
-                borderColor: "#E2E2EA",
+                borderColor: "#2F3336",
               }}
             >
               {getSeasonIcon(
                 "all seasons",
-                tempFilters.season === "all" ? "#FFFFFF" : "#6B7280",
+                tempFilters.season === "all" ? "#0F1419" : "#8B98A5",
               )}
               <Text
                 style={{
                   fontSize: 14,
                   fontWeight: "600",
-                  color: tempFilters.season === "all" ? "#FFFFFF" : "#6B7280",
+                  color: tempFilters.season === "all" ? "#0F1419" : "#8B98A5",
                 }}
               >
                 All Seasons
@@ -1311,17 +1309,17 @@ export default function WardrobeScreen() {
                     paddingHorizontal: 16,
                     paddingVertical: 10,
                     borderRadius: 50,
-                    backgroundColor: isActive ? "#1D1A27" : "#F4F4F6",
+                    backgroundColor: isActive ? "#EFF3F4" : "#202327",
                     borderWidth: isActive ? 0 : 1,
-                    borderColor: "#E2E2EA",
+                    borderColor: "#2F3336",
                   }}
                 >
-                  {getSeasonIcon(sea, isActive ? "#FFFFFF" : "#6B7280")}
+                  {getSeasonIcon(sea, isActive ? "#0F1419" : "#8B98A5")}
                   <Text
                     style={{
                       fontSize: 14,
                       fontWeight: "600",
-                      color: isActive ? "#FFFFFF" : "#6B7280",
+                      color: isActive ? "#0F1419" : "#8B98A5",
                     }}
                   >
                     {sea}
@@ -1336,7 +1334,7 @@ export default function WardrobeScreen() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#1D1A27",
+              color: "#E7E9EA",
               paddingHorizontal: 16,
               marginTop: 10,
               marginBottom: 13,
@@ -1368,20 +1366,20 @@ export default function WardrobeScreen() {
                     paddingHorizontal: 16,
                     paddingVertical: 10,
                     borderRadius: 50,
-                    backgroundColor: isActive ? "#1D1A27" : "#F4F4F6",
+                    backgroundColor: isActive ? "#EFF3F4" : "#202327",
                     borderWidth: isActive ? 0 : 1,
-                    borderColor: "#E2E2EA",
+                    borderColor: "#2F3336",
                   }}
                 >
                   {getRatingIcon(
                     rating === 0 ? "Any Rating" : `${rating}+ Stars`,
-                    isActive ? "#FFFFFF" : "#6B7280",
+                    isActive ? "#0F1419" : "#8B98A5",
                   )}
                   <Text
                     style={{
                       fontSize: 14,
                       fontWeight: "600",
-                      color: isActive ? "#FFFFFF" : "#6B7280",
+                      color: isActive ? "#0F1419" : "#8B98A5",
                     }}
                   >
                     {rating === 0 ? "Any Rating" : `${rating}+ Stars`}
@@ -1415,11 +1413,13 @@ export default function WardrobeScreen() {
               flex: 1,
               paddingVertical: 16,
               borderRadius: 18,
-              backgroundColor: "#F4F4F6",
+              backgroundColor: "#202327",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               alignItems: "center",
             }}
           >
-            <Text style={{ color: "#1D1A27", fontSize: 15, fontWeight: "700" }}>
+            <Text style={{ color: "#E7E9EA", fontSize: 15, fontWeight: "700" }}>
               Clear
             </Text>
           </Pressable>
@@ -1432,11 +1432,11 @@ export default function WardrobeScreen() {
               flex: 2,
               paddingVertical: 16,
               borderRadius: 30,
-              backgroundColor: "#1D1A27",
+              backgroundColor: "#EFF3F4",
               alignItems: "center",
             }}
           >
-            <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>
+            <Text style={{ color: "#0F1419", fontSize: 15, fontWeight: "700" }}>
               Apply Filters
             </Text>
           </Pressable>
@@ -1453,7 +1453,6 @@ export default function WardrobeScreen() {
           style={{
             paddingHorizontal: 20,
             gap: 8,
-            // paddingTop: 4,
             paddingBottom: 20,
           }}
         >
@@ -1467,9 +1466,9 @@ export default function WardrobeScreen() {
                   paddingHorizontal: 18,
                   paddingVertical: 16,
                   borderRadius: 14,
-                  backgroundColor: isActive ? "#1D1A27" : "#F4F4F6",
+                  backgroundColor: isActive ? "#EFF3F4" : "#202327",
                   borderWidth: isActive ? 0 : 1,
-                  borderColor: "#E2E2EA",
+                  borderColor: "#2F3336",
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "space-between",
@@ -1482,12 +1481,12 @@ export default function WardrobeScreen() {
                     gap: 10,
                   }}
                 >
-                  {getSortIcon(opt.value, isActive ? "#FFFFFF" : "#6B7280")}
+                  {getSortIcon(opt.value, isActive ? "#0F1419" : "#8B98A5")}
                   <Text
                     style={{
                       fontSize: 15,
                       fontWeight: "600",
-                      color: isActive ? "#FFFFFF" : "#6B7280",
+                      color: isActive ? "#0F1419" : "#8B98A5",
                     }}
                   >
                     {opt.label}
@@ -1499,7 +1498,7 @@ export default function WardrobeScreen() {
                       width: 8,
                       height: 8,
                       borderRadius: 4,
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: "#0F1419",
                     }}
                   />
                 )}
@@ -1516,11 +1515,11 @@ export default function WardrobeScreen() {
             marginHorizontal: 20,
             paddingVertical: 16,
             borderRadius: 18,
-            backgroundColor: "#1D1A27",
+            backgroundColor: "#EFF3F4",
             alignItems: "center",
           }}
         >
-          <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>
+          <Text style={{ color: "#0F1419", fontSize: 15, fontWeight: "700" }}>
             Apply Sort
           </Text>
         </Pressable>

@@ -15,15 +15,15 @@ const GENDER_OPTIONS = [
   {
     label: "Male",
     icon: IconGenderMale,
-    bg: "#1E1A27",
+    bg: "#16181C",
     iconColor: "#FFFFFF",
-    ringColor: "#1E1A27",
+    ringColor: "#EFF3F4",
   },
   {
     label: "Female",
     icon: IconGenderFemale,
     bg: "#DCE754",
-    iconColor: "#1E1A27",
+    iconColor: "#0F1419",
     ringColor: "#DCE754",
   },
 ] as const;
@@ -51,10 +51,10 @@ export default function GenderScreen() {
       <OnboardingHeader step={1} />
 
       <View className="mt-4">
-        <Text className="text-4xl font-sans font-semibold tracking-tight text-[#1D1A27]">
+        <Text className="text-4xl font-sans font-semibold tracking-tight text-white">
           Choose your Gender
         </Text>
-        <Text className="mt-3 text-[15px] font-sans leading-relaxed text-[#4B4852]">
+        <Text className="mt-3 text-[15px] font-sans leading-relaxed text-[#8B98A5]">
           This helps us personalize your wardrobe, outfit recommendations, and
           fit suggestions.
         </Text>
@@ -97,7 +97,7 @@ export default function GenderScreen() {
               {/* Label */}
               <Text
                 className="mt-4 text-lg font-sans font-semibold tracking-wide"
-                style={{ color: isSelected ? o.ringColor : "#4B4852" }}
+                style={{ color: isSelected ? o.ringColor : "#8B98A5" }}
               >
                 {o.label}
               </Text>

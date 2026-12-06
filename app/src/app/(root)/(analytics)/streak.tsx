@@ -24,14 +24,14 @@ const H_PAD = 20;
 // ─── Design tokens ────────────────────────────────────────────────────────────
 
 const T = {
-  ink: "#0F0E13",
-  inkMuted: "#6B6A73",
-  inkSubtle: "#A8A7B2",
-  surface: "#FFFFFF",
-  surfaceElevated: "#F8F7FC",
-  border: "#EDEDF2",
-  accent: "#1D1A27",
-  accentFg: "#FFFFFF",
+  ink: "#E7E9EA",
+  inkMuted: "#8B98A5",
+  inkSubtle: "#71767B",
+  surface: "rgba(22, 24, 28, 0.80)",
+  surfaceElevated: "#16181C",
+  border: "rgba(255, 255, 255, 0.12)",
+  accent: "#EFF3F4",
+  accentFg: "#0F1419",
 } as const;
 
 // ─── Milestones ────────────────────────────────────────────────────────────────
@@ -157,11 +157,11 @@ function MilestoneItem({
           width: BADGE_SIZE + 8,
           height: BADGE_SIZE + 8,
           borderRadius: (BADGE_SIZE + 8) / 2,
-          backgroundColor: reached ? "#FEF9E7" : "transparent",
+          backgroundColor: reached ? "rgba(245, 208, 96, 0.14)" : "transparent",
           alignItems: "center",
           justifyContent: "center",
           borderWidth: reached ? 1.5 : 0,
-          borderColor: reached ? "#F5D060" : "transparent",
+          borderColor: reached ? "rgba(245, 208, 96, 0.55)" : "transparent",
         }}
       >
         <ExpoImage
@@ -229,9 +229,9 @@ export default function StreakScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       <AppGradientBackground>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
           {/* ── Header ── */}
           <View
@@ -453,7 +453,7 @@ export default function StreakScreen() {
                   <View
                     style={{
                       height: 6,
-                      backgroundColor: "#EDEDF2",
+                      backgroundColor: "#2F3336",
                       borderRadius: 100,
                       overflow: "hidden",
                     }}

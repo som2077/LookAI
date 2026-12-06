@@ -13,7 +13,7 @@ export const OutfitCard = ({ items }: { items: any[] }) => {
             {(item.imageUrl || item.originalImageUrl) ? (
               <Image source={{ uri: item.imageUrl || item.originalImageUrl }} style={styles.itemImg} cachePolicy="memory-disk" contentFit="cover" />
             ) : (
-              <View style={[styles.itemImg, { backgroundColor: item.primaryColor || item.colorHex || '#E5E7EB' }]} />
+              <View style={[styles.itemImg, { backgroundColor: item.primaryColor || item.colorHex || '#202327' }]} />
             )}
             <Text style={styles.itemText} numberOfLines={1}>{item.category}</Text>
           </View>
@@ -31,14 +31,14 @@ export const CalendarCard = ({ data }: { data: any }) => {
   const router = require("expo-router").useRouter();
   
   return (
-    <View style={[styles.cardContainer, { padding: 16, backgroundColor: '#ECFDF5', borderColor: '#10B981' }]}>
-      <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#065F46', marginBottom: 4 }}>✅ Added to Calendar</Text>
-      <Text style={{ fontSize: 14, color: '#047857' }}>{data.occasion} • {data.date} at {data.time}</Text>
+    <View style={[styles.cardContainer, { padding: 16, backgroundColor: 'rgba(0,186,124,0.12)', borderColor: 'rgba(0,186,124,0.35)' }]}>
+      <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#00BA7C', marginBottom: 4 }}>✅ Added to Calendar</Text>
+      <Text style={{ fontSize: 14, color: '#E7E9EA' }}>{data.occasion} • {data.date} at {data.time}</Text>
       <TouchableOpacity 
-        style={[styles.saveBtn, { backgroundColor: '#10B981', marginTop: 12 }]}
+        style={[styles.saveBtn, { backgroundColor: '#00BA7C', marginTop: 12 }]}
         onPress={() => router.push("/(root)/(tabs)/" as any)}
       >
-        <Text style={styles.saveBtnText}>View Calendar</Text>
+        <Text style={[styles.saveBtnText, { color: '#0F1419' }]}>View Calendar</Text>
       </TouchableOpacity>
     </View>
   );
@@ -46,29 +46,29 @@ export const CalendarCard = ({ data }: { data: any }) => {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#16181C',
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#2F3336',
     width: 280,
     marginTop: 4,
     shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 5,
-    elevation: 2,
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  cardTitle: { fontSize: 16, fontWeight: '700', marginBottom: 12, color: '#111827' },
+  cardTitle: { fontSize: 16, fontWeight: '700', marginBottom: 12, color: '#FFFFFF' },
   itemScroll: { flexDirection: 'row' },
   itemBox: { marginRight: 12, alignItems: 'center', width: 64 },
-  itemImg: { width: 64, height: 64, borderRadius: 12, backgroundColor: '#F3F4F6', marginBottom: 6 },
-  itemText: { fontSize: 11, color: '#4B5563', fontWeight: '500' },
+  itemImg: { width: 64, height: 64, borderRadius: 12, backgroundColor: '#202327', marginBottom: 6 },
+  itemText: { fontSize: 11, color: '#8B98A5', fontWeight: '500' },
   saveBtn: {
     marginTop: 16,
-    backgroundColor: '#111827',
+    backgroundColor: '#EFF3F4',
     paddingVertical: 10,
     borderRadius: 24,
     alignItems: 'center'
   },
-  saveBtnText: { color: '#FFF', fontWeight: '600', fontSize: 14 }
+  saveBtnText: { color: '#0F1419', fontWeight: '700', fontSize: 14 }
 });

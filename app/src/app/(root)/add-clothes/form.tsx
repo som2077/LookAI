@@ -403,8 +403,8 @@ export default function AddClothesFormScreen() {
 
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
-    <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
-      <StatusBar style="dark" />
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
+      <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         {/* ── Header ── */}
         <View
@@ -417,14 +417,14 @@ export default function AddClothesFormScreen() {
           }}
         >
           <Pressable onPress={() => router.canGoBack() && router.back()}>
-            <IconArrowLeft size={24} color="#1D1A27" strokeWidth={2} />
+            <IconArrowLeft size={24} color="#E7E9EA" strokeWidth={2} />
           </Pressable>
-          <Text style={{ fontSize: 17, fontWeight: "600", color: "#1D1A27" }}>
+          <Text style={{ fontSize: 17, fontWeight: "600", color: "#FFFFFF" }}>
             Item Details
           </Text>
           {params.outfitIndex ? (
             <Pressable onPress={() => setShowMenu(true)}>
-              <IconDotsVertical size={24} color="#1D1A27" />
+              <IconDotsVertical size={24} color="#E7E9EA" />
             </Pressable>
           ) : (
             <View style={{ width: 24 }} />
@@ -445,17 +445,17 @@ export default function AddClothesFormScreen() {
                   position: "absolute",
                   top: 105,
                   right: 30,
-                  backgroundColor: "#fff",
+                  backgroundColor: "#16181C",
                   borderRadius: 12,
                   shadowColor: "#000",
-                  shadowOffset: { width: 0, height: 4 },
-                  shadowOpacity: 0.1,
-                  shadowRadius: 12,
-                  elevation: 2,
+                  shadowOffset: { width: 0, height: 8 },
+                  shadowOpacity: 0.45,
+                  shadowRadius: 16,
+                  elevation: 8,
                   minWidth: 130,
                   paddingVertical: 4,
                   borderWidth: 1,
-                  borderColor: "#F3F4F6",
+                  borderColor: "#2F3336",
                 }}
               >
                 <Pressable
@@ -509,7 +509,9 @@ export default function AddClothesFormScreen() {
                 height: 280,
                 borderRadius: 24,
                 overflow: "hidden",
-                backgroundColor: "#FFFFFF",
+                backgroundColor: "#14161A",
+                borderWidth: 1,
+                borderColor: "#2F3336",
               }}
             >
               {localPhotoUri ? (
@@ -529,8 +531,8 @@ export default function AddClothesFormScreen() {
                     gap: 8,
                   }}
                 >
-                  <IconPhoto size={32} color="#C4C4CC" />
-                  <Text style={{ color: "#C4C4CC", fontSize: 13 }}>
+                  <IconPhoto size={32} color="#71767B" />
+                  <Text style={{ color: "#71767B", fontSize: 13 }}>
                     Tap to add photo
                   </Text>
                 </Pressable>
@@ -550,7 +552,7 @@ export default function AddClothesFormScreen() {
               }}
             >
               <Text
-                style={{ fontSize: 15, color: "#9CA3AF", fontWeight: "500" }}
+                style={{ fontSize: 15, color: "#E7E9EA", fontWeight: "500" }}
               >
                 Item Name
               </Text>
@@ -560,7 +562,7 @@ export default function AddClothesFormScreen() {
                 <Text
                   style={{
                     fontSize: 15,
-                    color: name ? "#374151" : "#D1D5DB",
+                    color: name ? "#8B98A5" : "#536471",
                     fontWeight: "500",
                     maxWidth: 200,
                   }}
@@ -568,7 +570,7 @@ export default function AddClothesFormScreen() {
                 >
                   {name || "Add item name"}
                 </Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -582,7 +584,7 @@ export default function AddClothesFormScreen() {
               }}
             >
               <Text
-                style={{ fontSize: 15, color: "#9CA3AF", fontWeight: "500" }}
+                style={{ fontSize: 15, color: "#E7E9EA", fontWeight: "500" }}
               >
                 My Rating
               </Text>
@@ -592,15 +594,15 @@ export default function AddClothesFormScreen() {
                 {rating > 0 ? (
                   <View style={{ flexDirection: "row", gap: 2 }}>
                     {[...Array(rating)].map((_, i) => (
-                      <IconStarFilled key={i} size={16} color="#EAB308" />
+                      <IconStarFilled key={i} size={16} color="#F59E0B" />
                     ))}
                   </View>
                 ) : (
-                  <Text style={{ fontSize: 15, color: "#D1D5DB" }}>
+                  <Text style={{ fontSize: 15, color: "#536471" }}>
                     Give a rating
                   </Text>
                 )}
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -614,7 +616,7 @@ export default function AddClothesFormScreen() {
               }}
             >
               <Text
-                style={{ fontSize: 15, color: "#9CA3AF", fontWeight: "500" }}
+                style={{ fontSize: 15, color: "#E7E9EA", fontWeight: "500" }}
               >
                 Season
               </Text>
@@ -624,7 +626,7 @@ export default function AddClothesFormScreen() {
                 <Text
                   style={{
                     fontSize: 15,
-                    color: "#374151",
+                    color: seasons.length > 0 ? "#8B98A5" : "#536471",
                     fontWeight: "500",
                     maxWidth: 200,
                   }}
@@ -632,7 +634,7 @@ export default function AddClothesFormScreen() {
                 >
                   {seasons.length > 0 ? seasons.join(", ") : "Select"}
                 </Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -646,7 +648,7 @@ export default function AddClothesFormScreen() {
               }}
             >
               <Text
-                style={{ fontSize: 15, color: "#9CA3AF", fontWeight: "500" }}
+                style={{ fontSize: 15, color: "#E7E9EA", fontWeight: "500" }}
               >
                 Occasion
               </Text>
@@ -656,7 +658,7 @@ export default function AddClothesFormScreen() {
                 <Text
                   style={{
                     fontSize: 15,
-                    color: "#374151",
+                    color: occasions.length > 0 ? "#8B98A5" : "#536471",
                     fontWeight: "500",
                     maxWidth: 200,
                   }}
@@ -664,7 +666,7 @@ export default function AddClothesFormScreen() {
                 >
                   {occasions.length > 0 ? occasions.join(", ") : "Select"}
                 </Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -678,7 +680,7 @@ export default function AddClothesFormScreen() {
               }}
             >
               <Text
-                style={{ fontSize: 15, color: "#9CA3AF", fontWeight: "500" }}
+                style={{ fontSize: 15, color: "#E7E9EA", fontWeight: "500" }}
               >
                 Category
               </Text>
@@ -686,11 +688,11 @@ export default function AddClothesFormScreen() {
                 style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
               >
                 <Text
-                  style={{ fontSize: 15, color: "#374151", fontWeight: "500" }}
+                  style={{ fontSize: 15, color: "#8B98A5", fontWeight: "500" }}
                 >
                   {CATEGORIES.find((c) => c.id === category)?.label ?? category}
                 </Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -699,10 +701,10 @@ export default function AddClothesFormScreen() {
               onPress={() => openSheet("subCategory")}
               style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
             >
-              <Text style={{ fontSize: 15, color: "#000000", fontWeight: "500" }}>Sub-Category</Text>
+              <Text style={{ fontSize: 15, color: "#E7E9EA", fontWeight: "500" }}>Sub-Category</Text>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <Text style={{ fontSize: 15, color: subCategory ? "#00000090" : "#D1D5DB", fontWeight: "500" }}>{subCategory || "Select"}</Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <Text style={{ fontSize: 15, color: subCategory ? "#8B98A5" : "#536471", fontWeight: "500" }}>{subCategory || "Select"}</Text>
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
             {/* Color */}
@@ -715,7 +717,7 @@ export default function AddClothesFormScreen() {
               }}
             >
               <Text
-                style={{ fontSize: 15, color: "#9CA3AF", fontWeight: "500" }}
+                style={{ fontSize: 15, color: "#E7E9EA", fontWeight: "500" }}
               >
                 Color
               </Text>
@@ -752,14 +754,14 @@ export default function AddClothesFormScreen() {
                           borderRadius: 8,
                           backgroundColor: colorHex,
                           borderWidth: 1,
-                          borderColor: "#E5E7EB",
+                          borderColor: "#2F3336",
                         }}
                       />
                     )}
                     <Text
                       style={{
                         fontSize: 15,
-                        color: "#374151",
+                        color: "#8B98A5",
                         fontWeight: "500",
                       }}
                     >
@@ -782,15 +784,15 @@ export default function AddClothesFormScreen() {
                         backgroundColor:
                           COLOR_OPTIONS.find(
                             (c) => c.name.toLowerCase() === color.toLowerCase(),
-                          )?.hex ?? "#D1D5DB",
+                          )?.hex ?? "#71767B",
                         borderWidth: 1,
-                        borderColor: "#E5E7EB",
+                        borderColor: "#2F3336",
                       }}
                     />
                     <Text
                       style={{
                         fontSize: 15,
-                        color: "#374151",
+                        color: "#8B98A5",
                         fontWeight: "500",
                       }}
                     >
@@ -798,11 +800,11 @@ export default function AddClothesFormScreen() {
                     </Text>
                   </View>
                 ) : (
-                  <Text style={{ fontSize: 15, color: "#D1D5DB" }}>
+                  <Text style={{ fontSize: 15, color: "#536471" }}>
                     Select color
                   </Text>
                 )}
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -816,7 +818,7 @@ export default function AddClothesFormScreen() {
               }}
             >
               <Text
-                style={{ fontSize: 15, color: "#9CA3AF", fontWeight: "500" }}
+                style={{ fontSize: 15, color: "#E7E9EA", fontWeight: "500" }}
               >
                 Brand / Designer
               </Text>
@@ -826,14 +828,14 @@ export default function AddClothesFormScreen() {
                 <Text
                   style={{
                     fontSize: 15,
-                    color: brand ? "#000" : "#D1D5DB",
+                    color: brand ? "#8B98A5" : "#536471",
                     maxWidth: 150,
                   }}
                   numberOfLines={1}
                 >
                   {brand ? brand : "Add brand"}
                 </Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -847,7 +849,7 @@ export default function AddClothesFormScreen() {
               }}
             >
               <Text
-                style={{ fontSize: 15, color: "#9CA3AF", fontWeight: "500" }}
+                style={{ fontSize: 15, color: "#E7E9EA", fontWeight: "500" }}
               >
                 Care Instructions
               </Text>
@@ -857,14 +859,14 @@ export default function AddClothesFormScreen() {
                 <Text
                   style={{
                     fontSize: 15,
-                    color: careInstructions ? "#000" : "#D1D5DB",
+                    color: careInstructions ? "#8B98A5" : "#536471",
                     maxWidth: 150,
                   }}
                   numberOfLines={1}
                 >
                   {careInstructions ? careInstructions : "Add care info"}
                 </Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
 
@@ -878,7 +880,7 @@ export default function AddClothesFormScreen() {
               }}
             >
               <Text
-                style={{ fontSize: 15, color: "#9CA3AF", fontWeight: "500" }}
+                style={{ fontSize: 15, color: "#E7E9EA", fontWeight: "500" }}
               >
                 Notes
               </Text>
@@ -888,7 +890,7 @@ export default function AddClothesFormScreen() {
                 <Text
                   style={{
                     fontSize: 15,
-                    color: "#374151",
+                    color: notes ? "#8B98A5" : "#536471",
                     fontWeight: "500",
                     maxWidth: 150,
                   }}
@@ -896,7 +898,7 @@ export default function AddClothesFormScreen() {
                 >
                   {notes || "Add notes"}
                 </Text>
-                <IconChevronDown size={18} color="#D1D5DB" />
+                <IconChevronDown size={18} color="#536471" />
               </View>
             </Pressable>
           </View>
@@ -908,9 +910,9 @@ export default function AddClothesFormScreen() {
             paddingHorizontal: 20,
             paddingBottom: 12,
             paddingTop: 12,
-            backgroundColor: "#fff",
+            backgroundColor: "rgba(0,0,0,0.92)",
             borderTopWidth: 1,
-            borderTopColor: "#F3F4F6",
+            borderTopColor: "#2F3336",
           }}
         >
           {isScanned && (
@@ -918,7 +920,9 @@ export default function AddClothesFormScreen() {
               style={{
                 flexDirection: "row",
                 alignItems: "flex-start",
-                backgroundColor: "#F3F4F6",
+                backgroundColor: "#16181C",
+                borderWidth: 1,
+                borderColor: "#2F3336",
                 padding: 12,
                 borderRadius: 12,
                 marginBottom: 16,
@@ -927,20 +931,20 @@ export default function AddClothesFormScreen() {
             >
               <IconInfoCircle
                 size={20}
-                color="#6B7280"
+                color="#8B98A5"
                 style={{ marginTop: 2 }}
               />
               <Text
                 style={{
                   flex: 1,
                   fontSize: 13,
-                  color: "#4B5563",
+                  color: "#8B98A5",
                   lineHeight: 18,
                 }}
               >
                 You can edit this information. Unsaved scans are automatically
                 removed after 5 hours. Tap{" "}
-                <Text style={{ fontWeight: "600" }}>Save to Wardrobe</Text> to
+                <Text style={{ fontWeight: "600", color: "#FFFFFF" }}>Save to Wardrobe</Text> to
                 keep it.
               </Text>
             </View>
@@ -949,18 +953,13 @@ export default function AddClothesFormScreen() {
           <Pressable
             onPress={handleConfirm}
             style={{
-              backgroundColor: "#1D1A27",
-              borderRadius: 18,
+              backgroundColor: "#EFF3F4",
+              borderRadius: 999,
               paddingVertical: 17,
               alignItems: "center",
-              shadowColor: "#1D1A27",
-              shadowOffset: { width: 0, height: 6 },
-              shadowOpacity: 0.25,
-              shadowRadius: 12,
-              elevation: 6,
             }}
           >
-            <Text style={{ color: "#fff", fontSize: 16, fontWeight: "700" }}>
+            <Text style={{ color: "#0F1419", fontSize: 16, fontWeight: "700" }}>
               {isScanned ? "✓  Save to Wardrobe" : "Add to Wardrobe"}
             </Text>
           </Pressable>
@@ -981,7 +980,7 @@ export default function AddClothesFormScreen() {
             <Pressable
               style={{
                 flex: 1,
-                backgroundColor: "rgba(0,0,0,0.4)",
+                backgroundColor: "rgba(0,0,0,0.72)",
                 justifyContent: "flex-end",
               }}
               onPress={closeSheet}
@@ -993,7 +992,9 @@ export default function AddClothesFormScreen() {
                 <Pressable onPress={() => { }}>
                   <View
                     style={{
-                      backgroundColor: "#fff",
+                      backgroundColor: "#16181C",
+                      borderTopWidth: 1,
+                      borderTopColor: "rgba(255,255,255,0.12)",
                       borderTopLeftRadius: 28,
                       borderTopRightRadius: 28,
                       paddingTop: 12,
@@ -1007,7 +1008,7 @@ export default function AddClothesFormScreen() {
                         width: 40,
                         height: 4,
                         borderRadius: 2,
-                        backgroundColor: "#E5E7EB",
+                        backgroundColor: "#2F3336",
                         alignSelf: "center",
                         marginBottom: 20,
                       }}
@@ -1025,7 +1026,7 @@ export default function AddClothesFormScreen() {
                         style={{
                           fontSize: 17,
                           fontWeight: "700",
-                          color: "#111827",
+                          color: "#FFFFFF",
                         }}
                       >
                         {activeSheet === "name"
@@ -1049,7 +1050,7 @@ export default function AddClothesFormScreen() {
                                         : "Notes"}
                       </Text>
                       <Pressable onPress={closeSheet}>
-                        <IconX size={22} color="#9CA3AF" />
+                        <IconX size={22} color="#8B98A5" />
                       </Pressable>
                     </View>
 
@@ -1071,7 +1072,7 @@ export default function AddClothesFormScreen() {
                               gap: 12,
                               paddingVertical: 14,
                               paddingHorizontal: 16,
-                              backgroundColor: "#F9FAFB",
+                              backgroundColor: "#202327",
                               borderRadius: 16,
                             }}
                           >
@@ -1080,23 +1081,18 @@ export default function AddClothesFormScreen() {
                                 width: 40,
                                 height: 40,
                                 borderRadius: 20,
-                                backgroundColor: "#fff",
+                                backgroundColor: "#16181C",
                                 alignItems: "center",
                                 justifyContent: "center",
-                                shadowColor: "#000",
-                                shadowOffset: { width: 0, height: 1 },
-                                shadowOpacity: 0.05,
-                                shadowRadius: 2,
-                                elevation: 1,
                               }}
                             >
-                              <IconShare size={20} color="#1D1A27" />
+                              <IconShare size={20} color="#E7E9EA" />
                             </View>
                             <Text
                               style={{
                                 fontSize: 16,
                                 fontWeight: "600",
-                                color: "#1D1A27",
+                                color: "#E7E9EA",
                               }}
                             >
                               Share
@@ -1110,7 +1106,7 @@ export default function AddClothesFormScreen() {
                               gap: 12,
                               paddingVertical: 14,
                               paddingHorizontal: 16,
-                              backgroundColor: "#FEF2F2",
+                              backgroundColor: "rgba(239,68,68,0.14)",
                               borderRadius: 16,
                             }}
                           >
@@ -1119,14 +1115,9 @@ export default function AddClothesFormScreen() {
                                 width: 40,
                                 height: 40,
                                 borderRadius: 20,
-                                backgroundColor: "#fff",
+                                backgroundColor: "rgba(239,68,68,0.22)",
                                 alignItems: "center",
                                 justifyContent: "center",
-                                shadowColor: "#EF4444",
-                                shadowOffset: { width: 0, height: 1 },
-                                shadowOpacity: 0.1,
-                                shadowRadius: 2,
-                                elevation: 1,
                               }}
                             >
                               <IconTrash size={20} color="#EF4444" />
@@ -1163,9 +1154,9 @@ export default function AddClothesFormScreen() {
                               }}
                             >
                               {rating >= star ? (
-                                <IconStarFilled size={36} color="#C4C4CC" />
+                                <IconStarFilled size={36} color="#F59E0B" />
                               ) : (
-                                <IconStar size={36} color="#E5E7EB" />
+                                <IconStar size={36} color="#536471" />
                               )}
                             </Pressable>
                           ))}
@@ -1185,15 +1176,15 @@ export default function AddClothesFormScreen() {
                               paddingVertical: 10,
                               borderRadius: 999,
                               backgroundColor:
-                                category === c.id ? "#fff" : "#fff",
+                                category === c.id ? "#EFF3F4" : "#202327",
                               borderWidth: 1,
                               borderColor:
-                                category === c.id ? "#000" : "#E5E7EB",
+                                category === c.id ? "#EFF3F4" : "#2F3336",
                             }}
                           >
                             <Text
                               style={{
-                                color: category === c.id ? "#000" : "#6B7280",
+                                color: category === c.id ? "#0F1419" : "#8B98A5",
                                 fontSize: 14,
                                 fontWeight: "500",
                               }}
@@ -1214,12 +1205,12 @@ export default function AddClothesFormScreen() {
                             }}
                             style={{
                               flexDirection: "row", alignItems: "center", justifyContent: "center",
-                              paddingVertical: 14, borderRadius: 16, marginBottom: 8,
-                              backgroundColor: subCategory === subCat ? "#1D1A27" : "#fff",
-                              borderWidth: 1, borderColor: subCategory === subCat ? "#1D1A27" : "#E5E7EB",
+                              paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, marginBottom: 8,
+                              backgroundColor: subCategory === subCat ? "#EFF3F4" : "#202327",
+                              borderWidth: 1, borderColor: subCategory === subCat ? "#EFF3F4" : "#2F3336",
                             }}
                           >
-                            <Text style={{ color: subCategory === subCat ? "#fff" : "#6B7280", fontSize: 14, fontWeight: "500" }}>
+                            <Text style={{ color: subCategory === subCat ? "#0F1419" : "#8B98A5", fontSize: 14, fontWeight: "500" }}>
                               {subCat}
                             </Text>
                           </Pressable>
@@ -1243,15 +1234,15 @@ export default function AddClothesFormScreen() {
                                 paddingVertical: 10,
                                 borderRadius: 999,
                                 backgroundColor: isSelected
-                                  ? "#1D1A27"
-                                  : "#fff",
+                                  ? "#EFF3F4"
+                                  : "#202327",
                                 borderWidth: 1,
-                                borderColor: isSelected ? "#1D1A27" : "#E5E7EB",
+                                borderColor: isSelected ? "#EFF3F4" : "#2F3336",
                               }}
                             >
                               <Text
                                 style={{
-                                  color: isSelected ? "#fff" : "#6B7280",
+                                  color: isSelected ? "#0F1419" : "#8B98A5",
                                   fontSize: 14,
                                   fontWeight: "500",
                                 }}
@@ -1283,15 +1274,15 @@ export default function AddClothesFormScreen() {
                                 paddingVertical: 10,
                                 borderRadius: 999,
                                 backgroundColor: isSelected
-                                  ? "#1D1A27"
-                                  : "#fff",
+                                  ? "#EFF3F4"
+                                  : "#202327",
                                 borderWidth: 1,
-                                borderColor: isSelected ? "#1D1A27" : "#E5E7EB",
+                                borderColor: isSelected ? "#EFF3F4" : "#2F3336",
                               }}
                             >
                               <Text
                                 style={{
-                                  color: isSelected ? "#fff" : "#6B7280",
+                                  color: isSelected ? "#0F1419" : "#8B98A5",
                                   fontSize: 14,
                                   fontWeight: "500",
                                 }}
@@ -1319,10 +1310,10 @@ export default function AddClothesFormScreen() {
                               paddingVertical: 8,
                               borderRadius: 999,
                               backgroundColor:
-                                color === c.name ? "#fff" : "#fff",
+                                color === c.name ? "#EFF3F4" : "#202327",
                               borderWidth: 1,
                               borderColor:
-                                color === c.name ? "#000" : "#E5E7EB",
+                                color === c.name ? "#EFF3F4" : "#2F3336",
                             }}
                           >
                             {c.hex === "colorful" ? (
@@ -1351,13 +1342,13 @@ export default function AddClothesFormScreen() {
                                   borderRadius: 8,
                                   backgroundColor: c.hex,
                                   borderWidth: 1,
-                                  borderColor: "#E5E7EB",
+                                  borderColor: "#2F3336",
                                 }}
                               />
                             )}
                             <Text
                               style={{
-                                color: color === c.name ? "#000" : "#6B7280",
+                                color: color === c.name ? "#0F1419" : "#8B98A5",
                                 fontSize: 14,
                                 fontWeight: "500",
                               }}
@@ -1373,17 +1364,18 @@ export default function AddClothesFormScreen() {
                             value={name}
                             onChangeText={setName}
                             placeholder="e.g. Graphic Hoodie, Chelsea Boots"
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor="#71767B"
                             autoFocus
                             style={{
                               width: "100%",
                               height: 50,
+                              backgroundColor: "#202327",
                               borderWidth: 1,
-                              borderColor: "#E5E7EB",
+                              borderColor: "#2F3336",
                               borderRadius: 12,
                               paddingHorizontal: 16,
                               fontSize: 15,
-                              color: "#1F2937",
+                              color: "#E7E9EA",
                             }}
                           />
                         </View>
@@ -1395,16 +1387,17 @@ export default function AddClothesFormScreen() {
                             value={brand}
                             onChangeText={setBrand}
                             placeholder="Enter brand or designer"
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor="#71767B"
                             style={{
                               width: "100%",
                               height: 50,
+                              backgroundColor: "#202327",
                               borderWidth: 1,
-                              borderColor: "#E5E7EB",
+                              borderColor: "#2F3336",
                               borderRadius: 12,
                               paddingHorizontal: 16,
                               fontSize: 15,
-                              color: "#1F2937",
+                              color: "#E7E9EA",
                             }}
                           />
                         </View>
@@ -1415,16 +1408,17 @@ export default function AddClothesFormScreen() {
                             value={careInstructions}
                             onChangeText={setCareInstructions}
                             placeholder="Enter care instructions"
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor="#71767B"
                             style={{
                               width: "100%",
                               height: 50,
+                              backgroundColor: "#202327",
                               borderWidth: 1,
-                              borderColor: "#E5E7EB",
+                              borderColor: "#2F3336",
                               borderRadius: 12,
                               paddingHorizontal: 16,
                               fontSize: 15,
-                              color: "#1F2937",
+                              color: "#E7E9EA",
                             }}
                           />
                         </View>
@@ -1435,17 +1429,18 @@ export default function AddClothesFormScreen() {
                             value={notes}
                             onChangeText={setNotes}
                             placeholder="Add notes..."
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor="#71767B"
                             multiline
                             style={{
                               width: "100%",
                               height: "100%",
+                              backgroundColor: "#202327",
                               borderWidth: 1,
-                              borderColor: "#E5E7EB",
+                              borderColor: "#2F3336",
                               borderRadius: 12,
                               padding: 16,
                               fontSize: 15,
-                              color: "#1F2937",
+                              color: "#E7E9EA",
                               textAlignVertical: "top",
                             }}
                           />

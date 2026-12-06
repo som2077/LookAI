@@ -48,7 +48,7 @@ export default function CreateOutfitScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F8F7FC" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         <KeyboardAvoidingView
           style={{ flex: 1 }}
@@ -65,23 +65,23 @@ export default function CreateOutfitScreen() {
             }}
           >
             <Pressable onPress={() => router.back()} style={{ padding: 4 }}>
-              <IconChevronLeft size={28} color="#000" />
+              <IconChevronLeft size={28} color="#E7E9EA" />
             </Pressable>
-            <Text style={{ fontSize: 20, fontWeight: "600", color: "#000" }}>
+            <Text style={{ fontSize: 20, fontWeight: "600", color: "#FFFFFF" }}>
               New Outfit
             </Text>
             <Pressable
               onPress={handleSave}
               disabled={selectedIds.size === 0}
               style={{
-                opacity: selectedIds.size === 0 ? 0.5 : 1,
-                paddingHorizontal: 12,
+                opacity: selectedIds.size === 0 ? 0.4 : 1,
+                paddingHorizontal: 14,
                 paddingVertical: 6,
-                backgroundColor: "#1D1A27",
+                backgroundColor: "#EFF3F4",
                 borderRadius: 16,
               }}
             >
-              <Text style={{ color: "#FFF", fontWeight: "600", fontSize: 14 }}>
+              <Text style={{ color: "#0F1419", fontWeight: "700", fontSize: 14 }}>
                 Save
               </Text>
             </Pressable>
@@ -97,7 +97,7 @@ export default function CreateOutfitScreen() {
                 style={{
                   fontSize: 16,
                   fontWeight: "600",
-                  color: "#1D1A27",
+                  color: "#E7E9EA",
                   marginBottom: 8,
                 }}
               >
@@ -107,16 +107,16 @@ export default function CreateOutfitScreen() {
                 value={name}
                 onChangeText={setName}
                 placeholder="e.g. Summer Beach Day"
-                placeholderTextColor="#A0A0A0"
+                placeholderTextColor="#71767B"
                 style={{
-                  backgroundColor: "#FFF",
+                  backgroundColor: "#16181C",
                   borderRadius: 16,
                   paddingHorizontal: 16,
                   paddingVertical: 14,
                   fontSize: 16,
-                  color: "#000",
+                  color: "#E7E9EA",
                   borderWidth: 1,
-                  borderColor: "#F0EEF8",
+                  borderColor: "#2F3336",
                 }}
               />
             </View>
@@ -131,11 +131,11 @@ export default function CreateOutfitScreen() {
               }}
             >
               <Text
-                style={{ fontSize: 18, fontWeight: "600", color: "#1D1A27" }}
+                style={{ fontSize: 18, fontWeight: "600", color: "#FFFFFF" }}
               >
                 Select Items
               </Text>
-              <Text style={{ fontSize: 14, color: "#8E8E93" }}>
+              <Text style={{ fontSize: 14, color: "#8B98A5" }}>
                 {selectedIds.size} selected
               </Text>
             </View>
@@ -160,8 +160,8 @@ export default function CreateOutfitScreen() {
                       borderRadius: 16,
                       overflow: "hidden",
                       borderWidth: isSelected ? 3 : 1,
-                      borderColor: isSelected ? "#0BB5FF" : "#F0EEF8",
-                      backgroundColor: "#FFF",
+                      borderColor: isSelected ? "#1D9BF0" : "#2F3336",
+                      backgroundColor: "#14161A",
                     }}
                   >
                     <Image

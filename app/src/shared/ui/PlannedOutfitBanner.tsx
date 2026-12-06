@@ -35,7 +35,7 @@ export function PlannedOutfitBanner({ date }: { date: Date }) {
           <Text style={styles.title}>{plannedOutfit.name || "My Outfit"}</Text>
           
           <View style={styles.row}>
-            <IconClock size={14} color="#6B7280" />
+            <IconClock size={14} color="#71767B" />
             <Text style={styles.timeText}>
               {plannedOutfit.scheduledTime || "Anytime"}
             </Text>
@@ -61,31 +61,31 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#1D1A27",
+    color: "#E7E9EA",
     marginBottom: 10,
     marginLeft: 10,
   },
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "rgba(22, 24, 28, 0.78)",
     borderRadius: 20,
     padding: 16,
     flexDirection: "row",
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.4,
+    shadowRadius: 16,
+    elevation: 6,
     borderWidth: 1,
-    borderColor: "#F3F4F6",
+    borderColor: "rgba(255, 255, 255, 0.12)",
   },
   image: {
     width: 70,
     height: 90,
     borderRadius: 12,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#1D1F23",
   },
   placeholderImage: {
-    backgroundColor: "#E5E7EB",
+    backgroundColor: "#202327",
   },
   content: {
     flex: 1,
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#1D1A27",
+    color: "#E7E9EA",
     marginBottom: 4,
   },
   row: {
@@ -107,11 +107,11 @@ const styles = StyleSheet.create({
   timeText: {
     fontSize: 13,
     fontWeight: "500",
-    color: "#6B7280",
+    color: "#71767B",
   },
   notes: {
     fontSize: 13,
-    color: "#4B5563",
+    color: "#8B98A5",
     lineHeight: 18,
   },
 });

@@ -15,8 +15,8 @@ export function OnboardingHeader({ step, showBack = true }: Props) {
   return (
     <View className="mb-4 flex-row items-center">
       {step === 1 ? (
-        <View className="h-11 w-11 items-center justify-center rounded-full bg-[#F8F8FA]">
-          <IconMoodSmile size={20} color="#1D1A27" strokeWidth={2} />
+        <View className="h-11 w-11 items-center justify-center rounded-full bg-[#16181C] border border-[#2F3336]">
+          <IconMoodSmile size={20} color="#E7E9EA" strokeWidth={2} />
         </View>
       ) : showBack ? (
         <BackButton onPress={() => router.back()} />

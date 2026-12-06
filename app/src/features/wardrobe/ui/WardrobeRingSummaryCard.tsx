@@ -8,7 +8,7 @@ import { useFocusEffect } from "expo-router";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-const TRACK_COLOR = "#F8F7FC90" as const;
+const TRACK_COLOR = "#2F3336" as const;
 
 export interface RingProgressSegment {
   readonly id: string;
@@ -43,7 +43,7 @@ const DEFAULT_COLORS: RingStatColors = {
   topLeft: "#01B3F7",
   topRight: "#AB86F1",
   bottomLeft: "#FEC466",
-  bottomRight: "#000000",
+  bottomRight: "#E7E9EA",
 };
 
 export interface WardrobeRingSummaryCardProps {
@@ -115,7 +115,7 @@ const StatCell = ({
       style={{
         fontSize: 13,
         fontFamily: "TikTokSans16pt-Bold",
-        color: "#1D1A27",
+        color: "#71767B",
         marginTop: 2,
       }}
     >
@@ -296,16 +296,16 @@ export function WardrobeRingSummaryCard({
     <View
       style={{
         marginTop: 10,
-        backgroundColor: "#ffffff",
-        borderWidth: 0.9,
-        borderColor: "#E9EBF8",
+        backgroundColor: "rgba(22, 24, 28, 0.78)",
+        borderWidth: 1,
+        borderColor: "rgba(255, 255, 255, 0.13)",
         borderRadius: 40,
         paddingVertical: 16,
         paddingHorizontal: 12,
-        shadowColor: "#00000040",
-        shadowOpacity: 0.02,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: 4 },
+        shadowColor: "#000000",
+        shadowOpacity: 0.45,
+        shadowRadius: 20,
+        shadowOffset: { width: 0, height: 10 },
         elevation: 10,
       }}
     >
@@ -361,7 +361,7 @@ export function WardrobeRingSummaryCard({
                 height: 80,
               }}
             >
-              <View className="h-10 w-10 items-center justify-center rounded-full  bg-[#F8F7FC80]">
+              <View className="h-10 w-10 items-center justify-center rounded-full bg-white/10 border border-white/10">
                 <Image
                   source={require("../../../../assets/fire_x.avif")}
                   style={{ width: 24, height: 24 }}

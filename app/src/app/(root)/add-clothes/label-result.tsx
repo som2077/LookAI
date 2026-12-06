@@ -149,7 +149,7 @@ export default function LabelResultScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#F9FAFB" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       {isSaving && (
         <View
           style={{
@@ -158,16 +158,16 @@ export default function LabelResultScreen() {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: "rgba(255,255,255,0.8)",
+            backgroundColor: "rgba(0,0,0,0.8)",
             zIndex: 100,
             justifyContent: "center",
             alignItems: "center",
           }}
         >
-          <ActivityIndicator size="large" color="#4F46E5" />
+          <ActivityIndicator size="large" color="#7C6AFF" />
         </View>
       )}
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
 
       {/* Absolute Floating Header */}
       <View
@@ -189,12 +189,14 @@ export default function LabelResultScreen() {
             width: 45,
             height: 45,
             borderRadius: 25,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: "rgba(22,24,28,0.85)",
+            borderWidth: 1,
+            borderColor: "rgba(255,255,255,0.14)",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <IconArrowLeft size={22} color="#1D1A27" />
+          <IconArrowLeft size={22} color="#FFFFFF" />
         </Pressable>
         <Text style={{ fontSize: 20, fontWeight: "500", color: "#FFFFFF" }}>
           Care Label Result
@@ -205,12 +207,14 @@ export default function LabelResultScreen() {
             width: 45,
             height: 45,
             borderRadius: 25,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: "rgba(22,24,28,0.85)",
+            borderWidth: 1,
+            borderColor: "rgba(255,255,255,0.14)",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <IconDotsVertical size={22} color="#1D1A27" />
+          <IconDotsVertical size={22} color="#FFFFFF" />
         </Pressable>
       </View>
 
@@ -227,17 +231,17 @@ export default function LabelResultScreen() {
                 position: "absolute",
                 top: insets.top + 50,
                 right: 40,
-                backgroundColor: "#ffffff",
+                backgroundColor: "#16181C",
                 borderRadius: 12,
                 shadowColor: "#000",
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.1,
-                shadowRadius: 12,
+                shadowOffset: { width: 0, height: 8 },
+                shadowOpacity: 0.45,
+                shadowRadius: 16,
                 elevation: 8,
                 minWidth: 140,
                 paddingVertical: 4,
                 borderWidth: 1,
-                borderColor: "#F3F4F6",
+                borderColor: "#2F3336",
               }}
             >
               <Pressable
@@ -266,7 +270,7 @@ export default function LabelResultScreen() {
       )}
 
       {/* Top Background/Image */}
-      <View style={{ flex: 1, backgroundColor: "#F9FAFB" }}>
+      <View style={{ flex: 1, backgroundColor: "#000000" }}>
         {photoUri ? (
           <>
             <Pressable
@@ -327,16 +331,13 @@ export default function LabelResultScreen() {
           left: 0,
           right: 0,
           height: "60%",
-          backgroundColor: "#FEFEFE",
+          backgroundColor: "#000000",
+          borderTopWidth: 1,
+          borderTopColor: "#2F3336",
           borderTopLeftRadius: 32,
           borderTopRightRadius: 32,
           paddingTop: 24,
           paddingHorizontal: 20,
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: -4 },
-          shadowOpacity: 0.05,
-          shadowRadius: 12,
-          elevation: 10,
         }}
       >
         {/* Time Pill and Bookmark */}
@@ -350,13 +351,15 @@ export default function LabelResultScreen() {
         >
           <View
             style={{
-              backgroundColor: "#00000010",
+              backgroundColor: "#16181C",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               paddingHorizontal: 12,
               paddingVertical: 6,
               borderRadius: 20,
             }}
           >
-            <Text style={{ fontSize: 11, fontWeight: "600", color: "#4B5563" }}>
+            <Text style={{ fontSize: 11, fontWeight: "600", color: "#8B98A5" }}>
               {formattedTime}
             </Text>
           </View>
@@ -365,18 +368,15 @@ export default function LabelResultScreen() {
             style={{
               width: 33,
               height: 33,
-              // borderRadius: 18,
-              backgroundColor: "#FFFFFF",
+              borderRadius: 18,
+              backgroundColor: "#16181C",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               alignItems: "center",
               justifyContent: "center",
-              // shadowColor: "#000",
-              // shadowOffset: { width: 0, height: 2 },
-              // shadowOpacity: 0.1,
-              // shadowRadius: 4,
-              // elevation: 2,
             }}
           >
-            <IconBookmark size={20} color="#1D1A27" />
+            <IconBookmark size={20} color="#E7E9EA" />
           </Pressable>)}
         </View>
 
@@ -387,20 +387,20 @@ export default function LabelResultScreen() {
 
           {result.is_valid_apparel === false ? (
             <View style={{ marginTop: 20, alignItems: "center", paddingHorizontal: 20 }}>
-              <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: "#FEF2F2", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+              <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: "rgba(239,68,68,0.16)", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
                 <IconAlertTriangle size={32} color="#EF4444" />
               </View>
-              <Text style={{ fontSize: 20, fontWeight: "700", color: "#111827", textAlign: "center", marginBottom: 8 }}>
+              <Text style={{ fontSize: 20, fontWeight: "700", color: "#FFFFFF", textAlign: "center", marginBottom: 8 }}>
                 Invalid Label
               </Text>
-              <Text style={{ fontSize: 15, color: "#4B5563", textAlign: "center", lineHeight: 22, marginBottom: 32 }}>
+              <Text style={{ fontSize: 15, color: "#8B98A5", textAlign: "center", lineHeight: 22, marginBottom: 32 }}>
                 {result.rejection_reason || "This does not appear to be a clothing, footwear, or accessory label. Please scan a valid apparel label."}
               </Text>
 
               <Pressable
                 onPress={() => router.back()}
                 style={{
-                  backgroundColor: "#111827",
+                  backgroundColor: "#EFF3F4",
                   paddingVertical: 16,
                   paddingHorizontal: 32,
                   borderRadius: 28,
@@ -408,7 +408,7 @@ export default function LabelResultScreen() {
                   alignItems: "center"
                 }}
               >
-                <Text style={{ color: "#FFFFFF", fontSize: 16, fontWeight: "600" }}>
+                <Text style={{ color: "#0F1419", fontSize: 16, fontWeight: "700" }}>
                   Try Again
                 </Text>
               </Pressable>
@@ -420,13 +420,13 @@ export default function LabelResultScreen() {
                 <View
                   style={{
                     marginBottom: 16,
-                    backgroundColor: "#FEF2F2",
+                    backgroundColor: "rgba(239,68,68,0.14)",
                     padding: 16,
                     borderRadius: 16,
                     flexDirection: "row",
                     alignItems: "flex-start",
                     borderWidth: 1,
-                    borderColor: "#FCA5A5",
+                    borderColor: "rgba(239,68,68,0.35)",
                   }}
                 >
                   <IconAlertTriangle
@@ -437,7 +437,7 @@ export default function LabelResultScreen() {
                   <View style={{ flex: 1 }}>
                     <Text
                       style={{
-                        color: "#991B1B",
+                        color: "#F87171",
                         fontWeight: "700",
                         marginBottom: 4,
                       }}
@@ -445,7 +445,7 @@ export default function LabelResultScreen() {
                       Review Needed
                     </Text>
                     <Text
-                      style={{ color: "#B91C1C", fontSize: 13, lineHeight: 18 }}
+                      style={{ color: "#FCA5A5", fontSize: 13, lineHeight: 18 }}
                     >
                       {result.review_notes ||
                         "The AI could not confidently read all symbols or standards."}
@@ -459,7 +459,9 @@ export default function LabelResultScreen() {
                 <View
                   style={{
                     marginBottom: 16,
-                    backgroundColor: "#FFF",
+                    backgroundColor: "#16181C",
+                    borderWidth: 1,
+                    borderColor: "#2F3336",
                     padding: 16,
                     borderRadius: 16,
                   }}
@@ -467,7 +469,7 @@ export default function LabelResultScreen() {
                   {result.title && (
               <Text
                 style={{
-                  color: "#111827",
+                  color: "#FFFFFF",
                   fontSize: 18,
                   fontWeight: "800",
                   marginBottom: 4,
@@ -478,7 +480,7 @@ export default function LabelResultScreen() {
             )}
             <Text
               style={{
-                color: "#4B5563",
+                color: "#8B98A5",
                 fontSize: 16,
                 fontWeight: "700",
                 marginBottom: 12,
@@ -504,21 +506,21 @@ export default function LabelResultScreen() {
                         }}
                       >
                         
-                        {symbol.category === "washing" ? <IconWashMachine size={22} color="#9CA3AF" /> :
-                         symbol.category === "ironing" ? <IconIroning1 size={22} color="#9CA3AF" /> :
-                         symbol.category === "bleaching" ? <IconBleachOff size={22} color="#9CA3AF" /> :
-                         symbol.category === "drying" ? <IconWind size={22} color="#9CA3AF" /> :
-                         symbol.category === "professional_care" ? <IconShirt size={22} color="#9CA3AF" /> :
-                         symbol.category === "wringing" ? <IconShirt size={22} color="#9CA3AF" /> :
-                         symbol.category === "dry_cleaning" ? <IconShirt size={22} color="#9CA3AF" /> :
-                         <IconCircleFilled size={22} color="#9CA3AF" />}
+                        {symbol.category === "washing" ? <IconWashMachine size={22} color="#8B98A5" /> :
+                         symbol.category === "ironing" ? <IconIroning1 size={22} color="#8B98A5" /> :
+                         symbol.category === "bleaching" ? <IconBleachOff size={22} color="#8B98A5" /> :
+                         symbol.category === "drying" ? <IconWind size={22} color="#8B98A5" /> :
+                         symbol.category === "professional_care" ? <IconShirt size={22} color="#8B98A5" /> :
+                         symbol.category === "wringing" ? <IconShirt size={22} color="#8B98A5" /> :
+                         symbol.category === "dry_cleaning" ? <IconShirt size={22} color="#8B98A5" /> :
+                         <IconCircleFilled size={22} color="#8B98A5" />}
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text
                           style={{
                             fontSize: 14,
                             fontWeight: "700",
-                            color: "#374151",
+                            color: "#E7E9EA",
                             lineHeight: 20,
                           }}
                         >
@@ -527,7 +529,7 @@ export default function LabelResultScreen() {
                         <Text
                           style={{
                             fontSize: 12,
-                            color: "#9CA3AF",
+                            color: "#71767B",
                             marginTop: 4,
                             textTransform: "capitalize",
                           }}
@@ -544,7 +546,9 @@ export default function LabelResultScreen() {
               {result.instructions && (
                 <View
                   style={{
-                    backgroundColor: "#F3F4F6",
+                    backgroundColor: "#16181C",
+                    borderWidth: 1,
+                    borderColor: "#2F3336",
                     borderRadius: 16,
                     padding: 16,
                     marginBottom: 16,
@@ -552,7 +556,7 @@ export default function LabelResultScreen() {
                 >
                   <Text
                     style={{
-                      color: "#4B5563",
+                      color: "#FFFFFF",
                       fontSize: 14,
                       fontWeight: "700",
                       marginBottom: 8,
@@ -560,7 +564,7 @@ export default function LabelResultScreen() {
                   >
                     AI Care Notes
                   </Text>
-                  <Text style={{ color: "#4B5563", fontSize: 13, lineHeight: 20 }}>
+                  <Text style={{ color: "#8B98A5", fontSize: 13, lineHeight: 20 }}>
                     {result.instructions}
                   </Text>
                 </View>
@@ -579,9 +583,9 @@ export default function LabelResultScreen() {
             paddingHorizontal: 20,
             paddingVertical: 16,
             paddingBottom: insets.bottom > 0 ? insets.bottom + 8 : 24,
-            backgroundColor: "#FEFEFE",
+            backgroundColor: "rgba(0,0,0,0.94)",
             borderTopWidth: 1,
-            borderColor: "#E5E7EB30",
+            borderColor: "#2F3336",
             flexDirection: "row",
             justifyContent: "space-between",
           }}
@@ -591,7 +595,8 @@ export default function LabelResultScreen() {
               flex: 1,
               marginRight: 8,
               borderWidth: 1,
-              borderColor: "#111827",
+              borderColor: "#2F3336",
+              backgroundColor: "#16181C",
               borderRadius: 28,
               paddingVertical: 16,
               alignItems: "center",
@@ -604,12 +609,12 @@ export default function LabelResultScreen() {
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <IconSparklesFilled size={20} color="#111827" />
+              <IconSparklesFilled size={20} color="#E7E9EA" />
               <Text
                 style={{
                   fontSize: 16,
                   fontWeight: "600",
-                  color: "#111827",
+                  color: "#E7E9EA",
                   marginLeft: 6,
                 }}
               >
@@ -621,7 +626,7 @@ export default function LabelResultScreen() {
             style={{
               flex: 1,
               marginLeft: 8,
-              backgroundColor: "#111827",
+              backgroundColor: "#EFF3F4",
               borderRadius: 28,
               paddingVertical: 16,
               alignItems: "center",
@@ -633,8 +638,8 @@ export default function LabelResultScreen() {
             <Text
               style={{
                 fontSize: 16,
-                fontWeight: "600",
-                color: "#FFFFFF",
+                fontWeight: "700",
+                color: "#0F1419",
               }}
             >
               Done

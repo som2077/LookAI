@@ -152,30 +152,30 @@ export default function CalendarPrototypeScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white">
-      <StatusBar style="dark" />
-      <SafeAreaView edges={["top"]} className="bg-white z-10 shadow-sm">
-        <View className="flex-row items-center px-4 py-3 border-b border-gray-100">
+    <View className="flex-1 bg-black">
+      <StatusBar style="light" />
+      <SafeAreaView edges={["top"]} className="bg-black z-10">
+        <View className="flex-row items-center px-4 py-3 border-b border-[#2F3336]">
           <Pressable
             onPress={() => router.back()}
-            className="mr-4 p-2 rounded-full active:bg-gray-100"
+            className="mr-4 p-2 rounded-full active:bg-[#16181C]"
           >
-            <IconArrowLeft size={24} color="#111827" />
+            <IconArrowLeft size={24} color="#E7E9EA" />
           </Pressable>
-          <Text className="text-xl font-bold text-gray-900">
+          <Text className="text-xl font-bold text-white">
             Outfit Calendar
           </Text>
         </View>
       </SafeAreaView>
 
       <ScrollView
-        className="flex-1 bg-white"
+        className="flex-1 bg-black"
         contentContainerStyle={{ paddingBottom: 100 }}
         scrollEnabled={scrollEnabled}
       >
         <View className="flex-row">
           {/* Time Column */}
-          <View className="w-16 border-r border-gray-100 items-center pt-3">
+          <View className="w-16 border-r border-[#2F3336] items-center pt-3">
             {HOURS.map((hour) => (
               <View
                 key={hour}
@@ -183,7 +183,7 @@ export default function CalendarPrototypeScreen() {
                 className="w-full pr-2 items-end"
               >
                 {hour !== 0 && (
-                  <Text className="text-xs text-gray-500 font-medium -mt-2.5">
+                  <Text className="text-xs text-[#71767B] font-medium -mt-2.5">
                     {formatTime(hour)}
                   </Text>
                 )}
@@ -198,7 +198,7 @@ export default function CalendarPrototypeScreen() {
                 <View
                   key={hour}
                   style={{ height: HOUR_HEIGHT }}
-                  className="w-full border-b border-gray-100"
+                  className="w-full border-b border-[#16181C]"
                 />
               ))}
 
@@ -206,14 +206,14 @@ export default function CalendarPrototypeScreen() {
               {draftEvent && (
                 <Animated.View
                   style={[styles.eventBlock, animatedEventStyle]}
-                  className="absolute left-1 right-2 bg-blue-50 border border-blue-400 rounded-md shadow-sm"
+                  className="absolute left-1 right-2 bg-[#1D9BF0]/20 border border-[#1D9BF0] rounded-md"
                 >
                   <GestureDetector gesture={panBody}>
                     <Animated.View className="flex-1 px-3 py-2 justify-center">
-                      <Text className="text-blue-900 font-bold text-sm">
+                      <Text className="text-[#E7E9EA] font-bold text-sm">
                         {draftEvent.title}
                       </Text>
-                      <Text className="text-blue-700 text-xs mt-0.5">
+                      <Text className="text-[#1D9BF0] text-xs mt-0.5">
                         {formatTime(draftEvent.start)} -{" "}
                         {formatTime(draftEvent.end)}
                       </Text>
@@ -245,9 +245,9 @@ export default function CalendarPrototypeScreen() {
         <View className="absolute bottom-10 left-0 right-0 items-center">
           <Pressable
             onPress={() => setModalVisible(true)}
-            className="bg-gray-900 px-6 py-4 rounded-full shadow-lg flex-row items-center"
+            className="bg-[#EFF3F4] px-6 py-4 rounded-full shadow-lg flex-row items-center"
           >
-            <Text className="text-white font-bold text-[15px]">
+            <Text className="text-[#0F1419] font-bold text-[15px]">
               Create Event
             </Text>
           </Pressable>
@@ -256,47 +256,47 @@ export default function CalendarPrototypeScreen() {
 
       {/* Bottom Sheet Modal (Simplified for Prototype) */}
       <Modal visible={isModalVisible} animationType="slide" transparent>
-        <View className="flex-1 justify-end bg-black/40">
-          <View className="bg-white rounded-t-3xl p-6 min-h-[50%]">
+        <View className="flex-1 justify-end bg-black/70">
+          <View className="bg-[#16181C] border-t border-white/10 rounded-t-3xl p-6 min-h-[50%]">
             <View className="flex-row justify-between items-center mb-6">
-              <Text className="text-2xl font-extrabold">Add title</Text>
+              <Text className="text-2xl font-extrabold text-white">Add title</Text>
               <Pressable
                 onPress={() => setModalVisible(false)}
-                className="p-2 bg-gray-100 rounded-full"
+                className="p-2 bg-[#202327] border border-[#2F3336] rounded-full"
               >
-                <IconX size={20} color="#111827" />
+                <IconX size={20} color="#E7E9EA" />
               </Pressable>
             </View>
 
             <View className="flex-row gap-2 mb-8">
-              <View className="bg-gray-200 px-4 py-2 rounded-lg">
-                <Text className="font-medium text-gray-800">Event</Text>
+              <View className="bg-[#EFF3F4] px-4 py-2 rounded-lg">
+                <Text className="font-semibold text-[#0F1419]">Event</Text>
               </View>
-              <View className="bg-white border border-gray-200 px-4 py-2 rounded-lg">
-                <Text className="font-medium text-gray-600">Outfit</Text>
+              <View className="bg-[#202327] border border-[#2F3336] px-4 py-2 rounded-lg">
+                <Text className="font-medium text-[#8B98A5]">Outfit</Text>
               </View>
             </View>
 
             {draftEvent && (
               <View className="mb-6">
-                <Text className="text-gray-500 mb-1 font-medium text-sm">
+                <Text className="text-[#8B98A5] mb-1 font-medium text-sm">
                   Time
                 </Text>
-                <Text className="text-lg font-bold text-gray-900">
+                <Text className="text-lg font-bold text-white">
                   {formatTime(draftEvent.start)} - {formatTime(draftEvent.end)}
                 </Text>
               </View>
             )}
 
             <Pressable
-              className="mt-auto bg-blue-600 py-4 rounded-xl items-center"
+              className="mt-auto bg-[#EFF3F4] py-4 rounded-full items-center"
               onPress={() => {
                 setModalVisible(false);
                 setDraftEvent(null);
                 // Here we would actually save the event
               }}
             >
-              <Text className="text-white font-bold text-lg">Save</Text>
+              <Text className="text-[#0F1419] font-bold text-lg">Save</Text>
             </Pressable>
           </View>
         </View>

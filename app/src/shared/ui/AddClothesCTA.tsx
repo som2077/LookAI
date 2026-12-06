@@ -17,7 +17,7 @@ export function AddClothesCTA() {
         style={{
           fontSize: 17,
           fontFamily: "TikTokSans16pt-Bold",
-          color: "#1D1A27",
+          color: "#E7E9EA",
           textAlign: "center",
           marginBottom: 4,
         }}
@@ -27,7 +27,7 @@ export function AddClothesCTA() {
       <Text
         style={{
           fontSize: 13,
-          color: "#8E8D98",
+          color: "#71767B",
           fontFamily: "TikTokSans16pt-Medium",
           textAlign: "center",
           lineHeight: 18,
@@ -38,6 +38,7 @@ export function AddClothesCTA() {
 
       <ExpoImage
         source={require("@/assets/ScribbleArrow.svg")}
+        tintColor="#71767B"
         style={{
           position: "absolute",
           bottom: -10,

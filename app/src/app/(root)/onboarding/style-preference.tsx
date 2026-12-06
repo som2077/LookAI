@@ -61,18 +61,18 @@ const StyleChip = React.memo(function StyleChip({
     <Pressable
       onPress={handlePress}
       className={`rounded-full border px-5 py-3 flex-row items-center gap-2 ${
-        selected ? "border-black bg-black" : "border-transparent bg-[#ECEDF9]"
+        selected ? "border-[#EFF3F4] bg-[#EFF3F4]" : "border-[#2F3336] bg-[#16181C]"
       }`}
     >
       {Icon && (
         <Icon
           size={16}
-          color={selected ? "white" : "#000000"}
+          color={selected ? "#0F1419" : "#E7E9EA"}
           strokeWidth={2.5}
         />
       )}
       <Text
-        className={`text-base font-sans ${selected ? "font-semibold text-white" : "font-medium text-[#000000]"}`}
+        className={`text-base font-sans ${selected ? "font-semibold text-[#0F1419]" : "font-medium text-[#E7E9EA]"}`}
       >
         {label}
       </Text>
@@ -143,10 +143,10 @@ export default function StylePreferenceScreen() {
       <OnboardingHeader step={5} />
 
       <View className="mt-4">
-        <Text className="text-4xl font-sans font-semibold tracking-tight text-[#1D1A27]">
+        <Text className="text-4xl font-sans font-semibold tracking-tight text-white">
           Style preferences
         </Text>
-        <Text className="mt-3 text-[15px] font-sans leading-relaxed text-[#4B4852]">
+        <Text className="mt-3 text-[15px] font-sans leading-relaxed text-[#8B98A5]">
           Select up to 5 fashion styles that feel most like you.
         </Text>
       </View>

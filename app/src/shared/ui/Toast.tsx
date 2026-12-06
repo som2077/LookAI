@@ -10,9 +10,9 @@ import { useToastStore, type ToastItem, type ToastType } from "./toast-store";
 // full-screen overlay (zIndex 99999).
 
 const TOAST_COLORS: Record<ToastType, { bg: string; icon: string }> = {
-  success: { bg: "#1D1A27", icon: "#4ADE80" },
-  error: { bg: "#B91C1C", icon: "#FCA5A5" },
-  info: { bg: "#4C36F5", icon: "#E0E7FF" },
+  success: { bg: "rgba(22, 24, 28, 0.94)", icon: "#00BA7C" },
+  error: { bg: "rgba(42, 18, 22, 0.95)", icon: "#F4212E" },
+  info: { bg: "rgba(22, 24, 38, 0.94)", icon: "#7C6AFF" },
 };
 
 function ToastCard({ toast }: { toast: ToastItem }) {
@@ -80,11 +80,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.14)",
     shadowColor: "#000",
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 8,
     maxWidth: 460,
   },
   message: {

@@ -98,7 +98,7 @@ function AnimatedArc({
         cx={center}
         cy={center}
         r={radius}
-        stroke="#E5E8F5"
+        stroke="#2F3336"
         strokeWidth={stroke}
         fill="transparent"
       />
@@ -106,7 +106,7 @@ function AnimatedArc({
         cx={center}
         cy={center}
         r={radius}
-        stroke="#1C1C1E"
+        stroke="#1D9BF0"
         strokeWidth={stroke}
         strokeLinecap="round"
         strokeDasharray={`${circumference} ${circumference}`}
@@ -242,7 +242,7 @@ export const WeatherOutfitCard = React.memo(function WeatherOutfitCard() {
               : "Could not load weather. Please retry."}
           </Text>
           <Pressable onPress={fetchWeather} style={styles.retryBtn}>
-            <IconRefresh size={13} color="#6366F1" strokeWidth={2} />
+            <IconRefresh size={13} color="#A78BFA" strokeWidth={2} />
             <Text style={styles.retryText}>Retry</Text>
           </Pressable>
         </View>
@@ -269,7 +269,7 @@ export const WeatherOutfitCard = React.memo(function WeatherOutfitCard() {
           <View style={styles.infoBox}>
             {/* Location + live */}
             <View style={styles.locationPill}>
-              <IconMapPin size={11} color="#1C1C1E" strokeWidth={2} />
+              <IconMapPin size={11} color="#E7E9EA" strokeWidth={2} />
               <Text style={styles.locationText} numberOfLines={1}>
                 {data.city}, {data.state}
               </Text>
@@ -326,45 +326,45 @@ const styles = StyleSheet.create({
   outerWrapper: { marginTop: 10 },
 
   card: {
-    backgroundColor: "#FFFFFF",
-    borderColor: "#F0F0F5",
-    borderWidth: 0.7,
+    backgroundColor: "rgba(22, 24, 28, 0.78)",
+    borderColor: "rgba(255, 255, 255, 0.13)",
+    borderWidth: 1,
     borderRadius: 40,
     padding: 25,
-    shadowColor: "#00000040",
-    shadowOpacity: 0.04,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 12 },
+    shadowColor: "#000000",
+    shadowOpacity: 0.45,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 10 },
     elevation: 10,
   },
 
   skeleton: {
     minHeight: 150,
-    backgroundColor: "#F3F4F6",
-    borderColor: "#F3F4F6",
+    backgroundColor: "#16181C",
+    borderColor: "#2F3336",
   },
 
   errorCard: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: "#FAFAFA",
-    borderColor: "#E5E7EB",
+    backgroundColor: "rgba(22, 24, 28, 0.78)",
+    borderColor: "rgba(255, 255, 255, 0.12)",
     borderWidth: 1,
     borderRadius: 20,
     padding: 14,
   },
-  errorText: { flex: 1, fontSize: 12, color: "#6B7280", lineHeight: 17 },
+  errorText: { flex: 1, fontSize: 12, color: "#8B98A5", lineHeight: 17 },
   retryBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#EEF2FF",
+    backgroundColor: "rgba(124, 106, 255, 0.18)",
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
-  retryText: { fontSize: 11, color: "#6366F1", fontWeight: "700" },
+  retryText: { fontSize: 11, color: "#C4B5FD", fontWeight: "700" },
 
   // Top row
   topRow: {
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
   },
   conditionText: {
     fontSize: 10,
-    color: "#6B7280",
+    color: "#8B98A5",
     fontWeight: "600",
     textAlign: "center",
   },
@@ -398,32 +398,32 @@ const styles = StyleSheet.create({
   locationText: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#1C1C1E",
+    color: "#E7E9EA",
     flexShrink: 1,
   },
   liveDot: {
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: "#FF000F",
+    backgroundColor: "#F4212E",
     marginLeft: 2,
   },
   liveText: {
     fontSize: 11,
     fontWeight: "600",
-    color: "#1C1C1E",
+    color: "#E7E9EA",
   },
 
   tempText: {
     fontSize: 36,
     fontWeight: "800",
-    color: "#1C1C1E",
+    color: "#FFFFFF",
     letterSpacing: -1,
     lineHeight: 40,
   },
   feelsLike: {
     fontSize: 11,
-    color: "#9CA3AF",
+    color: "#71767B",
     fontWeight: "500",
     marginTop: 2,
   },
@@ -439,20 +439,20 @@ const styles = StyleSheet.create({
   ringScore: {
     fontSize: 15,
     fontWeight: "800",
-    color: "#1C1C1E",
+    color: "#FFFFFF",
     lineHeight: 20,
   },
   ringLabel: {
     fontSize: 7,
     fontWeight: "600",
-    color: "#9CA3AF",
+    color: "#71767B",
     letterSpacing: 0.3,
   },
 
   // Divider
   divider: {
     height: 1,
-    backgroundColor: "#F0F0F5",
+    backgroundColor: "#2F3336",
     marginBottom: 14,
   },
 
@@ -472,17 +472,17 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#1C1C1E",
+    color: "#E7E9EA",
   },
   statLabel: {
     fontSize: 10,
-    color: "#9CA3AF",
+    color: "#71767B",
     fontWeight: "500",
     marginTop: 1,
   },
   statDivider: {
     width: 1,
     height: 32,
-    backgroundColor: "#F0F0F5",
+    backgroundColor: "#2F3336",
   },
 });

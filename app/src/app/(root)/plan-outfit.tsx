@@ -192,7 +192,7 @@ export default function PlanOutfitScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Pressable onPress={() => router.replace("/(root)/(tabs)")} style={{ padding: 4 }}>
-          <IconArrowLeft size={24} color="#1D1A27" />
+          <IconArrowLeft size={24} color="#E7E9EA" />
         </Pressable>
         <Text style={styles.headerTitle}>Publish Outfit</Text>
         <View style={{ width: 32 }} />
@@ -240,7 +240,7 @@ export default function PlanOutfitScreen() {
             }}
           >
             <View style={styles.listButtonLeft}>
-              <IconCalendarEvent size={22} color="#1D1A27" />
+              <IconCalendarEvent size={22} color="#E7E9EA" />
               <Text style={styles.listButtonText}>Plan Future Outfit</Text>
             </View>
             <Text style={styles.listButtonSub}>Add to calendar</Text>
@@ -249,7 +249,7 @@ export default function PlanOutfitScreen() {
 
           <Pressable style={styles.listButton} onPress={handleShare}>
             <View style={styles.listButtonLeft}>
-              <IconShare size={22} color="#1D1A27" />
+              <IconShare size={22} color="#E7E9EA" />
               <Text style={styles.listButtonText}>Share</Text>
             </View>
             <Text style={styles.listButtonSub}>Post or message</Text>
@@ -258,7 +258,7 @@ export default function PlanOutfitScreen() {
 
           <Pressable style={styles.listButton} onPress={handleSaveToGallery}>
             <View style={styles.listButtonLeft}>
-              <IconPhoto size={22} color="#1D1A27" />
+              <IconPhoto size={22} color="#E7E9EA" />
               <Text style={styles.listButtonText}>Save to Gallery</Text>
             </View>
             <Text style={styles.listButtonSub}>Download to phone</Text>
@@ -286,7 +286,7 @@ export default function PlanOutfitScreen() {
                 onPress={() => setIsModalVisible(false)}
                 style={{ padding: 4 }}
               >
-                <IconX size={24} color="#1D1A27" />
+                <IconX size={24} color="#E7E9EA" />
               </TouchableOpacity>
             </View>
 
@@ -307,7 +307,8 @@ export default function PlanOutfitScreen() {
                   markedDates={{
                     [selectedDate]: {
                       selected: true,
-                      selectedColor: "#1D1A27",
+                      selectedColor: "#EFF3F4",
+                      selectedTextColor: "#0F1419",
                     },
                   }}
                   customHeaderTitle={
@@ -322,27 +323,29 @@ export default function PlanOutfitScreen() {
                       <Text style={styles.monthYearHeaderText}>
                         {MONTH_FULL_NAMES[currentMonth]} {currentYear}
                       </Text>
-                      <IconChevronDown size={16} color="#1D1A27" />
+                      <IconChevronDown size={16} color="#E7E9EA" />
                     </TouchableOpacity>
                   }
                   theme={{
-                    todayTextColor: "#1D1A27",
-                    arrowColor: "#1D1A27",
+                    calendarBackground: "#16181C",
+                    todayTextColor: "#1D9BF0",
+                    arrowColor: "#E7E9EA",
                     textDayFontWeight: "600",
                     textMonthFontWeight: "800",
                     textDayHeaderFontWeight: "500",
-                    textSectionTitleColor: "#9CA3AF",
-                    selectedDayBackgroundColor: "#374151",
-                    selectedDayTextColor: "#ffffff",
-                    dayTextColor: "#1D1A27",
-                    monthTextColor: "#1D1A27",
+                    textSectionTitleColor: "#71767B",
+                    selectedDayBackgroundColor: "#EFF3F4",
+                    selectedDayTextColor: "#0F1419",
+                    dayTextColor: "#E7E9EA",
+                    textDisabledColor: "#536471",
+                    monthTextColor: "#FFFFFF",
                   }}
                   renderArrow={(direction) => (
                     <View style={styles.calendarArrowContainer}>
                       {direction === "left" ? (
-                        <IconChevronLeft size={16} color="#4B5563" />
+                        <IconChevronLeft size={16} color="#E7E9EA" />
                       ) : (
-                        <IconChevronRight size={16} color="#4B5563" />
+                        <IconChevronRight size={16} color="#E7E9EA" />
                       )}
                     </View>
                   )}
@@ -355,7 +358,7 @@ export default function PlanOutfitScreen() {
                   style={styles.timeSelector}
                   onPress={() => setShowTimePicker(true)}
                 >
-                  <IconClock size={20} color="#6B7280" />
+                  <IconClock size={20} color="#8B98A5" />
                   <Text
                     style={
                       selectedTime
@@ -434,8 +437,8 @@ export default function PlanOutfitScreen() {
                       setSelectedTime(date);
                     }}
                     // @ts-ignore
-                    textColor="#1D1A27"
-                    theme="light"
+                    textColor="#FFFFFF"
+                    theme="dark"
                     locale="en-US"
                     style={{ alignSelf: "center", height: 200, width: 300 }}
                   />
@@ -481,14 +484,14 @@ export default function PlanOutfitScreen() {
                       onPress={() => setPickerYear((y) => y - 1)}
                       style={styles.yearArrow}
                     >
-                      <IconChevronLeft size={20} color="#4B5563" />
+                      <IconChevronLeft size={20} color="#E7E9EA" />
                     </TouchableOpacity>
                     <Text style={styles.yearText}>{pickerYear}</Text>
                     <TouchableOpacity
                       onPress={() => setPickerYear((y) => y + 1)}
                       style={styles.yearArrow}
                     >
-                      <IconChevronRight size={20} color="#4B5563" />
+                      <IconChevronRight size={20} color="#E7E9EA" />
                     </TouchableOpacity>
                   </View>
 
@@ -537,7 +540,7 @@ export default function PlanOutfitScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "#000000",
   },
   header: {
     flexDirection: "row",
@@ -549,42 +552,42 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#1D1A27",
+    color: "#FFFFFF",
   },
   scrollContent: {
     padding: 20,
   },
   previewContainer: {
     width: "100%",
-    // backgroundColor: "#F3F4F6",
+    backgroundColor: "#14161A",
     borderRadius: 24,
     marginBottom: 20,
-    // padding: 16,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#2F3336",
+    overflow: "hidden",
   },
   previewImage: {
     width: "100%",
     height: "100%",
   },
   primaryButton: {
-    backgroundColor: "#1D1A27",
+    backgroundColor: "#EFF3F4",
     width: "100%",
     paddingVertical: 18,
-    borderRadius: 16,
+    borderRadius: 999,
     alignItems: "center",
     marginBottom: 20,
   },
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: "#0F1419",
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   secondaryActionsGroup: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#2F3336",
     overflow: "hidden",
   },
   listButton: {
@@ -602,15 +605,15 @@ const styles = StyleSheet.create({
   listButtonText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#1D1A27",
+    color: "#E7E9EA",
   },
   listButtonSub: {
     fontSize: 13,
-    color: "#6B7280",
+    color: "#8B98A5",
   },
   divider: {
     height: 1,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#2F3336",
     marginHorizontal: 16,
   },
   section: {
@@ -619,29 +622,29 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#4B5563",
+    color: "#8B98A5",
     marginBottom: 12,
   },
   notesInput: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
     borderRadius: 16,
     padding: 16,
     minHeight: 100,
     fontSize: 16,
-    color: "#1D1A27",
+    color: "#E7E9EA",
     textAlignVertical: "top",
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#2F3336",
   },
   calendarWrapper: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
     borderRadius: 35,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#2F3336",
   },
   calendarArrowContainer: {
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#202327",
     borderRadius: 16,
     padding: 6,
     justifyContent: "center",
@@ -649,7 +652,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#000000",
   },
   modalHeader: {
     flexDirection: "row",
@@ -657,12 +660,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 20,
     paddingVertical: 10,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#000000",
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#1D1A27",
+    color: "#FFFFFF",
   },
   modalScroll: {
     paddingHorizontal: 20,
@@ -676,49 +679,51 @@ const styles = StyleSheet.create({
   timeSelector: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: "#2F3336",
     gap: 12,
   },
   timeText: {
     fontSize: 16,
-    color: "#1D1A27",
+    color: "#E7E9EA",
     fontWeight: "500",
   },
   timeTextPlaceholder: {
     fontSize: 16,
-    color: "#9CA3AF",
+    color: "#71767B",
   },
   modalFooter: {
     padding: 20,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#000000",
     borderTopWidth: 1,
-    borderTopColor: "#E5E7EB",
+    borderTopColor: "#2F3336",
   },
   planButton: {
-    backgroundColor: "#1D1A27",
+    backgroundColor: "#EFF3F4",
     paddingVertical: 16,
-    borderRadius: 16,
+    borderRadius: 999,
     alignItems: "center",
   },
   planButtonText: {
-    color: "#FFFFFF",
+    color: "#0F1419",
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   bottomSheetOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.4)",
+    backgroundColor: "rgba(0, 0, 0, 0.72)",
     justifyContent: "flex-end",
   },
   bottomSheetDismissArea: {
     flex: 1,
   },
   bottomSheetContainer: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
+    borderTopWidth: 1,
+    borderTopColor: "rgba(255,255,255,0.12)",
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     paddingBottom: 32,
@@ -733,12 +738,12 @@ const styles = StyleSheet.create({
   bottomSheetTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#1D1A27",
+    color: "#FFFFFF",
   },
   bottomSheetDoneText: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#3B82F6",
+    color: "#1D9BF0",
   },
   monthYearHeaderButton: {
     flexDirection: "row",
@@ -750,7 +755,7 @@ const styles = StyleSheet.create({
   monthYearHeaderText: {
     fontSize: 17,
     fontWeight: "800",
-    color: "#1D1A27",
+    color: "#FFFFFF",
   },
   yearRow: {
     flexDirection: "row",
@@ -766,7 +771,7 @@ const styles = StyleSheet.create({
   yearText: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#1D1A27",
+    color: "#FFFFFF",
     minWidth: 60,
     textAlign: "center",
   },
@@ -784,15 +789,15 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   monthCellSelected: {
-    backgroundColor: "#1D1A27",
+    backgroundColor: "#EFF3F4",
   },
   monthCellText: {
     fontSize: 15,
     fontWeight: "500",
-    color: "#4B5563",
+    color: "#8B98A5",
   },
   monthCellTextSelected: {
-    color: "#FFFFFF",
+    color: "#0F1419",
     fontWeight: "700",
   },
 });

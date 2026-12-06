@@ -123,13 +123,13 @@ const CompletedCardSlide = React.memo(function CompletedCardSlide({
       style={{ width: CARD_WIDTH }}
       onPress={() => onViewDetails(outfitIndex)}
     >
-      <View className="flex-row rounded-[24px] border-[0.8px] border-[#E9EBF8] bg-[#FFFFFF] overflow-hidden h-40">
+      <View className="flex-row rounded-[24px] border border-white/15 bg-[#16181C]/85 overflow-hidden h-40">
         <View
           className="justify-center items-center rounded-[24px]"
           style={{
             width: 135,
             height: 140,
-            backgroundColor: "#FFFFFF",
+            backgroundColor: "#1D1F23",
           }}
         >
           <ExpoImage
@@ -144,7 +144,7 @@ const CompletedCardSlide = React.memo(function CompletedCardSlide({
           <View className="px-2 pt-3 pb-1 ml-1">
             <View className="flex-row items-start justify-between mb-1">
               <Text
-                className="text-[#1D1A27] font-bold flex-1 mr-2"
+                className="text-[#E7E9EA] font-bold flex-1 mr-2"
                 style={{ fontSize: 17, fontFamily: "TikTokSans16pt-Bold" }}
                 numberOfLines={1}
               >
@@ -152,11 +152,11 @@ const CompletedCardSlide = React.memo(function CompletedCardSlide({
               </Text>
               <Text
                 style={{
-                  color: "#00000090",
+                  color: "#8B98A5",
                   fontSize: 11,
                   marginTop: 2,
                   marginRight: 7,
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: "rgba(255, 255, 255, 0.08)",
                   borderRadius: 30,
                   paddingVertical: 3,
                   paddingHorizontal: 8,
@@ -168,7 +168,7 @@ const CompletedCardSlide = React.memo(function CompletedCardSlide({
             </View>
             <Text
               style={{
-                color: "#9B9BAF",
+                color: "#71767B",
                 fontSize: 12,
                 marginBottom: 8,
                 marginTop: 2,
@@ -187,15 +187,15 @@ const CompletedCardSlide = React.memo(function CompletedCardSlide({
                     alignItems: "center",
                     gap: 4,
                     borderWidth: 1,
-                    borderColor: "#E9EBF8",
-                    backgroundColor: "#000000",
+                    borderColor: "rgba(255, 255, 255, 0.14)",
+                    backgroundColor: "rgba(255, 255, 255, 0.08)",
                     borderRadius: 8,
                   }}
                 >
-                  {getSeasonIcon(tag, "#FFFFFF", 12)}
+                  {getSeasonIcon(tag, "#E7E9EA", 12)}
                   <Text
                     style={{
-                      color: "#FFFFFF",
+                      color: "#E7E9EA",
                       fontSize: 11,
                       fontFamily: "TikTokSans16pt-Medium",
                     }}
@@ -226,7 +226,7 @@ const CompletedCardSlide = React.memo(function CompletedCardSlide({
             >
               <Text
                 style={{
-                  color: "#000000",
+                  color: "#EFF3F4",
                   fontSize: 13,
                   fontFamily: "TikTokSans16pt-Bold",
                 }}
@@ -254,7 +254,7 @@ const AnalyzingCardSlide = React.memo(function AnalyzingCardSlide({
 
   return (
     <View style={{ width: CARD_WIDTH }}>
-      <View className="flex-row rounded-[24px] border-[0.8px] border-[#E9EBF8] bg-[#FFFFFF] overflow-hidden h-40">
+      <View className="flex-row rounded-[24px] border border-white/15 bg-[#16181C]/85 overflow-hidden h-40">
         <View
           style={{ width: 135, height: 140 }}
           className="overflow-hidden justify-center items-center rounded-[24px]"
@@ -304,15 +304,15 @@ const AnalyzingCardSlide = React.memo(function AnalyzingCardSlide({
 
         <View className="flex-1 justify-center px-3 ml-1">
           <Text
-            className="text-[#1D1A27] font-bold mb-2"
+            className="text-[#E7E9EA] font-bold mb-2"
             style={{ fontSize: 16 }}
           >
             Analyzing cloth...
           </Text>
-          <View className="h-[9px] rounded-full bg-[#EDEDF260] w-4/5 mb-[7px]" />
-          <View className="h-[9px] rounded-full bg-[#EDEDF260] w-3/5 mb-[7px]" />
-          <View className="h-[9px] rounded-full bg-[#EDEDF260] w-2/5 mb-[10px]" />
-          <Text className="text-[#000000] font-sans" style={{ fontSize: 11 }}>
+          <View className="h-[9px] rounded-full bg-white/10 w-4/5 mb-[7px]" />
+          <View className="h-[9px] rounded-full bg-white/10 w-3/5 mb-[7px]" />
+          <View className="h-[9px] rounded-full bg-white/10 w-2/5 mb-[10px]" />
+          <Text className="text-[#71767B] font-sans" style={{ fontSize: 11 }}>
             {"We'll notify you when done!"}
           </Text>
         </View>
@@ -411,7 +411,7 @@ const ModeGroupCarousel = React.memo(function ModeGroupCarousel({
                 width: i === safeIndex ? 8 : 6,
                 height: i === safeIndex ? 8 : 6,
                 borderRadius: 5,
-                backgroundColor: i === safeIndex ? "#1C1C1E" : "#C7C7C7",
+                backgroundColor: i === safeIndex ? "#EFF3F4" : "#2F3336",
               }}
             />
           ))}

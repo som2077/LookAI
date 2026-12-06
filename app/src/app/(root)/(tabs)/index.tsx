@@ -51,7 +51,7 @@ const RING_SEGMENT_BASE: readonly Omit<RingProgressSegment, "progress">[] = [
   { id: "outer", color: "#01B3F7", radius: 90, strokeWidth: 15 },
   { id: "middle", color: "#AB86F1", radius: 73, strokeWidth: 15 },
   { id: "inner", color: "#FEC466", radius: 56, strokeWidth: 15 },
-  { id: "innermost", color: "#000000", radius: 39, strokeWidth: 15 },
+  { id: "innermost", color: "#E7E9EA", radius: 39, strokeWidth: 15 },
 ] as const;
 
 type CardKey = "wardrobe" | "blank1";
@@ -103,11 +103,11 @@ const HomeCard = React.memo(function HomeCard({
               onPress={() =>
                 router.push("/(root)/(subscription)/subscription" as never)
               }
-              className="mt-4 flex-row border border-[#FECACA] items-center bg-[#FEF2F2] rounded-[16px] px-4 py-3"
+              className="mt-4 flex-row border border-[#F4212E]/40 items-center bg-[#F4212E]/15 rounded-[16px] px-4 py-3"
             >
-              <IconAlertTriangle size={20} color="#EF4444" strokeWidth={1.5} />
+              <IconAlertTriangle size={20} color="#F4212E" strokeWidth={1.5} />
               <Text
-                className="ml-3 text-[#991B1B] font-sans"
+                className="ml-3 text-[#FCA5A5] font-sans"
                 style={{ fontSize: 13, flex: 1, fontWeight: "600" }}
               >
                 Wardrobe limit reached ({wardrobeCount}/{wardrobeLimit}).
@@ -131,22 +131,22 @@ const HomeCard = React.memo(function HomeCard({
               topLeft: "#01B3F7",
               topRight: "#AB86F1",
               bottomLeft: "#FEC466",
-              bottomRight: "#1D1A27",
+              bottomRight: "#E7E9EA",
             }}
           />
           <View
             style={{
-              borderWidth: 0.7,
-              borderColor: "#E9EBF8",
-              backgroundColor: "#FFFFFF",
+              borderWidth: 1,
+              borderColor: "rgba(255, 255, 255, 0.12)",
+              backgroundColor: "rgba(22, 24, 28, 0.78)",
               borderRadius: 24,
               padding: 8,
               marginTop: 5,
-              shadowColor: "#00000040",
-              shadowOpacity: 0.02,
-              shadowRadius: 10,
-              shadowOffset: { width: 0, height: 4 },
-              elevation: 5,
+              shadowColor: "#000000",
+              shadowOpacity: 0.4,
+              shadowRadius: 16,
+              shadowOffset: { width: 0, height: 8 },
+              elevation: 6,
               marginBottom: 10,
             }}
           >
@@ -320,7 +320,7 @@ export default function HomeScreen() {
                       height: 6,
                       borderRadius: 100,
                       backgroundColor:
-                        i === indicatorIndex ? "#1D1A27" : "#D8D6E3",
+                        i === indicatorIndex ? "#EFF3F4" : "#2F3336",
                     }}
                   />
                 ))}

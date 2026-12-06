@@ -684,7 +684,7 @@ export default function CreateOutfitScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
         {/* ── Header ── */}
         <View style={styles.header}>
@@ -692,7 +692,7 @@ export default function CreateOutfitScreen() {
             onPress={() => router.navigate("/(tabs)/wardrobe" as any)}
             style={styles.closeButton}
           >
-            <IconX size={22} color="#1D1A27" />
+            <IconX size={22} color="#E7E9EA" />
           </Pressable>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             <Pressable
@@ -700,9 +700,9 @@ export default function CreateOutfitScreen() {
               style={styles.previewButton}
             >
               {isPreview ? (
-                <IconEyeOff size={20} color="#1D1A27" />
+                <IconEyeOff size={20} color="#E7E9EA" />
               ) : (
-                <IconEye size={20} color="#1D1A27" />
+                <IconEye size={20} color="#E7E9EA" />
               )}
             </Pressable>
             <Pressable style={styles.nextButton} onPress={captureAndNavigate}>
@@ -831,7 +831,7 @@ export default function CreateOutfitScreen() {
                           id: newId,
                           type: "text",
                           text: "",
-                          color: "#000000",
+                          color: "#FFFFFF",
                           fontWeight: "700",
                           align: "center",
                           flipValue: 1,
@@ -852,10 +852,10 @@ export default function CreateOutfitScreen() {
                     }
                   }}
                 >
-                  <IconTypography size={22} color="#4B5563" />
+                  <IconTypography size={22} color="#E7E9EA" />
                 </Pressable>
                 <Pressable style={styles.toolbarIcon} onPress={handleFlip}>
-                  <IconFlipHorizontal size={22} color="#4B5563" />
+                  <IconFlipHorizontal size={22} color="#E7E9EA" />
                 </Pressable>
               </View>
             )}
@@ -901,15 +901,15 @@ export default function CreateOutfitScreen() {
                         height: 44,
                         borderRadius: 14,
                         borderWidth: 1.5,
-                        borderColor: "#E2E2EA",
-                        backgroundColor: "#FFFFFF",
+                        borderColor: "#2F3336",
+                        backgroundColor: "#202327",
                         alignItems: "center",
                         justifyContent: "center",
                       }}
                     >
                       <IconAdjustmentsHorizontal
                         size={20}
-                        color="#1D1A27"
+                        color="#E7E9EA"
                         strokeWidth={1.8}
                       />
                       {hasActiveFilter && (
@@ -921,9 +921,9 @@ export default function CreateOutfitScreen() {
                             width: 8,
                             height: 8,
                             borderRadius: 4,
-                            backgroundColor: "#3B82F6",
+                            backgroundColor: "#1D9BF0",
                             borderWidth: 1.5,
-                            borderColor: "#FFFFFF",
+                            borderColor: "#202327",
                           }}
                         />
                       )}
@@ -940,8 +940,8 @@ export default function CreateOutfitScreen() {
                         paddingVertical: 10,
                         borderRadius: 50,
                         borderWidth: 1.5,
-                        borderColor: "#E2E2EA",
-                        backgroundColor: "#FFFFFF",
+                        borderColor: "#2F3336",
+                        backgroundColor: "#202327",
                         height: 44,
                       }}
                     >
@@ -949,14 +949,14 @@ export default function CreateOutfitScreen() {
                         style={{
                           fontSize: 14,
                           fontWeight: "500",
-                          color: "#1D1A27",
+                          color: "#E7E9EA",
                         }}
                       >
                         {sortLabel}
                       </Text>
                       <IconChevronDown
                         size={14}
-                        color="#6B7280"
+                        color="#8B98A5"
                         strokeWidth={2.5}
                       />
                     </Pressable>
@@ -979,8 +979,8 @@ export default function CreateOutfitScreen() {
                           paddingVertical: 10,
                           borderRadius: 50,
                           borderWidth: 1.5,
-                          borderColor: "#E2E2EA",
-                          backgroundColor: "#F4F4F6",
+                          borderColor: "#2F3336",
+                          backgroundColor: "#202327",
                           height: 44,
                         }}
                       >
@@ -988,12 +988,12 @@ export default function CreateOutfitScreen() {
                           style={{
                             fontSize: 14,
                             fontWeight: "500",
-                            color: "#1D1A27",
+                            color: "#E7E9EA",
                           }}
                         >
                           {categoryLabel}
                         </Text>
-                        <IconX size={13} color="#6B7280" strokeWidth={2.5} />
+                        <IconX size={13} color="#8B98A5" strokeWidth={2.5} />
                       </Pressable>
                     )}
                   </ScrollView>
@@ -1003,7 +1003,7 @@ export default function CreateOutfitScreen() {
                 <View
                   style={{
                     borderBottomWidth: 1,
-                    borderBottomColor: "#00000010",
+                    borderBottomColor: "#2F3336",
                   }}
                 >
                   <ScrollView
@@ -1032,7 +1032,7 @@ export default function CreateOutfitScreen() {
                             style={{
                               fontSize: 14,
                               fontWeight: isActive ? "600" : "400",
-                              color: isActive ? "#000000" : "#9B9BAF",
+                              color: isActive ? "#FFFFFF" : "#71767B",
                             }}
                           >
                             {tab.label}
@@ -1045,7 +1045,7 @@ export default function CreateOutfitScreen() {
                                 left: 0,
                                 right: 0,
                                 height: 2,
-                                backgroundColor: "#000000",
+                                backgroundColor: "#EFF3F4",
                               }}
                             />
                           )}
@@ -1091,7 +1091,7 @@ export default function CreateOutfitScreen() {
                           height: ITEM_HEIGHT,
                           borderRightWidth: 0.5,
                           borderBottomWidth: 0.5,
-                          borderColor: "#00000010",
+                          borderColor: "#2F3336",
                           backgroundColor: "transparent",
                           padding: 8,
                         }}
@@ -1105,7 +1105,7 @@ export default function CreateOutfitScreen() {
                             />
                           ) : (
                             <View
-                              style={{ flex: 1, backgroundColor: "#F3F4F6" }}
+                              style={{ flex: 1, backgroundColor: "#202327" }}
                             />
                           )}
                         </View>
@@ -1116,7 +1116,7 @@ export default function CreateOutfitScreen() {
 
                 {/* Scroll to Top FAB */}
                 <Pressable style={styles.fab}>
-                  <IconChevronUp size={24} color="#1D1A27" />
+                  <IconChevronUp size={24} color="#E7E9EA" />
                 </Pressable>
               </>
             ) : (
@@ -1129,7 +1129,7 @@ export default function CreateOutfitScreen() {
                     style={{
                       fontSize: 15,
                       fontWeight: "600",
-                      color: "#1D1A27",
+                      color: "#FFFFFF",
                       marginBottom: 12,
                     }}
                   >
@@ -1141,8 +1141,8 @@ export default function CreateOutfitScreen() {
                     contentContainerStyle={{ gap: 12, paddingBottom: 24 }}
                   >
                     {[
-                      "#000000",
                       "#FFFFFF",
+                      "#000000",
                       "#3B82F6",
                       "#22C55E",
                       "#EAB308",
@@ -1160,25 +1160,23 @@ export default function CreateOutfitScreen() {
                           borderRadius: 12,
                           backgroundColor: c,
                           borderWidth:
-                            (activeItem?.color ?? "#000000") === c ? 2 : 1,
+                            (activeItem?.color ?? "#FFFFFF") === c ? 2 : 1,
                           borderColor:
-                            (activeItem?.color ?? "#000000") === c
-                              ? c === "#000000"
-                                ? "#4B5563"
-                                : "#1D1A27"
-                              : "#E2E2EA",
+                            (activeItem?.color ?? "#FFFFFF") === c
+                              ? "#EFF3F4"
+                              : "#2F3336",
                           alignItems: "center",
                           justifyContent: "center",
                         }}
                       >
-                        {(activeItem?.color ?? "#000000") === c &&
+                        {(activeItem?.color ?? "#FFFFFF") === c &&
                           c === "#FFFFFF" && (
                             <View
                               style={{
                                 width: 14,
                                 height: 14,
                                 borderRadius: 7,
-                                backgroundColor: "#1D1A27",
+                                backgroundColor: "#0F1419",
                               }}
                             />
                           )}
@@ -1195,7 +1193,7 @@ export default function CreateOutfitScreen() {
                         style={{
                           fontSize: 15,
                           fontWeight: "600",
-                          color: "#1D1A27",
+                          color: "#FFFFFF",
                           marginBottom: 12,
                         }}
                       >
@@ -1219,7 +1217,7 @@ export default function CreateOutfitScreen() {
                                 (activeItem?.fontStyle ?? "normal") === "normal"
                                   ? 1
                                   : 0.4,
-                              color: "#1D1A27",
+                              color: "#FFFFFF",
                             }}
                           >
                             Aa
@@ -1242,7 +1240,7 @@ export default function CreateOutfitScreen() {
                                 (activeItem?.fontStyle ?? "normal") === "normal"
                                   ? 1
                                   : 0.4,
-                              color: "#1D1A27",
+                              color: "#FFFFFF",
                             }}
                           >
                             Aa
@@ -1264,7 +1262,7 @@ export default function CreateOutfitScreen() {
                                 (activeItem?.fontStyle ?? "normal") === "italic"
                                   ? 1
                                   : 0.4,
-                              color: "#1D1A27",
+                              color: "#FFFFFF",
                             }}
                           >
                             Aa
@@ -1278,7 +1276,7 @@ export default function CreateOutfitScreen() {
                         style={{
                           fontSize: 15,
                           fontWeight: "600",
-                          color: "#1D1A27",
+                          color: "#FFFFFF",
                           marginBottom: 12,
                         }}
                       >
@@ -1295,16 +1293,16 @@ export default function CreateOutfitScreen() {
                             justifyContent: "center",
                             backgroundColor:
                               (activeItem?.align ?? "center") === "left"
-                                ? "#1D1A27"
-                                : "#F3F4F6",
+                                ? "#EFF3F4"
+                                : "#202327",
                           }}
                         >
                           <IconAlignLeft
                             size={20}
                             color={
                               (activeItem?.align ?? "center") === "left"
-                                ? "#FFFFFF"
-                                : "#4B5563"
+                                ? "#0F1419"
+                                : "#8B98A5"
                             }
                             strokeWidth={2}
                           />
@@ -1319,16 +1317,16 @@ export default function CreateOutfitScreen() {
                             justifyContent: "center",
                             backgroundColor:
                               (activeItem?.align ?? "center") === "center"
-                                ? "#1D1A27"
-                                : "#F3F4F6",
+                                ? "#EFF3F4"
+                                : "#202327",
                           }}
                         >
                           <IconAlignCenter
                             size={20}
                             color={
                               (activeItem?.align ?? "center") === "center"
-                                ? "#FFFFFF"
-                                : "#4B5563"
+                                ? "#0F1419"
+                                : "#8B98A5"
                             }
                             strokeWidth={2}
                           />
@@ -1343,16 +1341,16 @@ export default function CreateOutfitScreen() {
                             justifyContent: "center",
                             backgroundColor:
                               (activeItem?.align ?? "center") === "right"
-                                ? "#1D1A27"
-                                : "#F3F4F6",
+                                ? "#EFF3F4"
+                                : "#202327",
                           }}
                         >
                           <IconAlignRight
                             size={20}
                             color={
                               (activeItem?.align ?? "center") === "right"
-                                ? "#FFFFFF"
-                                : "#4B5563"
+                                ? "#0F1419"
+                                : "#8B98A5"
                             }
                             strokeWidth={2}
                           />
@@ -1402,10 +1400,10 @@ export default function CreateOutfitScreen() {
                   }
                 }}
               >
-                <IconTypography size={22} color="#4B5563" />
+                <IconTypography size={22} color="#E7E9EA" />
               </Pressable>
               <Pressable style={styles.toolbarIcon} onPress={handleFlip}>
-                <IconFlipHorizontal size={22} color="#4B5563" />
+                <IconFlipHorizontal size={22} color="#E7E9EA" />
               </Pressable>
             </View>
           </View>
@@ -1427,7 +1425,7 @@ export default function CreateOutfitScreen() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#1D1A27",
+              color: "#FFFFFF",
               paddingHorizontal: 16,
               marginTop: 10,
               textAlign: "center",
@@ -1464,20 +1462,20 @@ export default function CreateOutfitScreen() {
                     paddingHorizontal: 16,
                     paddingVertical: 10,
                     borderRadius: 50,
-                    backgroundColor: isActive ? "#1D1A27" : "#F4F4F6",
-                    borderWidth: isActive ? 0 : 1,
-                    borderColor: "#E2E2EA",
+                    backgroundColor: isActive ? "#EFF3F4" : "#202327",
+                    borderWidth: 1,
+                    borderColor: isActive ? "#EFF3F4" : "#2F3336",
                   }}
                 >
                   {getCategoryIcon(
                     chip.label,
-                    isActive ? "#FFFFFF" : "#6B7280",
+                    isActive ? "#0F1419" : "#8B98A5",
                   )}
                   <Text
                     style={{
                       fontSize: 14,
                       fontWeight: "600",
-                      color: isActive ? "#FFFFFF" : "#6B7280",
+                      color: isActive ? "#0F1419" : "#8B98A5",
                     }}
                   >
                     {chip.label}
@@ -1492,7 +1490,7 @@ export default function CreateOutfitScreen() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#1D1A27",
+              color: "#FFFFFF",
               paddingHorizontal: 16,
               textAlign: "center",
               marginTop: 10,
@@ -1523,20 +1521,21 @@ export default function CreateOutfitScreen() {
                 paddingVertical: 10,
                 borderRadius: 50,
                 backgroundColor:
-                  tempFilters.occasion === "all" ? "#1D1A27" : "#F4F4F6",
-                borderWidth: tempFilters.occasion === "all" ? 0 : 1,
-                borderColor: "#E2E2EA",
+                  tempFilters.occasion === "all" ? "#EFF3F4" : "#202327",
+                borderWidth: 1,
+                borderColor:
+                  tempFilters.occasion === "all" ? "#EFF3F4" : "#2F3336",
               }}
             >
               {getOccasionIcon(
                 "all occasions",
-                tempFilters.occasion === "all" ? "#FFFFFF" : "#6B7280",
+                tempFilters.occasion === "all" ? "#0F1419" : "#8B98A5",
               )}
               <Text
                 style={{
                   fontSize: 14,
                   fontWeight: "600",
-                  color: tempFilters.occasion === "all" ? "#FFFFFF" : "#6B7280",
+                  color: tempFilters.occasion === "all" ? "#0F1419" : "#8B98A5",
                 }}
               >
                 All Occasions
@@ -1557,17 +1556,17 @@ export default function CreateOutfitScreen() {
                     paddingHorizontal: 16,
                     paddingVertical: 10,
                     borderRadius: 50,
-                    backgroundColor: isActive ? "#1D1A27" : "#F4F4F6",
-                    borderWidth: isActive ? 0 : 1,
-                    borderColor: "#E2E2EA",
+                    backgroundColor: isActive ? "#EFF3F4" : "#202327",
+                    borderWidth: 1,
+                    borderColor: isActive ? "#EFF3F4" : "#2F3336",
                   }}
                 >
-                  {getOccasionIcon(occ, isActive ? "#FFFFFF" : "#6B7280")}
+                  {getOccasionIcon(occ, isActive ? "#0F1419" : "#8B98A5")}
                   <Text
                     style={{
                       fontSize: 14,
                       fontWeight: "600",
-                      color: isActive ? "#FFFFFF" : "#6B7280",
+                      color: isActive ? "#0F1419" : "#8B98A5",
                     }}
                   >
                     {occ}
@@ -1582,7 +1581,7 @@ export default function CreateOutfitScreen() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#1D1A27",
+              color: "#FFFFFF",
               paddingHorizontal: 16,
               marginTop: 10,
               marginBottom: 13,
@@ -1611,20 +1610,21 @@ export default function CreateOutfitScreen() {
                 paddingVertical: 10,
                 borderRadius: 50,
                 backgroundColor:
-                  tempFilters.season === "all" ? "#1D1A27" : "#F4F4F6",
-                borderWidth: tempFilters.season === "all" ? 0 : 1,
-                borderColor: "#E2E2EA",
+                  tempFilters.season === "all" ? "#EFF3F4" : "#202327",
+                borderWidth: 1,
+                borderColor:
+                  tempFilters.season === "all" ? "#EFF3F4" : "#2F3336",
               }}
             >
               {getSeasonIcon(
                 "all seasons",
-                tempFilters.season === "all" ? "#FFFFFF" : "#6B7280",
+                tempFilters.season === "all" ? "#0F1419" : "#8B98A5",
               )}
               <Text
                 style={{
                   fontSize: 14,
                   fontWeight: "600",
-                  color: tempFilters.season === "all" ? "#FFFFFF" : "#6B7280",
+                  color: tempFilters.season === "all" ? "#0F1419" : "#8B98A5",
                 }}
               >
                 All Seasons
@@ -1645,17 +1645,17 @@ export default function CreateOutfitScreen() {
                     paddingHorizontal: 16,
                     paddingVertical: 10,
                     borderRadius: 50,
-                    backgroundColor: isActive ? "#1D1A27" : "#F4F4F6",
-                    borderWidth: isActive ? 0 : 1,
-                    borderColor: "#E2E2EA",
+                    backgroundColor: isActive ? "#EFF3F4" : "#202327",
+                    borderWidth: 1,
+                    borderColor: isActive ? "#EFF3F4" : "#2F3336",
                   }}
                 >
-                  {getSeasonIcon(sea, isActive ? "#FFFFFF" : "#6B7280")}
+                  {getSeasonIcon(sea, isActive ? "#0F1419" : "#8B98A5")}
                   <Text
                     style={{
                       fontSize: 14,
                       fontWeight: "600",
-                      color: isActive ? "#FFFFFF" : "#6B7280",
+                      color: isActive ? "#0F1419" : "#8B98A5",
                     }}
                   >
                     {sea}
@@ -1670,7 +1670,7 @@ export default function CreateOutfitScreen() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#1D1A27",
+              color: "#FFFFFF",
               paddingHorizontal: 16,
               marginTop: 10,
               marginBottom: 13,
@@ -1702,20 +1702,20 @@ export default function CreateOutfitScreen() {
                     paddingHorizontal: 16,
                     paddingVertical: 10,
                     borderRadius: 50,
-                    backgroundColor: isActive ? "#1D1A27" : "#F4F4F6",
-                    borderWidth: isActive ? 0 : 1,
-                    borderColor: "#E2E2EA",
+                    backgroundColor: isActive ? "#EFF3F4" : "#202327",
+                    borderWidth: 1,
+                    borderColor: isActive ? "#EFF3F4" : "#2F3336",
                   }}
                 >
                   {getRatingIcon(
                     rating === 0 ? "Any Rating" : `${rating}+ Stars`,
-                    isActive ? "#FFFFFF" : "#6B7280",
+                    isActive ? "#0F1419" : "#8B98A5",
                   )}
                   <Text
                     style={{
                       fontSize: 14,
                       fontWeight: "600",
-                      color: isActive ? "#FFFFFF" : "#6B7280",
+                      color: isActive ? "#0F1419" : "#8B98A5",
                     }}
                   >
                     {rating === 0 ? "Any Rating" : `${rating}+ Stars`}
@@ -1749,11 +1749,13 @@ export default function CreateOutfitScreen() {
               flex: 1,
               paddingVertical: 16,
               borderRadius: 18,
-              backgroundColor: "#F4F4F6",
+              backgroundColor: "#202327",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               alignItems: "center",
             }}
           >
-            <Text style={{ color: "#1D1A27", fontSize: 15, fontWeight: "700" }}>
+            <Text style={{ color: "#E7E9EA", fontSize: 15, fontWeight: "700" }}>
               Clear
             </Text>
           </Pressable>
@@ -1766,11 +1768,11 @@ export default function CreateOutfitScreen() {
               flex: 2,
               paddingVertical: 16,
               borderRadius: 18,
-              backgroundColor: "#1D1A27",
+              backgroundColor: "#EFF3F4",
               alignItems: "center",
             }}
           >
-            <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>
+            <Text style={{ color: "#0F1419", fontSize: 15, fontWeight: "700" }}>
               Apply Filters
             </Text>
           </Pressable>
@@ -1800,9 +1802,9 @@ export default function CreateOutfitScreen() {
                   paddingHorizontal: 18,
                   paddingVertical: 16,
                   borderRadius: 14,
-                  backgroundColor: isActive ? "#1D1A27" : "#F4F4F6",
-                  borderWidth: isActive ? 0 : 1,
-                  borderColor: "#E2E2EA",
+                  backgroundColor: isActive ? "#EFF3F4" : "#202327",
+                  borderWidth: 1,
+                  borderColor: isActive ? "#EFF3F4" : "#2F3336",
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "space-between",
@@ -1815,12 +1817,12 @@ export default function CreateOutfitScreen() {
                     gap: 10,
                   }}
                 >
-                  {getSortIcon(opt.value, isActive ? "#FFFFFF" : "#6B7280")}
+                  {getSortIcon(opt.value, isActive ? "#0F1419" : "#8B98A5")}
                   <Text
                     style={{
                       fontSize: 15,
                       fontWeight: "600",
-                      color: isActive ? "#FFFFFF" : "#6B7280",
+                      color: isActive ? "#0F1419" : "#8B98A5",
                     }}
                   >
                     {opt.label}
@@ -1832,7 +1834,7 @@ export default function CreateOutfitScreen() {
                       width: 8,
                       height: 8,
                       borderRadius: 4,
-                      backgroundColor: "#FFFFFF",
+                      backgroundColor: "#0F1419",
                     }}
                   />
                 )}
@@ -1849,11 +1851,11 @@ export default function CreateOutfitScreen() {
             marginHorizontal: 20,
             paddingVertical: 16,
             borderRadius: 18,
-            backgroundColor: "#1D1A27",
+            backgroundColor: "#EFF3F4",
             alignItems: "center",
           }}
         >
-          <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>
+          <Text style={{ color: "#0F1419", fontSize: 15, fontWeight: "700" }}>
             Apply Sort
           </Text>
         </Pressable>
@@ -1865,7 +1867,7 @@ export default function CreateOutfitScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#EFF1F5",
+    backgroundColor: "#000000",
   },
   safeArea: {
     flex: 1,
@@ -1881,25 +1883,17 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 3,
   },
   nextButton: {
-    backgroundColor: "#1D1A27",
+    backgroundColor: "#EFF3F4",
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 22,
-    shadowColor: "#1D1A27",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    elevation: 4,
   },
   pillToolbarWrapper: {
     paddingVertical: 24,
@@ -1909,16 +1903,13 @@ const styles = StyleSheet.create({
   pillToolbar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     borderRadius: 100,
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 24,
-    elevation: 8,
   },
   pillIconBtn: {
     width: 40,
@@ -1929,7 +1920,7 @@ const styles = StyleSheet.create({
   pillDivider: {
     width: 1,
     height: 24,
-    backgroundColor: "#E5E7EB",
+    backgroundColor: "#2F3336",
     marginHorizontal: 4,
   },
   topRatioPicker: {
@@ -1947,37 +1938,34 @@ const styles = StyleSheet.create({
   ratioIconSimple: {
     borderRadius: 3,
     borderWidth: 1.5,
-    borderColor: "#9CA3AF",
+    borderColor: "#71767B",
     backgroundColor: "transparent",
   },
   ratioIconSimpleActive: {
-    borderColor: "#4B5563",
-    backgroundColor: "#4B5563",
+    borderColor: "#EFF3F4",
+    backgroundColor: "#EFF3F4",
   },
   ratioLabelSimple: {
     fontSize: 12,
     fontWeight: "500",
-    color: "#9CA3AF",
+    color: "#71767B",
   },
   ratioLabelSimpleActive: {
-    color: "#1D1A27",
+    color: "#FFFFFF",
     fontWeight: "600",
   },
   previewButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 3,
   },
   nextButtonText: {
-    color: "#FFFFFF",
+    color: "#0F1419",
     fontSize: 15,
     fontWeight: "700",
   },
@@ -1992,13 +1980,10 @@ const styles = StyleSheet.create({
   canvas: {
     width: "100%",
     aspectRatio: undefined, // set dynamically
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#14161A",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     borderRadius: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 16,
-    elevation: 3,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -2028,39 +2013,31 @@ const styles = StyleSheet.create({
   boundingBox: {
     ...StyleSheet.absoluteFillObject,
     borderWidth: 1,
-    borderColor: "#00000020",
+    borderColor: "rgba(255,255,255,0.22)",
     borderRadius: 8,
   },
   controlBadge: {
     position: "absolute",
     width: 28,
     height: 28,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
     borderWidth: 1,
-    borderColor: "#F3F4F6",
+    borderColor: "#2F3336",
   },
   floatingToolbar: {
     position: "absolute",
     bottom: 24,
     flexDirection: "row",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     borderRadius: 100,
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 20,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 4,
   },
   toolbarIcon: {
     alignItems: "center",
@@ -2072,20 +2049,17 @@ const styles = StyleSheet.create({
     right: 0,
     top: 120, // Start right below the header
     height: Dimensions.get("window").height, // ensures it never reveals bottom edge
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
+    borderTopWidth: 1,
+    borderTopColor: "rgba(255,255,255,0.12)",
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 16,
-    elevation: 8,
     zIndex: 100, // Ensure it covers canvas controls
   },
   dragHandle: {
     width: 40,
     height: 4,
-    backgroundColor: "#E5E7EB",
+    backgroundColor: "#2F3336",
     borderRadius: 2,
     alignSelf: "center",
     marginTop: 12,
@@ -2093,7 +2067,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: "#2F3336",
     width: "100%",
   },
   gridContainer: {
@@ -2111,7 +2085,7 @@ const styles = StyleSheet.create({
   gridImageContainer: {
     width: "100%",
     aspectRatio: 0.8,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "#202327",
     borderRadius: 12,
     marginBottom: 8,
     alignItems: "center",
@@ -2124,12 +2098,12 @@ const styles = StyleSheet.create({
   gridBrandText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#4B5563",
+    color: "#E7E9EA",
     marginBottom: 2,
   },
   gridDateText: {
     fontSize: 12,
-    color: "#9CA3AF",
+    color: "#8B98A5",
   },
   fab: {
     position: "absolute",
@@ -2138,15 +2112,10 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#16181C",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
     borderWidth: 1,
-    borderColor: "#F3F4F6",
+    borderColor: "#2F3336",
   },
 });

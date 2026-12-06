@@ -61,9 +61,9 @@ export function StreakPopup({
       animationType="fade"
       statusBarTranslucent
     >
-      <View className="flex-1 bg-black/60 justify-center p-4">
+      <View className="flex-1 bg-black/80 justify-center p-4">
         <Animated.View
-          className="bg-white rounded-[42px] flex-1 max-h-[500px] overflow-hidden shadow-xl"
+          className="bg-[#16181C] border border-white/15 rounded-[42px] flex-1 max-h-[500px] overflow-hidden shadow-xl"
           style={animatedStyle}
         >
           <SafeAreaView className="flex-1 px-6 py-4 justify-between">
@@ -150,14 +150,14 @@ export function StreakPopup({
                     return (
                       <View key={i} className="items-center w-8">
                         {isFuture ? (
-                          <View className="w-8 h-8 rounded-full bg-gray-100" />
+                          <View className="w-8 h-8 rounded-full bg-[#202327]" />
                         ) : isStreak ? (
-                          <View className="w-8 h-8 rounded-full bg-[#FFF0E5] items-center justify-center">
+                          <View className="w-8 h-8 rounded-full bg-[#E2833F]/20 items-center justify-center">
                             <IconFlameFilled size={18} color="#E2833F" />
                           </View>
                         ) : (
-                          <View className="w-8 h-8 rounded-full bg-gray-200 items-center justify-center">
-                            <IconFlameOff size={18} color="black" />
+                          <View className="w-8 h-8 rounded-full bg-[#2F3336] items-center justify-center">
+                            <IconFlameOff size={18} color="#71767B" />
                           </View>
                         )}
                       </View>
@@ -167,7 +167,7 @@ export function StreakPopup({
               </View>
 
               {/* Motivational Text */}
-              <Text className="text-center text-gray-500 text-base font-medium px-3 leading-6">
+              <Text className="text-center text-[#8B98A5] text-base font-medium px-3 leading-6">
                 You&apos;re on fire! Every day matters for hitting your goal!
               </Text>
             </View>
@@ -175,9 +175,9 @@ export function StreakPopup({
             {/* Bottom Button */}
             <Pressable
               onPress={onClose}
-              className="bg-black w-full py-4 rounded-[28px] items-center mb-2 active:scale-95 transition-transform"
+              className="bg-[#EFF3F4] w-full py-4 rounded-[28px] items-center mb-2 active:scale-95 transition-transform"
             >
-              <Text className="text-white font-bold text-lg">Continue</Text>
+              <Text className="text-[#0F1419] font-bold text-lg">Continue</Text>
             </Pressable>
           </SafeAreaView>
         </Animated.View>

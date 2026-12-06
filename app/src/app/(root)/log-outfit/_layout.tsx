@@ -5,11 +5,11 @@ import { AppErrorBoundary } from "@/shared/ui/ErrorStateView";
 export default function LogOutfitLayout() {
   return (
     <AppErrorBoundary screen="log-outfit">
-      <View className="flex-1 bg-[#0c0c0c]">
+      <View className="flex-1 bg-black">
         <Stack
           screenOptions={{
             headerShown: false,
-            contentStyle: { backgroundColor: "#0c0c0c" },
+            contentStyle: { backgroundColor: "#000000" },
             animation: "slide_from_right",
             gestureEnabled: true,
           }}

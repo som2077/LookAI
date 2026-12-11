@@ -44,8 +44,7 @@ export async function buildContextBlock(
   const hasData =
     ctx.wardrobe24h !== "(no recent items)" ||
     ctx.loggedOutfits24h !== "(none today)" ||
-    ctx.plannedEvents24h !== "(none planned)" ||
-    ctx.streak24h !== "0 activities in last 24h";
+    ctx.plannedEvents24h !== "(none planned)";
 
   const block = `## Recent User State (last 24 hours, server-filtered)
 
@@ -61,16 +60,13 @@ ${ctx.loggedOutfits24h}
 ### Planned events
 ${ctx.plannedEvents24h}
 
-### Streak activity (last 24h)
-${ctx.streak24h}
-
 When the user asks "what should I wear?" use the wardrobe above.
 When the user asks "what did I wear today?" use logged outfits above.
 When the user asks about upcoming plans, use planned events above.
 Do NOT reference wardrobe items that are not listed above.`;
 
   // Hard-cap. If the wardrobe slice blew the budget we trim from the end so
-  // we keep the most useful bits (today's date + profile + streak + outfits
+  // we keep the most useful bits (today's date + profile + outfits
   // are short and high-signal; wardrobe is the bulk and gets cut).
   const finalBlock = block.length > HARD_CHAR_CAP
     ? block.slice(0, HARD_CHAR_CAP) + "\n…(truncated)"

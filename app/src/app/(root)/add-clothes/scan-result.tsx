@@ -17,9 +17,6 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useAuth } from "@/shared/auth";
 import { usePremiumLimits } from "@/features/payments/model/usePremiumLimits";
 import { useOutfitAnalysisStore } from "@/features/ai-styling/model/outfit-analysis-store";
-import { useStreakSync } from "@/features/streaks/api/useStreakSync";
-import { useStreakStore } from "@/features/streaks/model/useStreakStore";
-import { StreakPopup } from "@/shared/ui/StreakPopup";
 import * as Haptics from "expo-haptics";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useState } from "react";
@@ -100,8 +97,6 @@ export default function ScanResultScreen() {
   const hasItem = useUserWardrobeStore((s) => s.hasItem);
   const removeOutfit = useOutfitAnalysisStore((s) => s.removeOutfit);
   const addScan = useScanHistoryStore((s) => s.addScan);
-  const { syncStreak } = useStreakSync();
-  const { hasIncrementedToday, dismissIncrement, currentStreak } = useStreakStore();
 
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -386,7 +381,6 @@ export default function ScanResultScreen() {
       advanceToNext();
     } else {
       setSaved(true);
-      syncStreak("scan_mode");
     }
   };
 
@@ -1024,12 +1018,6 @@ export default function ScanResultScreen() {
           </Pressable>
         </Pressable>
       </Modal>
-
-      <StreakPopup
-        visible={hasIncrementedToday}
-        onClose={dismissIncrement}
-        streakCount={currentStreak}
-      />
     </View>
   );
 }

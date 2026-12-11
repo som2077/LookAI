@@ -19,7 +19,7 @@ export default function TrustScreen() {
   };
 
   return (
-    <View className="flex-1 bg-black px-6 pb-8 pt-2">
+    <View className="flex-1 bg-[#030305] px-6 pb-8 pt-2">
       <OnboardingHeader step={10} />
 
       <View className="items-center mt-10">

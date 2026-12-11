@@ -24,7 +24,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { usePremiumLimits } from "@/features/payments/model/usePremiumLimits";
-import { useStreakSync } from "@/features/streaks/api/useStreakSync";
 import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-store";
 import { useAuth } from "@/shared/auth";
 
@@ -53,7 +52,6 @@ export default function BatchScanScreen() {
 
   const { handleLimitReached, wardrobeCount, isPro } = usePremiumLimits();
   const addItem = useUserWardrobeStore((s) => s.addItem);
-  const { syncStreak } = useStreakSync();
 
   useEffect(() => {
     if (hasStarted.current) return;
@@ -175,7 +173,6 @@ export default function BatchScanScreen() {
       }
 
       clearBatch();
-      syncStreak("scan_mode");
       router.replace("/(root)/(tabs)/wardrobe");
     } catch (e) {
       console.error(e);
@@ -186,7 +183,7 @@ export default function BatchScanScreen() {
   };
 
   if (items.length === 0) {
-    return <View style={{ flex: 1, backgroundColor: "#000000" }} />;
+    return <View style={{ flex: 1, backgroundColor: "#030305" }} />;
   }
 
   const renderHeader = () => (
@@ -623,7 +620,7 @@ function SimpleView({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000000",
+    backgroundColor: "#030305",
   },
   header: {
     flexDirection: "row",
@@ -863,7 +860,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     borderTopWidth: 1,
     borderTopColor: "#2F3336",
-    backgroundColor: "#000000",
+    backgroundColor: "#030305",
   },
   saveBtn: {
     backgroundColor: "#EFF3F4",

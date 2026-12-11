@@ -19,13 +19,8 @@ export type AnalyticsEventMap = {
   outfit_suggestion_opened: undefined;
   outfit_suggestion_used: undefined;
   recent_style_opened: undefined;
-  streak_opened: undefined;
   calendar_opened: undefined;
 
-  // Streak
-  streak_viewed: { streak_days: number };
-  streak_extended: { streak_days: number };
-  streak_milestone_reached: { milestone: number };
   badge_unlocked: { badge_name?: string };
 
   // Scan & Add

@@ -79,7 +79,7 @@ export default function TermsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#000000" },
+  container: { flex: 1, backgroundColor: "#030305" },
   safeArea: { flex: 1 },
   header: {
     flexDirection: "row",

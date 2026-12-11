@@ -1,5 +1,6 @@
 import { useDeleteAccount } from "@/features/profile/api/useDeleteAccount";
 import { useUserProfile } from "@/features/profile/api/useProfile";
+import LearningsPills from "@/features/profile/ui/LearningsPills";
 import {
   CardContainer,
   ListItem,
@@ -439,6 +440,9 @@ const ProfileScreenUI = ({
           </View>
         </Pressable>
       </CardContainer>
+
+      {/* AI Style DNA (Phia-Signal LearningsPills) */}
+      <LearningsPills />
 
       <View>
         {/* Account Section */}

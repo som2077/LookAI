@@ -68,7 +68,7 @@ export default function PostDetailScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#000000" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#030305" }}>
       <StatusBar style="light" />
 
       {/* Header */}
@@ -78,7 +78,7 @@ export default function PostDetailScreen() {
           alignItems: "center",
           paddingHorizontal: 16,
           paddingVertical: 12,
-          backgroundColor: "#000000",
+          backgroundColor: "#030305",
         }}
       >
         <Pressable onPress={() => router.back()} style={{ padding: 4 }}>
@@ -99,7 +99,7 @@ export default function PostDetailScreen() {
       </View>
 
       <ScrollView
-        style={{ flex: 1, backgroundColor: "#000000" }}
+        style={{ flex: 1, backgroundColor: "#030305" }}
         showsVerticalScrollIndicator={false}
       >
         {/* User Info Row */}
@@ -109,7 +109,7 @@ export default function PostDetailScreen() {
             alignItems: "center",
             paddingHorizontal: 16,
             paddingVertical: 12,
-            backgroundColor: "#000000",
+            backgroundColor: "#030305",
           }}
         >
           <Image
@@ -160,7 +160,7 @@ export default function PostDetailScreen() {
             alignItems: "center",
             paddingHorizontal: 16,
             paddingVertical: 14,
-            backgroundColor: "#000000",
+            backgroundColor: "#030305",
           }}
         >
           {/* Like */}

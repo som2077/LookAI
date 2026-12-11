@@ -13,7 +13,7 @@ interface LoadingScreenProps {
 export function LoadingScreen({
   label,
   color = "#7C6AFF",
-  backgroundColor = "#000000",
+  backgroundColor = "#030305",
 }: LoadingScreenProps) {
   return (
     <View

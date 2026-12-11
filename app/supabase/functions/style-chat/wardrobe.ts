@@ -2,7 +2,7 @@
 //
 // Why "last 24 hours"?
 //   The chat's system prompt only needs the user's *current* state — what they
-//   added, wore, planned, or are on a streak for, in the last 24h. Older data
+//   added, wore, or planned in the last 24h. Older data
 //   dilutes the prompt, raises token cost, and isn't what the user is asking
 //   about right now.
 //
@@ -22,7 +22,6 @@ export interface Recent24hContext {
   wardrobe24h: string;
   loggedOutfits24h: string;
   plannedEvents24h: string;
-  streak24h: string;
   totalChars: number;
 }
 
@@ -31,7 +30,6 @@ const CAPS = {
   wardrobe: 2400, // ~600 tokens
   outfits: 700, // ~175 tokens
   events: 700, // ~175 tokens
-  streak: 200, // ~50 tokens
   profile: 400, // ~100 tokens
 };
 
@@ -87,7 +85,7 @@ export async function getRecent24hContext(
     .slice(0, 10);
   const todayDate = new Date().toISOString().slice(0, 10);
 
-  const [profileRes, wardrobeRes, outfitsRes, eventsRes, streakRes] =
+  const [profileRes, wardrobeRes, outfitsRes, eventsRes] =
     await Promise.allSettled([
       sb
         .from("user_profiles")
@@ -124,10 +122,6 @@ export async function getRecent24hContext(
         )
         .order("event_date", { ascending: true })
         .limit(5),
-      sb
-        .from("streak_logs")
-        .select("activity_date, activity_type")
-        .gte("activity_date", yesterdayDate),
     ]);
 
   // ── user profile ─────────────────────────────────────────────────────────
@@ -192,23 +186,6 @@ export async function getRecent24hContext(
   }
   plannedEvents24h = trim(plannedEvents24h, CAPS.events);
 
-  // ── streak activity in last 24h ───────────────────────────────────────────
-  let streak24h = "0 activities in last 24h";
-  if (streakRes.status === "fulfilled" && Array.isArray(streakRes.value.data)) {
-    const acts = streakRes.value.data as any[];
-    const byType: Record<string, number> = {};
-    for (const a of acts) {
-      const k = a.activity_type || "unknown";
-      byType[k] = (byType[k] || 0) + 1;
-    }
-    if (Object.keys(byType).length) {
-      streak24h = Object.entries(byType)
-        .map(([k, v]) => `${v}× ${k}`)
-        .join(", ");
-    }
-  }
-  streak24h = trim(streak24h, CAPS.streak);
-
   // ── today (helps with date-aware questions) ───────────────────────────────
   const today = todayDate;
 
@@ -218,8 +195,7 @@ export async function getRecent24hContext(
     userProfile.length +
     wardrobe24h.length +
     loggedOutfits24h.length +
-    plannedEvents24h.length +
-    streak24h.length;
+    plannedEvents24h.length;
 
   return {
     today,
@@ -227,7 +203,6 @@ export async function getRecent24hContext(
     wardrobe24h,
     loggedOutfits24h,
     plannedEvents24h,
-    streak24h,
     totalChars,
   };
 }

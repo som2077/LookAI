@@ -19,7 +19,7 @@ export default function ManageSubscriptionScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#000000" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#030305" }}>
       <StatusBar style="light" />
       <View style={{ flexDirection: "row", alignItems: "center", padding: 20, borderBottomWidth: 0.5, borderBottomColor: "#2F3336" }}>
         <TouchableOpacity onPress={() => router.back()}>

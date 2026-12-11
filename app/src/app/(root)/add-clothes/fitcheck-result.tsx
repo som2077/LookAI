@@ -120,7 +120,7 @@ export default function FitCheckResultScreen() {
 
   if (!result || result.error) {
     return (
-      <View className="flex-1 bg-black items-center justify-center p-5">
+      <View className="flex-1 bg-[#030305] items-center justify-center p-5">
         <StatusBar style="light" />
         <IconCircleX size={64} color="#EF4444" className="mb-4" />
         <Text className="text-xl font-bold text-white mb-2">
@@ -162,7 +162,7 @@ export default function FitCheckResultScreen() {
     : '10:10 PM';
 
   return (
-    <View className="flex-1 bg-black">
+    <View className="flex-1 bg-[#030305]">
       <StatusBar style="light" />
 
       {/* Background Image */}
@@ -266,7 +266,7 @@ export default function FitCheckResultScreen() {
         ref={bottomSheetRef}
         index={0}
         snapPoints={snapPoints}
-        backgroundStyle={{ backgroundColor: '#000000', borderTopWidth: 1, borderTopColor: '#2F3336', borderRadius: 32 }}
+        backgroundStyle={{ backgroundColor: '#030305', borderTopWidth: 1, borderTopColor: '#2F3336', borderRadius: 32 }}
         handleIndicatorStyle={{ backgroundColor: '#2F3336', width: 40 }}
       >
         <BottomSheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>

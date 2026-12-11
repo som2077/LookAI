@@ -1,8 +1,6 @@
 import React, { useCallback } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useStreakSync } from "@/features/streaks/api/useStreakSync";
-import { useStreakStore } from "@/features/streaks/model/useStreakStore";
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
 import { IconCheck, IconTrendingUp } from "@tabler/icons-react-native";
@@ -14,18 +12,10 @@ interface Stat {
 
 export default function SuccessScreen() {
   const router = useRouter();
-  const { currentStreak } = useStreakStore();
-  const { syncStreak } = useStreakSync();
-
-  React.useEffect(() => {
-    syncStreak("outfit_logged");
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const STATS: Stat[] = [
     { value: "9", label: "Blue kurta wears" },
     { value: "5", label: "This week" },
-    { value: currentStreak.toString(), label: "Day streak" },
   ];
 
   const goHome = useCallback(() => {

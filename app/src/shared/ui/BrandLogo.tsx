@@ -42,7 +42,7 @@ export const BrandLogo = React.memo(function BrandLogo({
           d="M8.5 14.2C4.2 17.1 4.2 22.9 8.5 25.8L23.5 35.8C29.4 39.7 37 35.4 37 28.4V11.6C37 4.6 29.4 0.3 23.5 4.2L8.5 14.2Z"
           fill="#EFF3F4"
         />
-        <Circle cx="26.5" cy="14" r="6.8" fill="#000000" />
+        <Circle cx="26.5" cy="14" r="6.8" fill="#030305" />
         <Circle cx="28.3" cy="12.6" r="2.1" fill="#EFF3F4" />
       </Svg>
       {showText ? (

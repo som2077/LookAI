@@ -188,7 +188,7 @@ export default function ClothScanScreen() {
     }
 
     return (
-      <View className="flex-1 bg-black">
+      <View className="flex-1 bg-[#030305]">
         <CameraView style={{ flex: 1 }} ref={cameraRef} facing="back" />
         <View className="absolute bottom-10 w-full flex-row justify-around items-center px-6">
           <TouchableOpacity

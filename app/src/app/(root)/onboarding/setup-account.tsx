@@ -56,7 +56,7 @@ export default function SetupAccountScreen() {
   }, []);
 
   return (
-    <SafeAreaView className="flex-1 bg-black">
+    <SafeAreaView className="flex-1 bg-[#030305]">
       <View className="flex-1 items-center justify-center px-8">
         
         {/* Loading Spinner */}

@@ -808,9 +808,9 @@ export default function WardrobeScreen() {
   return (
     <SwipeTabWrapper tabIndex={1}>
       <StatusBar style="light" />
-      <View style={{ flex: 1, backgroundColor: "#000000" }}>
+      <View style={{ flex: 1, backgroundColor: "#030305" }}>
         <LinearGradient
-          colors={["rgba(124, 106, 255, 0.14)", "#000000"]}
+          colors={["rgba(124, 106, 255, 0.14)", "#030305"]}
           locations={[0, 0.25]}
           style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
         />

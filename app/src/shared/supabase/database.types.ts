@@ -490,64 +490,6 @@ export interface Database {
           created_at?: string;
         };
       };
-      user_gamification: {
-        Row: {
-          user_id: string;
-          current_streak: number;
-          longest_streak: number;
-          streak_freezes_available: number;
-          style_score: number;
-          last_logged_date: string | null;
-          total_outfits_logged: number;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          user_id: string;
-          current_streak?: number;
-          longest_streak?: number;
-          streak_freezes_available?: number;
-          style_score?: number;
-          last_logged_date?: string | null;
-          total_outfits_logged?: number;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          user_id?: string;
-          current_streak?: number;
-          longest_streak?: number;
-          streak_freezes_available?: number;
-          style_score?: number;
-          last_logged_date?: string | null;
-          total_outfits_logged?: number;
-          created_at?: string;
-          updated_at?: string;
-        };
-      };
-      streak_logs: {
-        Row: {
-          id: string;
-          user_id: string;
-          activity_date: string;
-          activity_type: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          user_id: string;
-          activity_date: string;
-          activity_type?: string;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          activity_date?: string;
-          activity_type?: string;
-          created_at?: string;
-        };
-      };
       planned_events: {
         Row: {
           id: string;

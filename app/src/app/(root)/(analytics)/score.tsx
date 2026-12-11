@@ -280,7 +280,7 @@ export default function ScoreScreen() {
   }, []);
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#000000" }}>
+    <View style={{ flex: 1, backgroundColor: "#030305" }}>
         <StatusBar style="light" />
         <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
           
@@ -547,13 +547,6 @@ export default function ScoreScreen() {
                     bgColor="rgba(124, 106, 255, 0.16)"
                     iconColor="#9B8AFB"
                     icon={IconPalette}
-                  />
-                  <AchievementBadge
-                    title="7 Day Streak"
-                    earned={true}
-                    bgColor="rgba(0, 186, 124, 0.16)"
-                    iconColor="#00BA7C"
-                    icon={IconSparkles}
                   />
                   <AchievementBadge
                     title="Style Lover"

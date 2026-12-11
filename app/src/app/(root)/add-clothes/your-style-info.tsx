@@ -10,7 +10,7 @@ export default function YourStyleInfoScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView className="flex-1 bg-black">
+    <SafeAreaView className="flex-1 bg-[#030305]">
       <StatusBar style="light" />
       <View className="flex-row items-center px-5 py-4">
         <Pressable

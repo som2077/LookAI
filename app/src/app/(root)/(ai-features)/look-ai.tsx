@@ -67,11 +67,11 @@ export default function LookAIScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView className="flex-1 bg-black" edges={["top"]}>
+    <SafeAreaView className="flex-1 bg-[#030305]" edges={["top"]}>
       <StatusBar style="light" />
 
       {/* Header */}
-      <View className="flex-row items-center justify-between px-6 py-4 bg-black z-10">
+      <View className="flex-row items-center justify-between px-6 py-4 bg-[#030305] z-10">
         <TouchableOpacity
           onPress={() => router.back()}
           activeOpacity={0.7}

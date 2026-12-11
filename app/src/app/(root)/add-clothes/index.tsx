@@ -328,7 +328,7 @@ export default function AddClothesIndex() {
 // ─── Styles ──────────────────────────────────────────────────────────────────
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#000000" },
+  root: { flex: 1, backgroundColor: "#030305" },
   safe: { flex: 1 },
 
   // Header

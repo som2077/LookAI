@@ -202,8 +202,6 @@ export function useDeleteAccount() {
         "community_posts",
         "notifications",
         "planned_events",
-        "streak_logs",
-        "user_gamification",
         "ai_recommendations",
         "saved_labels",
         "virtual_try_on_generations",
@@ -244,7 +242,6 @@ export function useDeleteAccount() {
           (key) =>
             key.startsWith(`${userId}_`) ||
             key === "user-wardrobe-store" ||
-            key === "useStreakStore" ||
             key === "social-store" ||
             key === "scan-history-store" ||
             key === "user-outfits-store" ||

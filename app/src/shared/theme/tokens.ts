@@ -5,7 +5,7 @@
 
 export const COLORS = {
   // Base OLED canvases
-  bgCanvas: "#000000",
+  bgCanvas: "#030305",
   bgElevated: "#16181C",
   bgSubtle: "#1D1F23",
   bgHover: "#202327",

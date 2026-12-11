@@ -387,7 +387,7 @@ export default function CalendarScreen() {
   const combinedOutfitsData = loggedOutfitsData;
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#000000" }}>
+    <View style={{ flex: 1, backgroundColor: "#030305" }}>
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         <StatusBar style="light" />
 

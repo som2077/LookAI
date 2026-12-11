@@ -56,7 +56,6 @@ import type {
 } from '@/components/chat/cards/OutfitSuggestionCard';
 import { OutfitSuggestionCard } from '@/components/chat/cards/OutfitSuggestionCard';
 import { RecentOutfitsCard } from '@/components/chat/cards/RecentOutfitsCard';
-import { StreakCard } from '@/components/chat/cards/StreakCard';
 import { WeatherCard } from '@/components/chat/cards/WeatherCard';
 import { useStyleChatHistory } from '@/features/ai-styling/model/useStyleChatHistory';
 
@@ -65,7 +64,8 @@ import { OutfitLoadingSkeleton } from '@/components/chat/skeletons/OutfitLoading
 
 import { useChatLocation } from '@/features/chat/hooks/useChatLocation';
 import { makeStyleChatTransport } from '@/features/chat/model/chatTransport';
-import { useStreakSync } from '@/features/streaks/api/useStreakSync';
+import { formatPhiaProfileContext } from '@/features/profile/api/phia-profiling';
+import { useProfileStore } from '@/features/profile/model/phia-profile-store';
 import { useWeatherStore } from '@/features/weather';
 import { useSupabase } from '@/shared/supabase/use-supabase';
 import { trackAiUsage } from '@/shared/telemetry/ai-usage';
@@ -168,7 +168,6 @@ function ChatBody({
   const { getToken, session, isSignedIn, isLoaded } = useAuth();
   const { user } = useUser();
   const { supabase } = useSupabase();
-  const { syncStreak } = useStreakSync();
 
   const [authToken, setAuthToken] = useState<string | null>(null);
 
@@ -217,7 +216,7 @@ function ChatBody({
     }) as unknown as OpenAI;
   }, [authToken, chatLocation]);
 
-  // Save handler — inserts into logged_outfits and bumps the streak.
+  // Save handler — inserts into logged_outfits.
   const handleSaveOutfit = useCallback(
     async (outfit: OutfitSuggestionOutfit, occasion: string | undefined) => {
       if (!supabase || !user?.id) return;
@@ -239,16 +238,20 @@ function ChatBody({
         .from('logged_outfits')
         .insert(row);
       if (error) throw error;
-      syncStreak('outfit_logged');
     },
-    [supabase, user?.id, syncStreak]
+    [supabase, user?.id]
   );
 
   const { input, onInputChange, messages, isStreaming, error, handleSubmit } =
     useChat({
       openAi,
       initialMessages: [
-        { role: 'system', content: CLIENT_SYSTEM_PROMPT },
+        {
+          role: 'system',
+          content:
+            CLIENT_SYSTEM_PROMPT +
+            formatPhiaProfileContext(useProfileStore.getState().preferences),
+        },
         ...(useStyleChatHistory.getState().getValidMessages() as any[]),
       ],
       onSuccess: () => {
@@ -522,24 +525,6 @@ function ChatBody({
             };
           },
         },
-        show_streak: {
-          description:
-            'Show the user their current streak, longest streak, and this-week active days.',
-          parameters: z.object({
-            current: z.number().describe('Current streak in days'),
-            longest: z.number().describe('Longest streak ever achieved'),
-            this_week: z.number().optional(),
-            motivation: z.string().optional(),
-          }),
-          render: (args) => ({
-            data: args,
-            component: (
-              <Tool name="show_streak" status="completed" defaultOpen input={args}>
-                <StreakCard data={args} />
-              </Tool>
-            ),
-          }),
-        },
         show_recent_outfits: {
           description:
             "Display a horizontal scroller of the user's recently logged outfits (last 24h).",
@@ -636,7 +621,6 @@ function ChatBody({
                   .single();
                 if (!error && inserted?.id) {
                   insertedId = inserted.id;
-                  syncStreak('outfit_logged');
                 } else if (error) {
                   console.warn('[quick_log_outfit] insert error:', error);
                 }
@@ -771,9 +755,6 @@ function ChatBody({
             case 'show_calendar_date':
             case 'save_outfit_to_calendar':
               card = <CalendarDateCard data={data} />;
-              break;
-            case 'show_streak':
-              card = <StreakCard data={data} />;
               break;
             case 'quick_log_outfit':
               card = <LoggedOutfitConfirmCard data={data} />;

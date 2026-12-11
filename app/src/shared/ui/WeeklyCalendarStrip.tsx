@@ -1,5 +1,3 @@
-import { useWeeklyActivity } from "@/features/streaks/api/useWeeklyActivity";
-import { useStreakStore } from "@/features/streaks/model/useStreakStore";
 import {
   getStartOfWeek,
   startOfDay,
@@ -19,26 +17,22 @@ interface DayCellProps {
   date: Date;
   dayLabel: string;
   isActive: boolean;
+  isFuture: boolean;
   onPress: (date: Date) => void;
-  streakStatus: "streak" | "missed" | "future";
 }
 
 const DayCell = React.memo(function DayCell({
   date,
   dayLabel,
   isActive,
+  isFuture,
   onPress,
-  streakStatus,
 }: DayCellProps) {
   const handlePress = useCallback(() => onPress(date), [onPress, date]);
-
-  const isFuture = streakStatus === "future";
 
   let borderColor = "#2F3336";
   if (isFuture) borderColor = "rgba(255, 255, 255, 0.08)";
   else if (isActive) borderColor = "#EFF3F4";
-  else if (streakStatus === "streak") borderColor = "rgba(0, 186, 124, 0.65)";
-  else if (streakStatus === "missed") borderColor = "rgba(244, 33, 46, 0.55)";
 
   return (
     <Pressable
@@ -90,11 +84,6 @@ const DayCell = React.memo(function DayCell({
 export function WeeklyCalendarStrip() {
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
 
-  // Real DB data: Set of "YYYY-MM-DD" strings for days app was opened
-  const { activeDates } = useWeeklyActivity();
-  // Local instant state
-  const lastActiveDate = useStreakStore((state) => state.lastActiveDate);
-
   const weekDates = useMemo(() => {
     const startOfWeek = getStartOfWeek(selectedDate);
     return Array.from({ length: DAY_LABELS.length }, (_, index) => {
@@ -115,25 +104,7 @@ export function WeeklyCalendarStrip() {
       <View className="flex-row items-center justify-between">
         {weekDates.map((date, index) => {
           const dateAtMidnight = startOfDay(date);
-
-          const diffTime = dateAtMidnight.getTime() - today.getTime();
-          const diffDaysFromToday = Math.round(
-            diffTime / (1000 * 60 * 60 * 24),
-          );
-
-          // Logic: check real DB data instead of estimating from streak count
-          let streakStatus: "streak" | "missed" | "future";
-          if (diffDaysFromToday > 0) {
-            // Future day — not yet arrived
-            streakStatus = "future";
-          } else {
-            // Past or today: check if user actually opened the app that day
-            const dateStr = toLocalDateString(dateAtMidnight);
-            streakStatus =
-              activeDates.has(dateStr) || lastActiveDate === dateStr
-                ? "streak"
-                : "missed";
-          }
+          const isFuture = dateAtMidnight.getTime() > today.getTime();
 
           return (
             <DayCell
@@ -141,8 +112,8 @@ export function WeeklyCalendarStrip() {
               date={date}
               dayLabel={DAY_LABELS[index]}
               isActive={isSameDay(date, selectedDate)}
+              isFuture={isFuture}
               onPress={handleSelectDate}
-              streakStatus={streakStatus}
             />
           );
         })}

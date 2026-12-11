@@ -5,7 +5,7 @@ export default function SocialLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: "#000000" },
+        contentStyle: { backgroundColor: "#030305" },
       }}
     >
       <Stack.Screen name="trend-feed" />

@@ -214,7 +214,7 @@ export default function PersonalDetailsScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#000000" }}>
+    <View style={{ flex: 1, backgroundColor: "#030305" }}>
       <AppGradientBackground>
         <SafeAreaView style={{ flex: 1 }}>
           <StatusBar style="light" />

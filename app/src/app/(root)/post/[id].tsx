@@ -15,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { IconChevronLeft, IconHeart, IconMessageCircle, IconShare, IconDots, IconPin, IconDownload, IconLayoutGrid } from "@tabler/icons-react-native";
 import { StatusBar } from "expo-status-bar";
 import { useCommunityPosts } from "@/features/social/api/useCommunityPosts";
+import { FittingRoomCard } from "@/features/social/ui/FittingRoomCard";
 
 export default function PostDetailScreen() {
   const router = useRouter();
@@ -58,7 +59,7 @@ export default function PostDetailScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: "#000000" }}
+      style={{ flex: 1, backgroundColor: "#030305" }}
       edges={["top"]}
     >
       <StatusBar style="light" />
@@ -230,6 +231,14 @@ export default function PostDetailScreen() {
             </Text>
           </Text>
         </View> */}
+
+        {/* Phia-Signal Fitting Room (Cop/Drop, Heat %, Squad Chat, AI Summary) */}
+        <FittingRoomCard
+          itemId={String(id || "post")}
+          itemName={String(caption || "Featured Outfit")}
+          imageUrl={String(image || "")}
+          brand={String(user || "LookAI Squad")}
+        />
 
         {/* Visit Site Button */}
         <View style={{ paddingHorizontal: 16, paddingTop: 20 }}>

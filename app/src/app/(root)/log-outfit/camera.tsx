@@ -88,7 +88,7 @@ export default function CameraScreen() {
 
   // ✅ Camera screen pe navigation bar black, wapas jaane pe restore
   useEffect(() => {
-    NavigationBar.setBackgroundColorAsync("#000000");
+    NavigationBar.setBackgroundColorAsync("#030305");
     NavigationBar.setButtonStyleAsync("light");
 
     return () => {
@@ -152,7 +152,7 @@ export default function CameraScreen() {
 
   if (!permission.granted) {
     return (
-      <View className="flex-1 bg-[#000000]">
+      <View className="flex-1 bg-[#030305]">
         <StatusBar style="light" />
         <SafeAreaView className="flex-1 items-center justify-center px-8">
           <View className="h-20 w-20 rounded-full bg-[#FFFFFF] items-center justify-center mb-2">

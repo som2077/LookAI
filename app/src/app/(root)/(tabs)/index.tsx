@@ -2,7 +2,6 @@ import { OutfitAnalyzingCard } from "@/features/ai-styling/ui/OutfitAnalyzingCar
 import { WeatherOutfitCard } from "@/features/ai-styling/ui/WeatherOutfitCard";
 import { useCalendarPlanStore } from "@/features/calendar/model/calendar-plan-store";
 import { usePremiumLimits } from "@/features/payments/model/usePremiumLimits";
-import { useStreakStore } from "@/features/streaks/model/useStreakStore";
 import {
   useRingStats,
   type RingStats,
@@ -30,7 +29,6 @@ import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
 import { CalendarPlanBanner } from "@/shared/ui/CalendarPlanBanner";
 import { HomeHeader } from "@/shared/ui/HomeHeader";
 import { LookAIBanner } from "@/shared/ui/LookAIBanner";
-import { StreakPopup } from "@/shared/ui/StreakPopup";
 import { WeeklyCalendarStrip } from "@/shared/ui/WeeklyCalendarStrip";
 import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
 import { useScrollToHideTabBar } from "@/shared/ui/useScrollToHideTabBar";
@@ -117,13 +115,13 @@ const HomeCard = React.memo(function HomeCard({
           )}
           <WardrobeRingSummaryCard
             wornPercentage={stats.usagePercent}
-            totalWorn={stats.raw.streakCount}
+            totalWorn={stats.raw.wornItemsCount}
             wearCount={stats.raw.avgWears}
             neverCount={wardrobeCount}
             ringSegments={ringSegments}
             labels={{
               topLeft: "Usage",
-              bottomLeft: "Streak",
+              bottomLeft: "Items Worn",
               topRight: "Avg Wears",
               bottomRight: "Total Items",
             }}
@@ -185,27 +183,19 @@ export default function HomeScreen() {
   const weatherData = useWeatherStore((state) => state.data);
   const [activeIndex, setActiveIndex] = useState(0); // Start at index 0 directly
   const scrollY = useRef(new Animated.Value(0)).current;
-  const currentStreak = useStreakStore((state) => state.currentStreak);
-  const hasIncrementedToday = useStreakStore(
-    (state) => state.hasIncrementedToday,
-  );
-  const dismissIncrement = useStreakStore((state) => state.dismissIncrement);
   const { stats, isLoading } = useRingStats(
     period,
     wardrobeCount,
-    currentStreak,
     wardrobeLimit,
   );
   const { plannedOutfit, setPlannedOutfit } = useCalendarPlanStore();
-
-  // Streak popup driven by useStreakStore.hasIncrementedToday (set in layout)
 
   // WardrobeRingSummaryCard sanitizes progress itself, so pass raw ratios.
   const ringSegments = useMemo<readonly RingProgressSegment[]>(() => {
     return [
       { ...RING_SEGMENT_BASE[0], progress: stats.usagePercent },
       { ...RING_SEGMENT_BASE[1], progress: stats.avgWearsPercent },
-      { ...RING_SEGMENT_BASE[2], progress: stats.streakPercent },
+      { ...RING_SEGMENT_BASE[2], progress: stats.wornItemsPercent },
       { ...RING_SEGMENT_BASE[3], progress: stats.totalItemsPercent },
     ];
   }, [stats]);
@@ -343,11 +333,6 @@ export default function HomeScreen() {
           </Animated.ScrollView>
         </SafeAreaView>
       </AppGradientBackground>
-      <StreakPopup
-        visible={hasIncrementedToday}
-        onClose={dismissIncrement}
-        streakCount={currentStreak}
-      />
     </SwipeTabWrapper>
   );
 }

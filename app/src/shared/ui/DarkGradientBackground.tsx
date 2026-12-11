@@ -15,7 +15,7 @@ const GRADIENT_END = { x: 0.2, y: 0.85 };
 export const DarkGradientBackground = React.memo(
   function DarkGradientBackground({ children }: { children: ReactNode }) {
     return (
-      <View className="flex-1 bg-black">
+      <View className="flex-1" style={{ backgroundColor: COLORS.bgCanvas }}>
         <LinearGradient
           colors={GRADIENT_COLORS}
           locations={GRADIENT_LOCATIONS}

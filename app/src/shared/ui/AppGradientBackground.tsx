@@ -18,7 +18,7 @@ export const AppGradientBackground = React.memo(function AppGradientBackground({
   children: ReactNode;
 }) {
   return (
-    <View className="flex-1 bg-black">
+    <View className="flex-1" style={{ backgroundColor: COLORS.bgCanvas }}>
       <LinearGradient
         colors={GRADIENT_COLORS}
         locations={GRADIENT_LOCATIONS}

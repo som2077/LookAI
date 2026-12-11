@@ -66,13 +66,13 @@ export default function CameraInfoScreen() {
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS === "android") {
-        NavigationBar.setBackgroundColorAsync("#000000");
+        NavigationBar.setBackgroundColorAsync("#030305");
         NavigationBar.setButtonStyleAsync("light");
       }
 
       return () => {
         if (Platform.OS === "android") {
-          NavigationBar.setBackgroundColorAsync("#000000");
+          NavigationBar.setBackgroundColorAsync("#030305");
           NavigationBar.setButtonStyleAsync("light");
         }
       };
@@ -199,7 +199,7 @@ export default function CameraInfoScreen() {
 // ─── Styles ──────────────────────────────────────────────────────────────────
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#000000" },
+  root: { flex: 1, backgroundColor: "#030305" },
   safe: { flex: 1 },
 
   // Top bar
@@ -393,7 +393,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 16,
     paddingBottom: 16,
-    backgroundColor: "#000000",
+    backgroundColor: "#030305",
     borderTopWidth: 1,
     borderTopColor: "#2F3336",
   },

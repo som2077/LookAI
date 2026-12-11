@@ -8,25 +8,17 @@ import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-st
 export interface RingStats {
   usagePercent: number;
   avgWearsPercent: number; // Normalized to 0-1 (e.g., avg / 10)
-  streakPercent: number; // 0-1
+  wornItemsPercent: number; // 0-1
   totalItemsPercent: number; // 0-1 (e.g., total / 50)
   raw: {
     usagePercentNum: number; // e.g. 85 for 85%
     avgWears: number;
-    streakCount: number;
+    wornItemsCount: number;
     totalItems: number;
   };
 }
 
 const AVG_WEARS_GOAL = 10;
-
-// Helper to get number of days in current period
-const getDaysInPeriod = (period: "daily" | "weekly" | "monthly" | "90_days"): number => {
-  if (period === "daily") return 1;
-  if (period === "weekly") return 7;
-  if (period === "monthly") return 30;
-  return 90; // for '90_days'
-};
 
 const getPeriodStartTime = (period: "daily" | "weekly" | "monthly" | "90_days"): Date => {
   const now = new Date();
@@ -46,7 +38,6 @@ const getPeriodStartTime = (period: "daily" | "weekly" | "monthly" | "90_days"):
 export function useRingStats(
   period: "daily" | "weekly" | "monthly" | "90_days" = "weekly",
   totalItems: number = 0,
-  currentStreak: number = 0,
   wardrobeLimit: number = 50
 ) {
   const { supabase } = useSupabase();
@@ -172,27 +163,19 @@ export function useRingStats(
     const usagePercentNum = total > 0 ? Math.min(100, Math.round(rawUsageFraction * 100)) : 0;
     const avgWears = uniqueItemsWorn > 0 ? +(totalWearInstances / uniqueItemsWorn).toFixed(1) : 0;
 
-    const daysInPeriod = getDaysInPeriod(period);
-    let streakPercent = 0;
-    if (period === "daily") {
-      streakPercent = currentStreak > 0 ? 1 : 0;
-    } else {
-      streakPercent = Math.min(currentStreak / daysInPeriod, 1);
-    }
-
     return {
       usagePercent: Math.min(1, rawUsageFraction), // 0-1 for ring
       avgWearsPercent: Math.min(avgWears / AVG_WEARS_GOAL, 1),
-      streakPercent,
+      wornItemsPercent: wardrobeLimit > 0 ? Math.min(uniqueItemsWorn / wardrobeLimit, 1) : 0,
       totalItemsPercent: wardrobeLimit > 0 ? Math.min(total / wardrobeLimit, 1) : 0,
       raw: {
         usagePercentNum,
         avgWears,
-        streakCount: currentStreak,
+        wornItemsCount: uniqueItemsWorn,
         totalItems: total,
       },
     };
-  }, [wearLogs, totalItems, wardrobeItems, userOutfits, wardrobeOutfits, currentStreak, wardrobeLimit, period]);
+  }, [wearLogs, totalItems, wardrobeItems, userOutfits, wardrobeOutfits, wardrobeLimit, period]);
 
   return { stats, isLoading };
 }

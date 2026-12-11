@@ -1,12 +1,10 @@
 import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { trackAiUsage } from "@/shared/telemetry/ai-usage";
 import { useRevenueCat } from "@/features/payments/model/useRevenueCat";
-import { useStreakSync } from "@/features/streaks/api/useStreakSync";
-import { useStreakStore } from "@/features/streaks/model/useStreakStore";
-import { StreakPopup } from "@/shared/ui/StreakPopup";
 import { BrandLogo } from "@/shared/ui/BrandLogo";
 import { showToast } from "@/shared/ui/toast-store";
 import { useSupabase } from "@/shared/supabase/use-supabase";
+import { useTryOnCacheStore } from "@/features/profile/model/phia-profile-store";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -124,8 +122,6 @@ export default function OutfitScreen() {
 
   const { supabase } = useSupabase();
   const { isPro } = useRevenueCat();
-  const { syncStreak } = useStreakSync();
-  const { hasIncrementedToday, dismissIncrement, currentStreak } = useStreakStore();
   const [loading, setLoading] = useState(false);
   const [loadingPhraseIndex, setLoadingPhraseIndex] = useState(0);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -272,8 +268,9 @@ export default function OutfitScreen() {
 
       if (data?.resultUrl) {
         setResultImageUrl(data.resultUrl);
-        // Increment local streak + sync to Supabase DB
-        syncStreak("virtual_try_on");
+        useTryOnCacheStore
+          .getState()
+          .saveTryOn(outfitImage, [{ label: garmentCategory, src: data.resultUrl }]);
         mixpanelAnalytics.captureEvent("try_on_generation_completed", { duration_ms: Date.now() - startTime, success: true });
         // Track AI usage for the profile section (fire-and-forget).
         void trackAiUsage("virtual_try_on", {
@@ -303,7 +300,7 @@ export default function OutfitScreen() {
   ]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#000000" }}>
+    <View style={{ flex: 1, backgroundColor: "#030305" }}>
       <StatusBar style="light" />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
         {/* Header */}
@@ -693,11 +690,6 @@ export default function OutfitScreen() {
           </View>
         </Modal>
       </View>
-      <StreakPopup
-        visible={hasIncrementedToday}
-        onClose={dismissIncrement}
-        streakCount={currentStreak}
-      />
     </View>
   );
 }

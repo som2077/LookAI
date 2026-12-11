@@ -1,4 +1,5 @@
 import { useOnboardingState } from "@/features/onboarding/model/onboarding-store";
+import { runAutoProfiling } from "@/features/profile/api/phia-profiling";
 import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
 import { supabase } from "@/shared/supabase/client";
 import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
@@ -70,6 +71,7 @@ export default function FullLengthPicsScreen() {
 
     setUploading(true);
     try {
+      const uploadedSignedUrls: string[] = [];
       for (const asset of selectedImages) {
         const ext = (
           asset.mimeType?.split("/")[1] ??
@@ -96,6 +98,18 @@ export default function FullLengthPicsScreen() {
         if (error) {
           throw new Error(error.message);
         }
+
+        const { data: signedData } = await supabase.storage
+          .from(BUCKET)
+          .createSignedUrl(fileName, 3600);
+        if (signedData?.signedUrl) {
+          uploadedSignedUrls.push(signedData.signedUrl);
+        }
+      }
+
+      // Run Phia-Signal parallel auto-profiling (skin tone, size, outfit vibes/colors/textures)
+      if (uploadedSignedUrls.length > 0) {
+        await runAutoProfiling(supabase, uploadedSignedUrls).catch(() => {});
       }
 
       mixpanelAnalytics.captureEvent("onboarding_step_completed", {

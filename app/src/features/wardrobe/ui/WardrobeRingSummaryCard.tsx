@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import React, { useMemo, useRef } from "react";
 import { Animated, Text, View } from "react-native";
@@ -28,7 +27,7 @@ export interface RingStatLabels {
 const DEFAULT_LABELS: RingStatLabels = {
   topLeft: "Worn",
   topRight: "Avg Wears",
-  bottomLeft: "Streak",
+  bottomLeft: "Items Worn",
   bottomRight: "Total Items",
 };
 
@@ -54,7 +53,6 @@ export interface WardrobeRingSummaryCardProps {
   readonly ringSegments: readonly RingProgressSegment[];
   readonly labels?: Partial<RingStatLabels>;
   readonly statColors?: Partial<RingStatColors>;
-  readonly showStreakIcon?: boolean;
   readonly bottomContent?: ReactNode;
 }
 
@@ -255,7 +253,6 @@ export function WardrobeRingSummaryCard({
   ringSegments,
   labels,
   statColors,
-  showStreakIcon = true,
   bottomContent,
 }: WardrobeRingSummaryCardProps) {
   const resolvedLabels: RingStatLabels = {
@@ -349,27 +346,6 @@ export function WardrobeRingSummaryCard({
               <AnimatedDot key={segment.id} segment={segment} center={center} />
             ))}
           </View>
-
-          {/* Absolutely centered fire icon */}
-          {showStreakIcon && (
-            <View
-              style={{
-                position: "absolute",
-                alignItems: "center",
-                justifyContent: "center",
-                width: 80,
-                height: 80,
-              }}
-            >
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-white/10 border border-white/10">
-                <Image
-                  source={require("../../../../assets/fire_x.avif")}
-                  style={{ width: 24, height: 24 }}
-                  contentFit="contain"
-                />
-              </View>
-            </View>
-          )}
         </View>
 
         {/* Right Stats */}

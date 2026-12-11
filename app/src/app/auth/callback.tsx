@@ -69,7 +69,7 @@ export default function AuthCallbackScreen() {
   }, [isLoaded, isSignedIn]);
 
   return (
-    <View className="flex-1 items-center justify-center bg-black">
+    <View className="flex-1 items-center justify-center bg-[#030305]">
       <ActivityIndicator size="large" color="#EFF3F4" />
     </View>
   );

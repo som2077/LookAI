@@ -540,7 +540,7 @@ export default function PlanOutfitScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#000000",
+    backgroundColor: "#030305",
   },
   header: {
     flexDirection: "row",
@@ -652,7 +652,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: "#000000",
+    backgroundColor: "#030305",
   },
   modalHeader: {
     flexDirection: "row",
@@ -660,7 +660,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 20,
     paddingVertical: 10,
-    backgroundColor: "#000000",
+    backgroundColor: "#030305",
   },
   modalTitle: {
     fontSize: 18,
@@ -697,7 +697,7 @@ const styles = StyleSheet.create({
   },
   modalFooter: {
     padding: 20,
-    backgroundColor: "#000000",
+    backgroundColor: "#030305",
     borderTopWidth: 1,
     borderTopColor: "#2F3336",
   },

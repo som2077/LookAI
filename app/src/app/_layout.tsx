@@ -349,7 +349,7 @@ const RootNavigator = memo(function RootNavigator() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: "#000000" },
+          contentStyle: { backgroundColor: "#030305" },
         }}
       />
       {billingReady ? <RevenueCatBootstrap /> : null}
@@ -389,7 +389,7 @@ export default function RootLayout() {
 
   // Force navigation bar always black regardless of light/dark mode
   useEffect(() => {
-    NavigationBar.setBackgroundColorAsync("#000000");
+    NavigationBar.setBackgroundColorAsync("#030305");
     NavigationBar.setButtonStyleAsync("light");
   }, []);
 
@@ -479,7 +479,7 @@ export default function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView className="flex-1 bg-black">
+    <GestureHandlerRootView className="flex-1 bg-[#030305]">
       <AuthProvider>
         <SafeAreaProvider>
           <StatusBar style="light" />

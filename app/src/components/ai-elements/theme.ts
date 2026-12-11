@@ -11,7 +11,7 @@
 
 export const colors = {
   // Surfaces — X "Lights Out" OLED dark + elevated slate
-  bg: "#000000",
+  bg: "#030305",
   surface: "#16181C", // assistant panel / elevated card
   surfaceMuted: "#202327", // subtle surface / hover / skeleton
   border: "#2F3336",

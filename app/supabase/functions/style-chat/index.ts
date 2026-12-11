@@ -4,7 +4,7 @@
 //   1. Authenticates the user via Clerk "supabase" JWT.
 //   2. Rate-limits per user (30/min, fail-open if Upstash env not set).
 //   3. Builds a 24-hour user-state context from real Supabase tables
-//      (wardrobe_items, logged_outfits, planned_events, streak_logs).
+//      (wardrobe_items, logged_outfits, planned_events).
 //   4. Injects the context + a token-frugal system prompt.
 //   5. Forwards the request to OpenAI on `gpt-4o-mini`, hard-capped at
 //      800 output tokens. `prompt_cache_key: userId` lets OpenAI cache
@@ -52,7 +52,6 @@ Available tools (use EXACTLY these names, one tool per turn):
 - suggest_outfit
 - show_date_picker
 - show_calendar_date
-- show_streak
 - show_recent_outfits
 - compare_outfits
 - quick_log_outfit

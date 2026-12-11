@@ -44,10 +44,10 @@ export default function AddClothesSuccessScreen() {
   const category = params.category || "Item";
 
   return (
-    <View className="flex-1 bg-black">
+    <View className="flex-1 bg-[#030305]">
       <StatusBar style="light" />
       <SafeAreaView className="flex-1" edges={["top", "bottom"]}>
-        <View className="flex-1 px-5 pt-10 items-center bg-black">
+        <View className="flex-1 px-5 pt-10 items-center bg-[#030305]">
           {/* Success ring */}
           <View className="h-[88px] w-[88px] rounded-full bg-[#00BA7C] items-center justify-center mb-6 shadow-lg shadow-[#00BA7C]/20">
             <IconCheck size={44} color="#ffffff" strokeWidth={3} />

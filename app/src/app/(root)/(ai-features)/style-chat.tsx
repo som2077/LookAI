@@ -28,7 +28,14 @@ import {
   Text,
   TouchableOpacity,
   View,
+  ScrollView,
+  Pressable,
 } from 'react-native';
+import { AppleButton } from '@/shared/ui/AppleButton';
+import {
+  ChatEmptyState,
+  QUICK_STYLE_PROMPTS,
+} from '@/features/chat/ui/ChatEmptyState';
 import { isReactElement, OpenAI, useChat } from 'react-native-gen-ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { z } from 'zod';
@@ -141,7 +148,7 @@ function ChatBodyWithHeader({ onBack }: { onBack: () => void }) {
       onStreamingChange={setStreaming}
       header={
         <ChatHeader
-          title="Style Chat"
+          title="LookAI 3.1"
           streaming={streaming}
           onBack={onBack}
         />
@@ -848,6 +855,34 @@ function ChatBody({
     onStreamingChange(isStreaming);
   }, [isStreaming, onStreamingChange]);
 
+  const emptyComponent = useMemo(
+    () => <ChatEmptyState hideChips onSelectPrompt={handleSubmit} />,
+    [handleSubmit],
+  );
+
+  const quickChips = useMemo(() => {
+    if (visibleMessages.length > 0) return null;
+    return (
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={chatBodyStyles.chipRow}
+      >
+        {QUICK_STYLE_PROMPTS.map(({ id, label, message, Icon }) => (
+          <AppleButton
+            key={id}
+            variant="glass"
+            label={label}
+            onPress={() => handleSubmit(message)}
+            accessibilityLabel={`Send prompt: ${label}`}
+            icon={<Icon size={15} color={colors.textMuted} strokeWidth={2} />}
+            style={chatBodyStyles.chip}
+          />
+        ))}
+      </ScrollView>
+    );
+  }, [visibleMessages.length, handleSubmit]);
+
   const keyboardHeight = useKeyboardHeight();
   const inputBarHeight = 104 + space.sm * 2;
   const fabBottom = Math.max(insets.bottom, 8) + inputBarHeight + 8; // +8 = breathing room
@@ -861,6 +896,7 @@ function ChatBody({
         keyExtractor={keyExtractor}
         contentContainerStyle={chatBodyStyles.listContent}
         ListFooterComponent={ListFooter}
+        ListEmptyComponent={emptyComponent}
         fabBottom={fabBottom}
       />
 
@@ -880,7 +916,8 @@ function ChatBody({
           onChange={onInputChange}
           onSubmit={handlePromptSubmit}
           isStreaming={isStreaming}
-          placeholder="Ask’s everything"
+          tools={quickChips}
+          placeholder="Ask me. Style me."
         />
       </View>
     </View>
@@ -893,6 +930,29 @@ const chatBodyStyles = StyleSheet.create({
   // collide with the top bar's hairline border.
   listContent: { paddingTop: space.sm },
   inputOuter: { backgroundColor: colors.bg },
+  chipRow: {
+    columnGap: 8,
+    paddingHorizontal: 2,
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 999,
+    backgroundColor: '#18191C',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+  },
+  chipPressed: {
+    opacity: 0.7,
+  },
+  chipLabel: {
+    color: colors.text,
+    fontSize: 13,
+    fontWeight: '500',
+  },
 });
 
 // Sub-component for the Retry action — small icon button. Sits outside

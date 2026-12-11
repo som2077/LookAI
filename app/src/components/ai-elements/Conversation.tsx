@@ -70,6 +70,7 @@ export function Conversation<T>({
         maxToRenderPerBatch={10}
         contentContainerStyle={[
           styles.content,
+          data.length === 0 && styles.emptyContent,
           contentContainerStyle,
         ]}
       />
@@ -94,6 +95,10 @@ const styles = StyleSheet.create({
   wrap: { flex: 1 },
   content: {
     paddingVertical: space.lg,
+  },
+  emptyContent: {
+    flexGrow: 1,
+    justifyContent: "center",
   },
   fab: {
     position: "absolute",

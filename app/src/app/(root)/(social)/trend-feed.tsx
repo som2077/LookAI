@@ -260,7 +260,7 @@ export default function TrendFeedScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#030305" }} edges={["top", "bottom"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#000000" }} edges={["top", "bottom"]}>
       <StatusBar style="light" />
 
       {/* ── Header ── */}

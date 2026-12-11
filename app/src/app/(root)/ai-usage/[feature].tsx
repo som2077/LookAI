@@ -198,7 +198,7 @@ export default function AiUsageDetailScreen() {
 
   if (!featureKey) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#030305" }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: "#000000" }}>
         <StatusBar style="light" />
         <Header label="AI Usage" onBack={() => router.back()} />
         <View
@@ -224,7 +224,7 @@ export default function AiUsageDetailScreen() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#030305" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#000000" }}>
       <StatusBar style="light" />
       <Header label={label} onBack={() => router.back()} />
       <FlatList

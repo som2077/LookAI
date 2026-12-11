@@ -6,14 +6,14 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["BricolageGrotesque_400Regular", "sans-serif"],
-        regular: ["BricolageGrotesque_400Regular", "sans-serif"],
-        medium: ["BricolageGrotesque_500Medium", "sans-serif"],
-        semibold: ["BricolageGrotesque_600SemiBold", "sans-serif"],
-        bold: ["BricolageGrotesque_700Bold", "sans-serif"],
-        extrabold: ["BricolageGrotesque_800ExtraBold", "sans-serif"],
-        black: ["BricolageGrotesque_800ExtraBold", "sans-serif"],
-        bricolage: ["BricolageGrotesque_700Bold", "sans-serif"],
+        sans: ["Inter_400Regular", "sans-serif"],
+        regular: ["Inter_400Regular", "sans-serif"],
+        medium: ["Inter_500Medium", "sans-serif"],
+        semibold: ["Inter_600SemiBold", "sans-serif"],
+        bold: ["Inter_700Bold", "sans-serif"],
+        extrabold: ["Inter_800ExtraBold", "sans-serif"],
+        black: ["Inter_900Black", "sans-serif"],
+        bricolage: ["Inter_700Bold", "sans-serif"],
       },
     },
   },

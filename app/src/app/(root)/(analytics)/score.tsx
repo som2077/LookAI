@@ -280,7 +280,7 @@ export default function ScoreScreen() {
   }, []);
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#030305" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
         <StatusBar style="light" />
         <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
           

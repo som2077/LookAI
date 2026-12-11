@@ -3,7 +3,12 @@
  * White rounded card, multiline input with "Ask’s everything" placeholder,
  * and solid black circular Send button on the bottom-right.
  */
-import { IconArrowUp, IconPlayerStopFilled } from "@tabler/icons-react-native";
+import {
+  IconArrowUp,
+  IconPlayerStopFilled,
+  IconPlus,
+  IconWaveSine,
+} from "@tabler/icons-react-native";
 import React, { useCallback, useRef, useState } from "react";
 import {
   Keyboard,
@@ -18,7 +23,7 @@ import { colors, FONT_FAMILY, space } from "./theme";
 
 const MAX_LINES = 5;
 const LINE_HEIGHT = 22;
-const MIN_INPUT_HEIGHT = 38;
+const MIN_INPUT_HEIGHT = 24;
 
 export interface PromptInputProps {
   value: string;
@@ -27,6 +32,8 @@ export interface PromptInputProps {
   isStreaming?: boolean;
   /** Rendered in the left tools slot (above the card). */
   tools?: React.ReactNode;
+  /** Optional handler for the left '+' attachment button. */
+  onPressPlus?: () => void;
   placeholder?: string;
   style?: ViewStyle;
   /** Max characters; default 2000. */
@@ -39,7 +46,8 @@ export function PromptInput({
   onSubmit,
   isStreaming = false,
   tools,
-  placeholder = "Ask’s everything",
+  onPressPlus,
+  placeholder = "Ask me. Style me.",
   style,
   maxLength = 2000,
 }: PromptInputProps) {
@@ -74,6 +82,16 @@ export function PromptInput({
     <View style={[styles.outer, style]}>
       {tools ? <View style={styles.tools}>{tools}</View> : null}
       <View style={styles.card}>
+        <Pressable
+          onPress={onPressPlus}
+          hitSlop={8}
+          style={({ pressed }) => [styles.plusBtn, pressed && styles.pressed]}
+          accessibilityRole="button"
+          accessibilityLabel="Add context"
+        >
+          <IconPlus size={20} color="#E7E9EA" strokeWidth={2} />
+        </Pressable>
+
         {/* Multiline Text Input */}
         <TextInput
           ref={inputRef}
@@ -94,44 +112,35 @@ export function PromptInput({
           scrollEnabled
           autoCapitalize="none"
           autoCorrect={false}
-          textAlignVertical="top"
+          textAlignVertical="center"
           style={[
             styles.input,
             { height: Math.max(MIN_INPUT_HEIGHT, contentHeight) },
           ]}
         />
 
-        {/* Bottom Action Row with Black Send Button on Right */}
-        <View style={styles.bottomRow}
-          //  className="bg-[#000000] flex-1 flex-row ">
-        
+        {/* Right Action Button (Send / Stop / Voice-style idle) */}
+        <Pressable
+          onPress={handleSubmitPress}
+          disabled={!canSubmit && !isStreaming}
+          hitSlop={10}
+          style={({ pressed }) => [
+            styles.sendBtn,
+            canSubmit && styles.sendBtnActive,
+            isStreaming && styles.sendBtnStop,
+            pressed && styles.pressed,
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel={isStreaming ? "Stop generating" : "Send message"}
         >
-          <Pressable
-            className="bg-[#EFF3F4] p-2 mb-1 rounded-full"
-
-            onPress={handleSubmitPress}
-            disabled={!canSubmit && !isStreaming}
-            hitSlop={10}
-            style={({ pressed }) => [
-              styles.sendBtn,
-              !canSubmit && !isStreaming && { opacity: 0.35 },
-              isStreaming && styles.sendBtnStop,
-              pressed && styles.pressed,
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel={isStreaming ? "Stop generating" : "Send message"}
-          >
-            {isStreaming ? (
-              <IconPlayerStopFilled size={14} color="#FFFFFF" />
-            ) : (
-              <IconArrowUp
-                size={20}
-                color="#0F1419"
-                strokeWidth={2.6}
-              />
-            )}
-          </Pressable>
-        </View>
+          {isStreaming ? (
+            <IconPlayerStopFilled size={14} color="#FFFFFF" />
+          ) : canSubmit ? (
+            <IconArrowUp size={20} color="#0F1419" strokeWidth={2.5} />
+          ) : (
+            <IconWaveSine size={19} color="#8B98A5" strokeWidth={2} />
+          )}
+        </Pressable>
       </View>
     </View>
   );
@@ -139,28 +148,25 @@ export function PromptInput({
 
 const styles = StyleSheet.create({
   outer: {
-    paddingHorizontal: 10,
-    paddingTop: 14,
-    // paddingTop: Platform.OS === "ios" ? 20 : 20,
-    marginBottom: Platform.OS === "ios" ? 20 : 20,
+    paddingHorizontal: 14,
+    paddingTop: 8,
+    marginBottom: Platform.OS === "ios" ? 16 : 14,
     backgroundColor: colors.bg,
   },
   tools: {
-    flexDirection: "row",
-    alignItems: "center",
-    columnGap: space.xs,
-    marginBottom: space.xs,
+    marginBottom: 12,
   },
   card: {
-    backgroundColor: "#16181C",
-    borderRadius: 24,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#181818",
+    borderRadius: 28,
     borderWidth: 1,
-    borderColor: "#2F3336",
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 12,
-    minHeight: 104,
-    justifyContent: "space-between",
+    borderColor: "rgba(255,255,255,0.11)",
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    minHeight: 54,
+    columnGap: 10,
     ...Platform.select({
       ios: {
         shadowColor: "#000000",
@@ -173,38 +179,46 @@ const styles = StyleSheet.create({
       },
     }),
   },
+  plusBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: "#242424",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.09)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   input: {
+    flex: 1,
     fontSize: 16,
     lineHeight: 22,
     color: "#E7E9EA",
     fontFamily: FONT_FAMILY["400"],
     paddingHorizontal: 2,
     paddingTop: 0,
-    paddingBottom: 6,
+    paddingBottom: 0,
     minHeight: MIN_INPUT_HEIGHT,
     maxHeight: MAX_LINES * LINE_HEIGHT + 10,
-  },
-  bottomRow: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    alignItems: "center",
-    paddingTop: 6,
-    // color: "#7E776C",
-    // backgroundColor: "#e9e5e5",
   },
   sendBtn: {
     width: 38,
     height: 38,
-    // borderRadius: 19,
-    // backgroundColor: "#c42626",
+    borderRadius: 19,
+    backgroundColor: "#242424",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.09)",
     alignItems: "center",
     justifyContent: "center",
+  },
+  sendBtnActive: {
+    backgroundColor: "#EFF3F4",
   },
   sendBtnStop: {
     backgroundColor: colors.error,
   },
   pressed: {
-    opacity: 0.7,
+    opacity: 0.75,
     transform: [{ scale: 0.94 }],
   },
 });

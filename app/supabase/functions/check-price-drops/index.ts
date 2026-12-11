@@ -1,0 +1,153 @@
+// @ts-ignore: Deno import
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { jsonResponse, requireAuthAndRateLimit } from "../_shared/phia-vision.ts";
+import { getUserIdFromJwt } from "../_shared/rate-limit.ts";
+import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
+
+// @ts-ignore: Deno global
+declare const Deno: any;
+
+function extractPriceFromHtml(html: string): number | null {
+  const metaMatch =
+    html.match(/property="product:price:amount"\s+content="([0-9.]+)"/i) ||
+    html.match(/"price"\s*:\s*"?([0-9]+(?:\.[0-9]{1,2})?)"?/i);
+  if (!metaMatch) return null;
+  const val = Number.parseFloat(metaMatch[1]);
+  return Number.isFinite(val) && val > 0 ? val : null;
+}
+
+function getJwtRole(authHeader: string): string | null {
+  if (!authHeader.startsWith("Bearer ")) return null;
+  const parts = authHeader.slice(7).trim().split(".");
+  if (parts.length !== 3) return null;
+  try {
+    const payload = JSON.parse(
+      atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")),
+    );
+    return typeof payload?.role === "string" ? payload.role : null;
+  } catch {
+    return null;
+  }
+}
+
+serve(async (req) => {
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const isServiceRole = getJwtRole(authHeader) === "service_role";
+
+  if (!isServiceRole) {
+    const guard = await requireAuthAndRateLimit(req, "check-price-drops", 10);
+    if (guard) return guard;
+  }
+
+  try {
+    const userId = getUserIdFromJwt(authHeader);
+    if (!isServiceRole && !userId) {
+      return jsonResponse({ error: "Unauthorized" }, 401);
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+    const supabaseKey =
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
+      Deno.env.get("SUPABASE_ANON_KEY") ??
+      "";
+
+    const supabase = createClient(supabaseUrl, supabaseKey, {
+      global: isServiceRole ? undefined : { headers: { Authorization: authHeader } },
+    });
+
+    let query = supabase
+      .from("saved_products")
+      .select("*")
+      .not("target_price_usd", "is", null)
+      .limit(isServiceRole ? 50 : 25);
+
+    if (!isServiceRole && userId) {
+      query = query.eq("user_id", userId);
+    }
+
+    const { data: tracked, error } = await query;
+
+    if (error) {
+      return jsonResponse({ error: error.message }, 500);
+    }
+
+    const drops: Array<{
+      productId: string;
+      title: string;
+      priceUsd: number;
+      targetPriceUsd: number;
+    }> = [];
+
+    for (const row of tracked ?? []) {
+      const target = Number(row.target_price_usd);
+      let latestPrice =
+        row.price_usd !== null ? Number(row.price_usd) : null;
+
+      if (typeof row.product_url === "string" && row.product_url.startsWith("http")) {
+        try {
+          const res = await fetchWithTimeout(
+            row.product_url,
+            { method: "GET", headers: { "User-Agent": "Mozilla/5.0 LookAI/1.0" } },
+            { timeoutMs: 4500, retries: 0 },
+          );
+          if (res.ok) {
+            const html = await res.text();
+            const parsed = extractPriceFromHtml(html);
+            if (parsed !== null) {
+              latestPrice = parsed;
+            }
+          }
+        } catch {
+          // keep stored price
+        }
+      }
+
+      if (latestPrice !== null && latestPrice !== Number(row.price_usd)) {
+        await supabase
+          .from("saved_products")
+          .update({
+            price_usd: latestPrice,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", row.id);
+      }
+
+      const alreadyAlertedToday =
+        row.last_price_alert_at &&
+        Date.now() - new Date(row.last_price_alert_at).getTime() < 24 * 60 * 60 * 1000;
+
+      if (latestPrice !== null && latestPrice <= target) {
+        drops.push({
+          productId: String(row.external_product_id),
+          title: String(row.title),
+          priceUsd: latestPrice,
+          targetPriceUsd: target,
+        });
+
+        if (!alreadyAlertedToday) {
+          await supabase.from("notifications").insert({
+            user_id: row.user_id,
+            actor_id: row.user_id,
+            type: "price_drop",
+            reaction_type: `${row.brand ?? "Deal"} · $${latestPrice}`,
+            is_read: false,
+          });
+          await supabase
+            .from("saved_products")
+            .update({ last_price_alert_at: new Date().toISOString() })
+            .eq("id", row.id);
+        }
+      }
+    }
+
+    return jsonResponse({
+      mode: isServiceRole ? "scheduled-sweep" : "user",
+      checked: (tracked ?? []).length,
+      drops,
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Unknown error";
+    return jsonResponse({ error: msg }, 500);
+  }
+});

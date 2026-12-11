@@ -18,12 +18,12 @@ import { Pressable, Text as RNText, StyleSheet, TextProps, View } from "react-na
 // rendering stays consistent across the screen.
 
 const FONT_MAP: Record<string, string> = {
-  "400": "BricolageGrotesque_400Regular",
-  "500": "BricolageGrotesque_500Medium",
-  "600": "BricolageGrotesque_600SemiBold",
-  "700": "BricolageGrotesque_700Bold",
-  "800": "BricolageGrotesque_800ExtraBold",
-  bold: "BricolageGrotesque_700Bold",
+  "400": "Inter_400Regular",
+  "500": "Inter_500Medium",
+  "600": "Inter_600SemiBold",
+  "700": "Inter_700Bold",
+  "800": "Inter_800ExtraBold",
+  bold: "Inter_700Bold",
 };
 
 export const Text = (props: TextProps & { children?: React.ReactNode }) => {
@@ -41,7 +41,7 @@ export const SectionTitle = ({ title }: { title: string }) => (
   <Text
     style={{
       fontSize: 15,
-      fontFamily: "BricolageGrotesque_800ExtraBold",
+      fontFamily: "Inter_800ExtraBold",
       color: "#71767B",
       fontWeight: "600",
       marginBottom: 9,

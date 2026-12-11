@@ -377,7 +377,7 @@ export default function OutfitLogDetailScreen() {
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#030305" },
+  root: { flex: 1, backgroundColor: "#000000" },
 
   // Top Header
   topHeader: {
@@ -611,7 +611,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#030305",
+    backgroundColor: "#000000",
     gap: 12,
   },
   notFoundText: {

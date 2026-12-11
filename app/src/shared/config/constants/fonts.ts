@@ -1,45 +1,71 @@
-// Font configuration for Bricolage Grotesque & TikTokSans
+// Font configuration for Inter (Twitter / X Chirp-style crisp sans-serif)
 
 import {
-  BricolageGrotesque_400Regular,
-  BricolageGrotesque_500Medium,
-  BricolageGrotesque_600SemiBold,
-  BricolageGrotesque_700Bold,
-  BricolageGrotesque_800ExtraBold,
-} from "@expo-google-fonts/bricolage-grotesque";
+  Inter_300Light,
+  Inter_300Light_Italic,
+  Inter_400Regular,
+  Inter_400Regular_Italic,
+  Inter_500Medium,
+  Inter_500Medium_Italic,
+  Inter_600SemiBold,
+  Inter_600SemiBold_Italic,
+  Inter_700Bold,
+  Inter_700Bold_Italic,
+  Inter_800ExtraBold,
+  Inter_800ExtraBold_Italic,
+  Inter_900Black,
+  Inter_900Black_Italic,
+} from "@expo-google-fonts/inter";
 
 export const FONTS = {
-  // Bricolage Grotesque (Primary Brand Font)
-  normal: "BricolageGrotesque_400Regular",
-  regular: "BricolageGrotesque_400Regular",
-  medium: "BricolageGrotesque_500Medium",
-  semiBold: "BricolageGrotesque_600SemiBold",
-  bold: "BricolageGrotesque_700Bold",
-  extraBold: "BricolageGrotesque_800ExtraBold",
-  black: "BricolageGrotesque_800ExtraBold",
+  // Inter (Primary Twitter/X-style UI Font)
+  normal: "Inter_400Regular",
+  regular: "Inter_400Regular",
+  medium: "Inter_500Medium",
+  semiBold: "Inter_600SemiBold",
+  bold: "Inter_700Bold",
+  extraBold: "Inter_800ExtraBold",
+  black: "Inter_900Black",
 
   // Italic & Secondary
-  italic: "TikTokSans16pt-RegularItalic",
-  regularItalic: "TikTokSans16pt-RegularItalic",
-  light: "TikTokSans16pt-Light",
-  lightItalic: "TikTokSans16pt-LightItalic",
+  italic: "Inter_400Regular_Italic",
+  regularItalic: "Inter_400Regular_Italic",
+  light: "Inter_300Light",
+  lightItalic: "Inter_300Light_Italic",
 } as const;
 
 // Font file mapping for useFonts hook
+// Legacy BricolageGrotesque / TikTokSans keys are aliased to Inter so existing screens render consistently.
 export const FONT_ASSETS = {
-  "BricolageGrotesque_400Regular": BricolageGrotesque_400Regular,
-  "BricolageGrotesque_500Medium": BricolageGrotesque_500Medium,
-  "BricolageGrotesque_600SemiBold": BricolageGrotesque_600SemiBold,
-  "BricolageGrotesque_700Bold": BricolageGrotesque_700Bold,
-  "BricolageGrotesque_800ExtraBold": BricolageGrotesque_800ExtraBold,
-  "TikTokSans16pt-Regular": require("@/assets/fonts/TikTokSans16pt-Regular.otf"),
-  "TikTokSans16pt-RegularItalic": require("@/assets/fonts/TikTokSans16pt-RegularItalic.otf"),
-  "TikTokSans16pt-Light": require("@/assets/fonts/TikTokSans16pt-Light.otf"),
-  "TikTokSans16pt-Medium": require("@/assets/fonts/TikTokSans16pt-Medium.otf"),
-  "TikTokSans16pt-SemiBold": require("@/assets/fonts/TikTokSans16pt-SemiBold.otf"),
-  "TikTokSans16pt-Bold": require("@/assets/fonts/TikTokSans16pt-Bold.otf"),
-  "TikTokSans16pt-ExtraBold": require("@/assets/fonts/TikTokSans16pt-ExtraBold.otf"),
-  "SansitaOne-Regular": require("@/assets/fonts/SansitaOne-Regular.ttf"),
+  Inter_300Light: Inter_300Light,
+  Inter_300Light_Italic: Inter_300Light_Italic,
+  Inter_400Regular: Inter_400Regular,
+  Inter_400Regular_Italic: Inter_400Regular_Italic,
+  Inter_500Medium: Inter_500Medium,
+  Inter_600SemiBold: Inter_600SemiBold,
+  Inter_700Bold: Inter_700Bold,
+  Inter_800ExtraBold: Inter_800ExtraBold,
+  Inter_900Black: Inter_900Black,
+  BricolageGrotesque_400Regular: Inter_400Regular,
+  BricolageGrotesque_500Medium: Inter_500Medium,
+  BricolageGrotesque_600SemiBold: Inter_600SemiBold,
+  BricolageGrotesque_700Bold: Inter_700Bold,
+  BricolageGrotesque_800ExtraBold: Inter_800ExtraBold,
+  "TikTokSans16pt-Regular": Inter_400Regular,
+  "TikTokSans16pt-RegularItalic": Inter_400Regular_Italic,
+  "TikTokSans16pt-Light": Inter_300Light,
+  "TikTokSans16pt-LightItalic": Inter_300Light_Italic,
+  "TikTokSans16pt-Medium": Inter_500Medium,
+  "TikTokSans16pt-MediumItalic": Inter_500Medium_Italic,
+  "TikTokSans16pt-SemiBold": Inter_600SemiBold,
+  "TikTokSans16pt-SemiBoldItalic": Inter_600SemiBold_Italic,
+  "TikTokSans16pt-Bold": Inter_700Bold,
+  "TikTokSans16pt-BoldItalic": Inter_700Bold_Italic,
+  "TikTokSans16pt-ExtraBold": Inter_800ExtraBold,
+  "TikTokSans16pt-ExtraBoldItalic": Inter_800ExtraBold_Italic,
+  "TikTokSans16pt-Black": Inter_900Black,
+  "TikTokSans16pt-BlackItalic": Inter_900Black_Italic,
+  "SansitaOne-Regular": Inter_700Bold,
 };
 
 export type FontFamily = (typeof FONTS)[keyof typeof FONTS];

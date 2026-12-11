@@ -10,6 +10,7 @@ import {
   IconPhoto,
   IconRefresh,
   IconShirt,
+  IconShoppingBagSearch,
   IconTag,
   IconTrash,
   IconX,
@@ -28,6 +29,7 @@ type FilterTab = "all" | ScanType;
 const FILTER_TABS: { id: FilterTab; label: string }[] = [
   { id: "all", label: "All" },
   { id: "cloth", label: "Cloth" },
+  { id: "thrift", label: "Thrift" },
   { id: "label", label: "Label" },
   { id: "fit-check", label: "Fit Check" },
 ];
@@ -37,6 +39,7 @@ const TYPE_META: Record<
   { label: string; color: string; Icon: React.ComponentType<any> }
 > = {
   cloth: { label: "Cloth Scan", color: "#7C6AFF", Icon: IconShirt },
+  thrift: { label: "Thrift Scan", color: "#5ECFC2", Icon: IconShoppingBagSearch },
   label: { label: "Care Label", color: "#01B3F7", Icon: IconTag },
   "fit-check": { label: "Fit Check", color: "#AB86F1", Icon: IconPhoto },
 };
@@ -57,6 +60,8 @@ function getResultSummary(item: ScanHistoryItem): string {
   switch (item.type) {
     case "cloth":
       return `${r.name ?? ""} • ${r.color ?? ""} ${r.material ?? ""}`.trim();
+    case "thrift":
+      return `${r.brand ?? "Unknown"} ${r.productName ?? r.subcategory ?? ""} • ${r.color ?? ""}`.trim();
     case "label":
       return `${r.title || "Care Label"} • Care Instructions`;
     case "fit-check":

@@ -53,7 +53,10 @@ export function useRingStats(
     let isMounted = true;
 
     async function fetchStats() {
-      if (!supabase || !user) return;
+      if (!supabase || !user) {
+        if (isMounted) setIsLoading(false);
+        return;
+      }
       setIsLoading(true);
 
       try {

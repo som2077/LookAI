@@ -4,7 +4,7 @@ import { useRevenueCat } from "@/features/payments/model/useRevenueCat";
 import { BrandLogo } from "@/shared/ui/BrandLogo";
 import { showToast } from "@/shared/ui/toast-store";
 import { useSupabase } from "@/shared/supabase/use-supabase";
-import { useTryOnCacheStore } from "@/features/profile/model/phia-profile-store";
+import { useProfileStore, useTryOnCacheStore } from "@/features/profile/model/phia-profile-store";
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -28,7 +28,7 @@ import {
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
 import * as MediaLibrary from "expo-media-library";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { StatusBar } from "expo-status-bar";
 import { Image as ExpoImage } from "expo-image";
@@ -58,6 +58,7 @@ const LOADING_PHRASES = [
 
 export default function OutfitScreen() {
   const router = useRouter();
+  const { garmentUri } = useLocalSearchParams<{ garmentUri?: string }>();
   const insets = useSafeAreaInsets();
 
   const handleDownload = async () => {
@@ -131,9 +132,20 @@ export default function OutfitScreen() {
   };
 
   // Outfit States
-  const [personImage, setPersonImage] = useState<string | null>(null);
-  const [outfitImage, setOutfitImage] = useState<string | null>(null);
+  const savedPersonPhoto = useProfileStore(
+    (s) => s.preferences.photos["full-body"]?.[0] ?? s.preferences.photos.selfie?.[0] ?? null,
+  );
+  const [personImage, setPersonImage] = useState<string | null>(savedPersonPhoto);
+  const [outfitImage, setOutfitImage] = useState<string | null>(
+    typeof garmentUri === "string" && garmentUri.length > 0 ? garmentUri : null,
+  );
   const [resultImageUrl, setResultImageUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof garmentUri === "string" && garmentUri.length > 0) {
+      setOutfitImage(garmentUri);
+    }
+  }, [garmentUri]);
 
 
   // Toggles (assume user will wire UI later as they mentioned)
@@ -215,8 +227,11 @@ export default function OutfitScreen() {
     const startTime = Date.now();
 
     try {
-      // 1. Helper function to upload image to Supabase Storage
+      // 1. Helper function to upload image to Supabase Storage (reuse HTTPS URLs directly)
       const uploadImage = async (uri: string, folder: string) => {
+        if (uri.startsWith("http://") || uri.startsWith("https://")) {
+          return uri;
+        }
         const fileName = `${Date.now()}_${uri.split("/").pop()}`;
         const filePath = `${folder}/${fileName}`;
 
@@ -300,7 +315,7 @@ export default function OutfitScreen() {
   ]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#030305" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       <StatusBar style="light" />
       <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
         {/* Header */}

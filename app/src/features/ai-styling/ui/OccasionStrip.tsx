@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   wrapper: {
     borderTopWidth: 1,
     borderTopColor: "#2F3336",
-    backgroundColor: "#030305",
+    backgroundColor: "#000000",
     paddingVertical: 8,
     paddingHorizontal: 4,
   },

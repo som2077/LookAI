@@ -19,8 +19,9 @@ import {
   IconSun,
 } from "@tabler/icons-react-native";
 import React from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { colors, FONT_FAMILY, radii, space } from "@/components/ai-elements/theme";
+import { useUser } from "@/shared/auth";
 
 export interface QuickPrompt {
   id: string;
@@ -56,52 +57,58 @@ const PROMPTS: QuickPrompt[] = [
   },
 ];
 
+export const QUICK_STYLE_PROMPTS: QuickPrompt[] = PROMPTS;
+
 export interface ChatEmptyStateProps {
   onSelectPrompt: (message: string) => void;
+  /** Hide bottom chips when rendered inside a screen that places chips above the composer. */
+  hideChips?: boolean;
 }
 
-export function ChatEmptyState({  onSelectPrompt  }: ChatEmptyStateProps) {
+export function ChatEmptyState({
+  onSelectPrompt,
+  hideChips = false,
+}: ChatEmptyStateProps) {
+  const { user } = useUser();
+  const displayName = user?.firstName || user?.fullName || "there";
+
   return (
     <View style={styles.wrap}>
       <View style={styles.hero}>
-        <View style={styles.brandRow}>
-          <View style={styles.brandMark}>
-            <IconSparkles size={14} color={colors.textInverse} strokeWidth={2.5} />
-          </View>
-          <Text style={styles.brandText}>LOOK AI STYLIST</Text>
+        <View style={styles.orbWrap}>
+          <Image
+            source={require("@/assets/android/playstore-icon.png")}
+            style={styles.orbImage}
+            resizeMode="contain"
+          />
         </View>
         <Text style={styles.heading}>
-          What are you{`\n`}wearing today?
-        </Text>
-        <Text style={styles.body}>
-          Tell me the weather, an event, or what&apos;s already in your closet — I&apos;ll
-          put it together.
+          Hi {displayName}, what would you like to{`\n`}style with LookAI today?
         </Text>
       </View>
 
-      <View style={styles.promptSection}>
-        <Text style={styles.promptCaption}>Try asking</Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chipRow}
-        >
-          {PROMPTS.map(({ id, label, message, Icon }) => (
-            <Pressable
-              key={id}
-              onPress={() => onSelectPrompt(message)}
-              accessibilityRole="button"
-              accessibilityLabel={`Send prompt: ${label}`}
-              style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}
-            >
-              <View style={styles.chipIcon}>
-                <Icon size={15} color={colors.text} strokeWidth={2.2} />
-              </View>
-              <Text style={styles.chipLabel}>{label}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-      </View>
+      {!hideChips && (
+        <View style={styles.promptSection}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chipRow}
+          >
+            {PROMPTS.map(({ id, label, message, Icon }) => (
+              <Pressable
+                key={id}
+                onPress={() => onSelectPrompt(message)}
+                accessibilityRole="button"
+                accessibilityLabel={`Send prompt: ${label}`}
+                style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}
+              >
+                <Icon size={15} color={colors.textMuted} strokeWidth={2} />
+                <Text style={styles.chipLabel}>{label}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      )}
     </View>
   );
 }
@@ -109,83 +116,64 @@ export function ChatEmptyState({  onSelectPrompt  }: ChatEmptyStateProps) {
 const styles = StyleSheet.create({
   wrap: {
     flex: 1,
-    paddingTop: space.xl,
     paddingHorizontal: space.lg,
-    justifyContent: "space-between",
-  },
-  hero: { paddingTop: space.md },
-  brandRow: {
-    flexDirection: "row",
+    justifyContent: "center",
     alignItems: "center",
-    columnGap: space.xs + 2,
-    marginBottom: space.lg,
   },
-  brandMark: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: colors.text,
+  hero: {
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: space.md,
   },
-  brandText: {
-    color: colors.textMuted,
-    fontFamily: FONT_FAMILY["700"],
-    fontSize: 11,
-    letterSpacing: 1.4,
+  orbWrap: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 18,
+    shadowColor: "#3B82F6",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.45,
+    shadowRadius: 18,
+    elevation: 8,
+  },
+  orbImage: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
   },
   heading: {
     color: colors.text,
-    fontFamily: FONT_FAMILY["700"],
-    fontSize: 30,
-    lineHeight: 36,
-    letterSpacing: -0.6,
-    marginBottom: space.sm + 2,
-  },
-  body: {
-    color: colors.textMuted,
-    fontFamily: FONT_FAMILY["400"],
-    fontSize: 15,
-    lineHeight: 22,
-    maxWidth: 320,
+    fontFamily: FONT_FAMILY["500"],
+    fontSize: 17,
+    lineHeight: 25,
+    letterSpacing: -0.2,
+    textAlign: "center",
   },
   promptSection: {
-    paddingTop: space.lg,
-    paddingBottom: space.xl,
+    width: "100%",
+    paddingTop: space.xl,
   },
-  promptCaption: {
-    color: colors.textSubtle,
-    fontFamily: FONT_FAMILY["600"],
-    fontSize: 11,
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
-    marginBottom: space.sm + 2,
+  chipRow: {
+    columnGap: space.sm,
+    paddingHorizontal: space.xs,
   },
-  chipRow: { columnGap: space.sm, paddingRight: space.lg },
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    columnGap: space.xs + 2,
-    paddingLeft: space.xs + 2,
-    paddingRight: space.md,
-    paddingVertical: space.xs + 2,
-    backgroundColor: colors.bg,
+    columnGap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: "#18191C",
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: "rgba(255,255,255,0.08)",
   },
-  chipPressed: { opacity: 0.6 },
-  chipIcon: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  chipPressed: { opacity: 0.7 },
   chipLabel: {
     color: colors.text,
-    fontFamily: FONT_FAMILY["600"],
+    fontFamily: FONT_FAMILY["500"],
     fontSize: 13,
     letterSpacing: -0.1,
   },

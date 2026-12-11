@@ -13,12 +13,12 @@ export default function TabLayout() {
         screenOptions={{
           lazy: true,
           swipeEnabled: true,
-          sceneStyle: { backgroundColor: "#030305" },
+          sceneStyle: { backgroundColor: "#000000" },
         }}
       >
         <MaterialTopTabs.Screen name="index" options={{ title: "Home" }} />
-        <MaterialTopTabs.Screen name="wardrobe" options={{ title: "Wardrobe" }} />
         <MaterialTopTabs.Screen name="explore" options={{ title: "Explore" }} />
+        <MaterialTopTabs.Screen name="shop" options={{ title: "Shop" }} />
         <MaterialTopTabs.Screen name="profile" options={{ title: "Profile" }} />
       </MaterialTopTabs>
     </AppErrorBoundary>

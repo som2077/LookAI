@@ -149,7 +149,7 @@ export default function LabelResultScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#030305" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       {isSaving && (
         <View
           style={{
@@ -270,7 +270,7 @@ export default function LabelResultScreen() {
       )}
 
       {/* Top Background/Image */}
-      <View style={{ flex: 1, backgroundColor: "#030305" }}>
+      <View style={{ flex: 1, backgroundColor: "#000000" }}>
         {photoUri ? (
           <>
             <Pressable
@@ -331,7 +331,7 @@ export default function LabelResultScreen() {
           left: 0,
           right: 0,
           height: "60%",
-          backgroundColor: "#030305",
+          backgroundColor: "#000000",
           borderTopWidth: 1,
           borderTopColor: "#2F3336",
           borderTopLeftRadius: 32,

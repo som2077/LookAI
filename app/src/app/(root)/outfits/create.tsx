@@ -48,7 +48,7 @@ export default function CreateOutfitScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#030305" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         <KeyboardAvoidingView
           style={{ flex: 1 }}

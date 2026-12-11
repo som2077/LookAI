@@ -8,12 +8,14 @@ import {
 } from "react-native";
 import {
   IconFlame,
+  IconHanger,
   IconMessageCircle,
   IconSend,
   IconSparkles,
   IconThumbDown,
   IconThumbUp,
 } from "@tabler/icons-react-native";
+import { useRouter } from "expo-router";
 import { useTryOnCacheStore } from "@/features/profile/model/phia-profile-store";
 import { useSharedCartStore } from "../model/phia-shared-cart-store";
 import { COLORS } from "@/shared/theme/tokens";
@@ -55,9 +57,12 @@ export function FittingRoomCard({
   imageUrl: string;
   brand?: string;
 }) {
+  const router = useRouter();
   const publishCart = useSharedCartStore((s) => s.publishCart);
+  const hydrateCartFeedback = useSharedCartStore((s) => s.hydrateCartFeedback);
   const addCartVote = useSharedCartStore((s) => s.addVote);
   const addCartComment = useSharedCartStore((s) => s.addComment);
+  const syncedCart = useSharedCartStore((s) => s.carts[`post-${itemId}`]);
   const tryOnResults = useTryOnCacheStore((s) => s.getTryOn(imageUrl));
 
   const [cop, setCop] = useState(14);
@@ -80,7 +85,20 @@ export function FittingRoomCard({
         linkUrl: "",
       },
     ]);
-  }, [cartId, itemId, itemName, brand, imageUrl, publishCart]);
+    void hydrateCartFeedback(cartId, itemId);
+  }, [cartId, itemId, itemName, brand, imageUrl, publishCart, hydrateCartFeedback]);
+
+  useEffect(() => {
+    const votes = syncedCart?.votes[itemId];
+    if (votes && (votes.cop > 0 || votes.drop > 0)) {
+      setCop(votes.cop);
+      setDrop(votes.drop);
+    }
+    const remoteComments = syncedCart?.comments[itemId];
+    if (remoteComments && remoteComments.length > 0) {
+      setComments(remoteComments);
+    }
+  }, [syncedCart, itemId]);
 
   const total = cop + drop || 1;
   const heatPct = Math.round((cop / total) * 100);
@@ -272,6 +290,33 @@ export function FittingRoomCard({
             AI
           </Text>
         </Pressable>
+
+        {imageUrl ? (
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: "/(root)/(ai-features)/outfit",
+                params: { garmentUri: imageUrl },
+              } as never)
+            }
+            style={{
+              paddingHorizontal: 12,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 5,
+              borderRadius: 14,
+              borderWidth: 1,
+              backgroundColor: COLORS.bgElevated,
+              borderColor: COLORS.borderHairline,
+            }}
+          >
+            <IconHanger size={15} color={COLORS.textPrimary} />
+            <Text style={{ fontSize: 12, fontWeight: "700", color: COLORS.textPrimary }}>
+              Try On
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
 
       {/* AI Summary box */}

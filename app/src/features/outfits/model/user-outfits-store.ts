@@ -5,6 +5,7 @@ import {
   registerStoreRehydration,
   registerStoreReset,
 } from "@/shared/storage/namespacedStorage";
+import { FAKE_USER_OUTFITS } from "@/shared/data/fake-data";
 
 export type Outfit = {
   id: string;
@@ -27,7 +28,7 @@ interface UserOutfitsState {
 export const useUserOutfitsStore = create<UserOutfitsState>()(
   persist(
     (set) => ({
-      outfits: [],
+      outfits: FAKE_USER_OUTFITS,
       addOutfit: (outfit) =>
         set((state) => ({ outfits: [outfit, ...state.outfits] })),
       removeOutfit: (id) =>
@@ -49,4 +50,6 @@ export const useUserOutfitsStore = create<UserOutfitsState>()(
 );
 
 registerStoreRehydration(() => useUserOutfitsStore.persist.rehydrate());
-registerStoreReset(() => useUserOutfitsStore.setState({ outfits: [] }));
+registerStoreReset(() =>
+  useUserOutfitsStore.setState({ outfits: FAKE_USER_OUTFITS }),
+);

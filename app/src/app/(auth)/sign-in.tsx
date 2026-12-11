@@ -151,7 +151,7 @@ export default function SignIn() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#030305]" edges={["top", "bottom"]}>
+    <SafeAreaView className="flex-1 bg-black" edges={["top", "bottom"]}>
       <StatusBar style="light" />
       <View className="flex-1 px-5 pb-10">
         {/* ── Header ── */}

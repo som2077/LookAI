@@ -9,7 +9,7 @@ export default function HistoryScreen() {
   const router = useRouter();
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#030305" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         {/* Header */}

@@ -75,7 +75,7 @@ export function ErrorStateView({ onRetry }: { onRetry: () => Promise<void> }) {
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: "#030305",
+        backgroundColor: "#000000",
         alignItems: "center",
         justifyContent: "center",
         zIndex: 99999,
@@ -233,7 +233,7 @@ export class AppErrorBoundary extends Component<BoundaryProps, BoundaryState> {
         <View
           style={{
             flex: 1,
-            backgroundColor: "#030305",
+            backgroundColor: "#000000",
             alignItems: "center",
             justifyContent: "center",
             paddingHorizontal: 24,

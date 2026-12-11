@@ -1,4 +1,8 @@
 import { create } from "zustand";
+import {
+  FAKE_SAVED_COLLECTIONS,
+  FAKE_SAVED_OUTFITS,
+} from "@/shared/data/fake-data";
 
 export type SavedItemType = "outfit" | "clothes" | "inspo" | "label";
 
@@ -26,9 +30,9 @@ export interface SavedCollection {
   image: string;
 }
 
-const INITIAL_COLLECTIONS: SavedCollection[] = [];
+const INITIAL_COLLECTIONS: SavedCollection[] = FAKE_SAVED_COLLECTIONS;
 
-const INITIAL_OUTFITS: SavedOutfit[] = [];
+const INITIAL_OUTFITS: SavedOutfit[] = FAKE_SAVED_OUTFITS;
 
 interface SavedState {
   outfits: SavedOutfit[];

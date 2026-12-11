@@ -689,7 +689,7 @@ export default function CreateOutfitScreen() {
         {/* ── Header ── */}
         <View style={styles.header}>
           <Pressable
-            onPress={() => router.navigate("/(tabs)/wardrobe" as any)}
+            onPress={() => router.navigate("/(root)/(tabs)/profile?tab=wardrobe" as any)}
             style={styles.closeButton}
           >
             <IconX size={22} color="#E7E9EA" />
@@ -1867,7 +1867,7 @@ export default function CreateOutfitScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#030305",
+    backgroundColor: "#000000",
   },
   safeArea: {
     flex: 1,

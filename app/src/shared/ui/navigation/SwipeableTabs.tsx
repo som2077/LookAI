@@ -143,10 +143,10 @@ export const SwipeableTabs: React.FC<SwipeableTabsProps> = ({ tabs }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#030305",
+    backgroundColor: "#000000",
   },
   tabBarContainer: {
-    backgroundColor: "#030305",
+    backgroundColor: "#000000",
     borderBottomWidth: 1,
     borderBottomColor: "#2F3336",
     zIndex: 10,

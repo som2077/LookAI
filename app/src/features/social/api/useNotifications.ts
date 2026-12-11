@@ -8,6 +8,7 @@ import {
   invalidateSupabaseCache,
 } from "@/shared/supabase/use-supabase-query";
 import { useSupabase } from "@/shared/supabase/use-supabase";
+import { FAKE_NOTIFICATIONS } from "@/shared/data/fake-data";
 
 export interface NotificationItem {
   id: string;
@@ -37,8 +38,8 @@ interface NotificationsStore {
 }
 
 const useNotificationsStore = create<NotificationsStore>((set) => ({
-  notifications: [],
-  unreadCount: 0,
+  notifications: FAKE_NOTIFICATIONS,
+  unreadCount: FAKE_NOTIFICATIONS.filter((n) => !n.is_read).length,
   setNotifications: (notifications) => set({ notifications }),
   setUnreadCount: (unreadCount) => set({ unreadCount }),
 }));
@@ -51,7 +52,10 @@ export function useNotifications() {
   const { supabase, isInitializing } = useSupabase();
 
   const fetchNotifications = async () => {
-    if (isInitializing || !supabase || !userId) return;
+    if (isInitializing || !supabase || !userId) {
+      setLoading(false);
+      return;
+    }
 
     try {
       const items = await fetchSupabaseRows<any>({
@@ -78,8 +82,12 @@ export function useNotifications() {
             .limit(50),
       });
 
-      useNotificationsStore.getState().setNotifications(items);
-      useNotificationsStore.getState().setUnreadCount(items.filter((item) => !item.is_read).length);
+      if (items.length > 0) {
+        useNotificationsStore.getState().setNotifications(items);
+        useNotificationsStore
+          .getState()
+          .setUnreadCount(items.filter((item) => !item.is_read).length);
+      }
     } catch (err) {
       console.error("Error fetching notifications:", err);
     } finally {
@@ -94,7 +102,10 @@ export function useNotifications() {
   const debouncedRefetch = useRef(debounce(() => void fetchRef.current(), 1000));
 
   useEffect(() => {
-    if (isInitializing || !supabase || !userId) return;
+    if (isInitializing || !supabase || !userId) {
+      setLoading(false);
+      return;
+    }
 
     void fetchNotifications();
 
@@ -120,13 +131,15 @@ export function useNotifications() {
   }, [supabase, isInitializing, userId]);
 
   const markAllAsRead = async () => {
-    if (!supabase || !userId || unreadCount === 0) return;
-    
+    if (unreadCount === 0) return;
+
     // Optimistic UI update
     useNotificationsStore.getState().setUnreadCount(0);
     useNotificationsStore.getState().setNotifications(
       useNotificationsStore.getState().notifications.map(n => ({ ...n, is_read: true }))
     );
+
+    if (!supabase || !userId) return;
 
     try {
       const { error } = await supabase

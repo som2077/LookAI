@@ -12,6 +12,10 @@ import {
   invalidateSupabaseCache,
 } from "@/shared/supabase/use-supabase-query";
 import { subscribeToTable } from "@/shared/realtime/manager";
+import {
+  FAKE_OUTFIT_LOGS,
+  FAKE_WARDROBE_ITEMS,
+} from "@/shared/data/fake-data";
 
 let globalUserId: string | null = null;
 
@@ -216,8 +220,8 @@ export const subscribeToWardrobeRealtime = (userId: string) => {
 export const useUserWardrobeStore = create<UserWardrobeState>()(
   persist(
     (set, get) => ({
-      items: [],
-      outfitLogs: [],
+      items: FAKE_WARDROBE_ITEMS,
+      outfitLogs: FAKE_OUTFIT_LOGS,
       outfits: [],
       isSyncing: false,
 
@@ -377,10 +381,12 @@ export const useUserWardrobeStore = create<UserWardrobeState>()(
 
           if (data.length > 0) {
             const dbItems = data.map(mapDbRowToUserItem);
-            const localItems = get().items;
+            const localItems = get().items.filter((i) => !i.id.startsWith("fake-item-"));
             const dbIds = new Set(dbItems.map((i) => i.id));
             const nonSyncedLocal = localItems.filter((i) => !dbIds.has(i.id));
             set({ items: [...dbItems, ...nonSyncedLocal] });
+          } else if (get().items.length === 0) {
+            set({ items: FAKE_WARDROBE_ITEMS });
           }
         } catch (err) {
           console.warn("[WardrobeStore] Error in syncWithDatabase:", err);
@@ -428,6 +434,10 @@ export const useUserWardrobeStore = create<UserWardrobeState>()(
 
 registerStoreRehydration(() => useUserWardrobeStore.persist.rehydrate());
 registerStoreReset(() =>
-  useUserWardrobeStore.setState({ items: [], outfits: [], outfitLogs: [] })
+  useUserWardrobeStore.setState({
+    items: FAKE_WARDROBE_ITEMS,
+    outfits: [],
+    outfitLogs: FAKE_OUTFIT_LOGS,
+  })
 );
 

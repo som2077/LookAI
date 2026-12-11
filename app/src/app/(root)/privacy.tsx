@@ -79,7 +79,7 @@ export default function PrivacyScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#030305" },
+  container: { flex: 1, backgroundColor: "#000000" },
   safeArea: { flex: 1 },
   header: {
     flexDirection: "row",

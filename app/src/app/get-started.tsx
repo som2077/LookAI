@@ -12,7 +12,7 @@ export default function GetStartedScreen() {
 
   return (
     <LinearGradient
-      colors={["#0C0B14", "#050508", "#030305"]}
+      colors={["#0C0B14", "#050508", "#000000"]}
       locations={[0, 0.35, 0.75]}
       start={{ x: 0.5, y: 0 }}
       end={{ x: 0.32, y: 1 }}

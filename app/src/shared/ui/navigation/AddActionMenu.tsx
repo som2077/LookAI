@@ -7,8 +7,9 @@ import {
 } from "@tabler/icons-react-native";
 import { Image } from "expo-image";
 import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import React, { useCallback, useEffect, useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
   runOnJS,
@@ -106,8 +107,21 @@ export function AddActionMenu({
       statusBarTranslucent
     >
       <Animated.View className="flex-1" style={backdropStyle}>
-        {/* ✅ Ek hi BlurView — poora screen cover, status bar + home indicator dono */}
-        <BlurView intensity={140} tint="dark" className="absolute inset-0" />
+        {/* Full-screen frosted blur backdrop (Android dimezisBlurView + iOS native) */}
+        <BlurView
+          intensity={Platform.OS === "ios" ? 75 : 32}
+          tint="dark"
+          blurReductionFactor={Platform.OS === "android" ? 2 : 1}
+          experimentalBlurMethod="dimezisBlurView"
+          style={StyleSheet.absoluteFill}
+        />
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: "rgba(0, 0, 0, 0.42)" },
+          ]}
+        />
 
         <Animated.View
           className="flex-1 px-[16px] justify-end"
@@ -142,18 +156,41 @@ export function AddActionMenu({
                 <Pressable
                   key={card.id}
                   onPress={() => handleCardPress(card.route)}
-                  style={{
-                    borderColor: "rgba(255, 255, 255, 0.14)",
+                  style={({ pressed }) => ({
+                    borderColor: "rgba(255, 255, 255, 0.18)",
                     borderWidth: 1,
-                    backgroundColor: "rgba(22, 24, 28, 0.85)",
-                  }}
-                  className="w-[48%] h-[240px] rounded-[40px] mb-4 overflow-hidden"
+                    backgroundColor: "rgba(28, 30, 36, 0.48)",
+                    transform: [{ scale: pressed ? 0.97 : 1 }],
+                    opacity: pressed ? 0.9 : 1,
+                  })}
+                  className="w-[48%] h-[240px] rounded-[34px] mb-4 overflow-hidden"
                 >
-                  <View className="flex-1 pt-3 pb-6 px-3 items-center">
+                  <BlurView
+                    intensity={Platform.OS === "ios" ? 55 : 24}
+                    tint="dark"
+                    blurReductionFactor={Platform.OS === "android" ? 2 : 1}
+                    experimentalBlurMethod="dimezisBlurView"
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <LinearGradient
+                    colors={[
+                      "rgba(255, 255, 255, 0.12)",
+                      "rgba(255, 255, 255, 0.02)",
+                    ]}
+                    start={{ x: 0.5, y: 0 }}
+                    end={{ x: 0.5, y: 1 }}
+                    pointerEvents="none"
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <View className="flex-1 pt-3 pb-5 px-3 items-center">
                     {!!chipText && (
                       <View
-                        className="px-3 py-[6px] rounded-full mb-3"
-                        style={{ backgroundColor: chipBgColor }}
+                        className="px-3 py-[5px] rounded-full mb-2.5"
+                        style={{
+                          backgroundColor: chipBgColor,
+                          borderWidth: 1,
+                          borderColor: "rgba(255, 255, 255, 0.10)",
+                        }}
                       >
                         <Text
                           className="text-[11px] font-bold tracking-wide"
@@ -163,7 +200,10 @@ export function AddActionMenu({
                         </Text>
                       </View>
                     )}
-                    <View className="flex-1 w-full items-center justify-center">
+                    <View
+                      className="flex-1 w-full items-center justify-center"
+                      style={{ borderRadius: 18, overflow: "hidden" }}
+                    >
                       {card.id === "log-outfit" ? (
                         <Image
                           source={require("@/assets/action-menu/one.png")}

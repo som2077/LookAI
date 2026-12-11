@@ -10,6 +10,7 @@ import {
 import { useAuth } from "@/shared/auth";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { create } from "zustand";
+import { FAKE_COMMUNITY_POSTS } from "@/shared/data/fake-data";
 
 export interface CommunityPost {
   id: string;
@@ -33,7 +34,7 @@ interface CommunityPostsStore {
   appendPosts: (posts: CommunityPost[]) => void;
 }
 
-const DUMMY_POSTS: CommunityPost[] = [];
+const DUMMY_POSTS: CommunityPost[] = FAKE_COMMUNITY_POSTS;
 
 // Fixed page size for feed pagination. The range offset is NOT part of the
 // query cache key, so each page must carry its own cacheKeySuffix to avoid
@@ -71,7 +72,10 @@ export function useCommunityPosts() {
 
   const fetchPosts = useCallback(
     async (force = false, nextPage = 0) => {
-      if (isInitializing || !supabase) return;
+      if (isInitializing || !supabase) {
+        setLoading(false);
+        return;
+      }
       try {
         const backendPosts = await fetchSupabaseRows<any>({
           supabase,

@@ -173,7 +173,7 @@ export default function BatchScanScreen() {
       }
 
       clearBatch();
-      router.replace("/(root)/(tabs)/wardrobe");
+      router.replace("/(root)/(tabs)/profile?tab=wardrobe" as never);
     } catch (e) {
       console.error(e);
       Alert.alert("Error", "Failed to save items to wardrobe");
@@ -183,7 +183,7 @@ export default function BatchScanScreen() {
   };
 
   if (items.length === 0) {
-    return <View style={{ flex: 1, backgroundColor: "#030305" }} />;
+    return <View style={{ flex: 1, backgroundColor: "#000000" }} />;
   }
 
   const renderHeader = () => (
@@ -620,7 +620,7 @@ function SimpleView({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#030305",
+    backgroundColor: "#000000",
   },
   header: {
     flexDirection: "row",
@@ -860,7 +860,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     borderTopWidth: 1,
     borderTopColor: "#2F3336",
-    backgroundColor: "#030305",
+    backgroundColor: "#000000",
   },
   saveBtn: {
     backgroundColor: "#EFF3F4",

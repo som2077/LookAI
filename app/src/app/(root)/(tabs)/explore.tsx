@@ -1,9 +1,9 @@
 import { useCommunityPosts } from "@/features/social/api/useCommunityPosts";
 import { useNotifications } from "@/features/social/api/useNotifications";
 import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
+import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
 import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
 import { FlashList } from "@shopify/flash-list";
-import { PhiaDiscoverySection } from "@/features/social/ui/PhiaDiscoverySection";
 import {
   IconArrowNarrowUp,
   IconBell,
@@ -709,7 +709,7 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
               onRequestClose={() => setShowFullImage(false)}
             >
               <Suspense
-                fallback={<View style={{ flex: 1, backgroundColor: "#030305" }} />}
+                fallback={<View style={{ flex: 1, backgroundColor: "#000000" }} />}
               >
                 <LazyImageViewer
                   imageUrls={[{ url: post.image_url }]}
@@ -1025,7 +1025,7 @@ function FeedTab() {
       style={{
         flex: 1,
         backgroundColor: "transparent",
-        paddingBottom: keyboardHeight > 0 ? keyboardHeight : 90,
+        paddingBottom: keyboardHeight > 0 ? keyboardHeight : 0,
       }}
     >
       {/* Header */}
@@ -1157,8 +1157,7 @@ function FeedTab() {
                 tintColor="#EFF3F4"
               />
             }
-            contentContainerStyle={{ paddingBottom: 40 }}
-            ListHeaderComponent={<PhiaDiscoverySection />}
+            contentContainerStyle={{ paddingBottom: 120 }}
             renderItem={({ item: post }: { item: any }) => (
               <TimelinePostCard
                 post={post}
@@ -1320,21 +1319,16 @@ export default function ExploreScreen() {
     mixpanelAnalytics.captureEvent("explore_viewed");
   }, []);
   return (
-    <SwipeTabWrapper tabIndex={2}>
+    <SwipeTabWrapper tabIndex={1}>
       <StatusBar style="light" />
-      <View style={{ flex: 1, backgroundColor: "#030305" }}>
-        <LinearGradient
-          colors={["rgba(29, 155, 240, 0.12)", "rgba(124, 106, 255, 0.08)", "#030305"]}
-          locations={[0, 0.15, 0.35]}
-          style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
-        />
+      <AppGradientBackground>
         <SafeAreaView
           style={{ flex: 1, backgroundColor: "transparent" }}
-          edges={["top", "bottom"]}
+          edges={["top"]}
         >
           <FeedTab />
         </SafeAreaView>
-      </View>
+      </AppGradientBackground>
     </SwipeTabWrapper>
   );
 }

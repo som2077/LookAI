@@ -20,6 +20,7 @@
     "@assistant-ui/ai-sdk": "^0.0.2",
     "@assistant-ui/react-native": "^0.1.38",
     "@expo-google-fonts/bricolage-grotesque": "^0.4.1",
+    "@expo-google-fonts/inter": "^0.4.3",
     "@gorhom/bottom-sheet": "^5.2.14",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/blur": "^4.4.1",

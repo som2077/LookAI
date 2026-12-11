@@ -142,7 +142,7 @@ export default function WardrobeSelectionScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#030305" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#000000" }}>
       <View
         style={{
           flexDirection: "row",

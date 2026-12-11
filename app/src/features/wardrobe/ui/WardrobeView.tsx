@@ -5,7 +5,6 @@ import {
   useUserWardrobeStore,
 } from "@/features/wardrobe/model/user-wardrobe-store";
 import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
-import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
 import { SkeletonList } from "@/shared/ui/Skeleton";
 import { useScrollToHideTabBar } from "@/shared/ui/useScrollToHideTabBar";
 import { useAuth } from "@/shared/auth";
@@ -33,11 +32,11 @@ import {
   IconUmbrella,
   IconX,
 } from "@tabler/icons-react-native";
+import { BlurView } from "expo-blur";
 import { Image as ExpoImage } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import React, {
   useCallback,
   useEffect,
@@ -50,13 +49,14 @@ import {
   Dimensions,
   Modal,
   PanResponder,
+  Platform,
   Pressable,
   Text as RNText,
   ScrollView,
   StyleSheet,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 const Text = (props: any) => {
   const { style, ...rest } = props;
@@ -79,7 +79,6 @@ type CategoryId =
   | "all"
   | "saved_fit_check"
   | "saved_virtual_try_on"
-  | "saved_cloth_label"
   | "saved_ai_outfit"
   | "top"
   | "bottoms"
@@ -146,7 +145,6 @@ const FILTER_CHIPS: { label: string; value: CategoryId | "all" }[] = [
   { label: "All clothes", value: "all" },
   { label: "Fit check", value: "saved_fit_check" },
   { label: "Virtual try on", value: "saved_virtual_try_on" },
-  { label: "Cloth label", value: "saved_cloth_label" },
   { label: "AI outfit", value: "saved_ai_outfit" },
   { label: "Tops", value: "top" },
   { label: "Bottoms", value: "bottoms" },
@@ -169,7 +167,6 @@ const HORIZONTAL_TABS: { label: string; value: CategoryId | "all" }[] = [
   { label: "All clothes", value: "all" },
   { label: "Fit check", value: "saved_fit_check" },
   { label: "Virtual try on", value: "saved_virtual_try_on" },
-  { label: "Cloth label", value: "saved_cloth_label" },
   { label: "AI outfit", value: "saved_ai_outfit" },
 ];
 
@@ -239,10 +236,10 @@ const SORT_OPTIONS: { label: string; value: SortId }[] = [
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 const NUM_COLUMNS = 3;
-const GRID_GAP = 0;
+const GRID_GAP = 2;
 const GRID_PADDING = 0;
 const CONTENT_WIDTH = SCREEN_WIDTH;
-const ITEM_WIDTH = CONTENT_WIDTH / NUM_COLUMNS;
+const ITEM_WIDTH = (CONTENT_WIDTH - GRID_GAP * NUM_COLUMNS) / NUM_COLUMNS;
 const ITEM_HEIGHT = ITEM_WIDTH * 1.25;
 
 // Bento Card
@@ -268,11 +265,8 @@ const BentoCard = React.memo(function BentoCard({
       style={{
         width,
         height,
-        borderRightWidth: 0.5,
-        borderBottomWidth: 0.5,
-        borderColor: "#2F3336",
         backgroundColor: "#0A0B0E",
-        padding: 8,
+        overflow: "hidden",
       }}
     >
       <View style={{ flex: 1 }}>
@@ -280,12 +274,12 @@ const BentoCard = React.memo(function BentoCard({
           <ExpoImage
             source={{ uri: item.image }}
             style={{ width: "100%", height: "100%" }}
-            contentFit="contain"
+            contentFit="cover"
             recyclingKey={item.id}
             cachePolicy="memory-disk"
           />
         ) : (
-          <View style={{ flex: 1, backgroundColor: "#1D1F23", borderRadius: 12 }} />
+          <View style={{ flex: 1, backgroundColor: "#1D1F23" }} />
         )}
       </View>
     </Pressable>
@@ -596,7 +590,7 @@ const getSortIcon = (value: string, color: string) => {
 };
 
 // Main Screen
-export default function WardrobeScreen() {
+export function WardrobeView() {
   React.useEffect(() => { mixpanelAnalytics.captureEvent("wardrobe_viewed"); }, []);
   const { onScroll: hideTabBarOnScroll } = useScrollToHideTabBar();
   const router = useRouter();
@@ -608,6 +602,8 @@ export default function WardrobeScreen() {
   const isSyncing = useUserWardrobeStore((state) => state.isSyncing);
   const scrollY = useRef(new Animated.Value(0)).current;
   const HEADER_HEIGHT = 50;
+  const insets = useSafeAreaInsets();
+  const [topBarHeight, setTopBarHeight] = useState(insets.top + 152);
 
   useEffect(() => {
     if (userId) {
@@ -806,19 +802,36 @@ export default function WardrobeScreen() {
   }, [router]);
 
   return (
-    <SwipeTabWrapper tabIndex={1}>
-      <StatusBar style="light" />
-      <View style={{ flex: 1, backgroundColor: "#030305" }}>
-        <LinearGradient
-          colors={["rgba(124, 106, 255, 0.14)", "#030305"]}
-          locations={[0, 0.25]}
-          style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
-        />
-        <SafeAreaView
-          style={{ flex: 1, backgroundColor: "transparent" }}
-          edges={["top", "bottom"]}
-        >
-          {/* Header */}
+    <>
+      <View style={{ flex: 1, backgroundColor: "transparent" }}>
+          {/* Floating Frosted Glass Top Section (matches CustomTabBar blur) */}
+          <View
+            onLayout={(e) => {
+              const h = e.nativeEvent.layout.height;
+              if (h > 0 && Math.abs(h - topBarHeight) > 1) {
+                setTopBarHeight(h);
+              }
+            }}
+            style={{
+              zIndex: 20,
+              overflow: "hidden",
+            }}
+          >
+            <BlurView
+              intensity={Platform.OS === "ios" ? 80 : 20}
+              tint={Platform.OS === "ios" ? "systemUltraThinMaterialDark" : "dark"}
+              blurReductionFactor={Platform.OS === "android" ? 2 : 1}
+              experimentalBlurMethod="dimezisBlurView"
+              style={StyleSheet.absoluteFill}
+            />
+            <View
+              pointerEvents="none"
+              style={[
+                StyleSheet.absoluteFill,
+                { backgroundColor: "rgba(0, 0, 0, 0.42)" },
+              ]}
+            />
+            {/* Header */}
           <View
             style={{
               flexDirection: "row",
@@ -1035,6 +1048,7 @@ export default function WardrobeScreen() {
               })}
             </ScrollView>
           </View>
+          </View>
 
           {/* Grid */}
           <View style={{ flex: 1, zIndex: 1 }}>
@@ -1042,10 +1056,13 @@ export default function WardrobeScreen() {
               isSyncing ? (
                 // First DB sync in flight — show placeholders instead of the
                 // empty state, which would flash before the rows arrive.
-                <SkeletonList count={6} cardHeight={140} />
+                <View style={{ paddingTop: 8 }}>
+                  <SkeletonList count={6} cardHeight={140} />
+                </View>
               ) : (
                 <Animated.ScrollView
                   showsVerticalScrollIndicator={false}
+                  contentContainerStyle={{ paddingTop: 8, paddingBottom: 140 }}
                   onScroll={Animated.event(
                     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
                     { useNativeDriver: true, listener: hideTabBarOnScroll },
@@ -1067,7 +1084,7 @@ export default function WardrobeScreen() {
                 scrollEventThrottle={16}
                 contentContainerStyle={{
                   paddingBottom: 140,
-                  paddingTop: 10,
+                  paddingTop: 8,
                   paddingHorizontal: GRID_PADDING,
                 }}
                 numColumns={NUM_COLUMNS}
@@ -1075,8 +1092,7 @@ export default function WardrobeScreen() {
               />
             )}
           </View>
-        </SafeAreaView>
-      </View>
+    </View>
       {/* Filter Bottom Sheet */}
       <BottomSheet
         visible={isCategoryOpen}
@@ -1561,6 +1577,6 @@ export default function WardrobeScreen() {
           )}
         </View>
       </Modal>
-    </SwipeTabWrapper>
+    </>
   );
 }

@@ -1,18 +1,28 @@
 import { usePremiumLimits } from "@/features/payments/model/usePremiumLimits";
 import {
+  buildPhiaQueryString,
+  ShouldIBuySheet,
+  ThriftResultsSheet,
+  useThriftIdentification,
+  type IdentificationResult,
+  type ShoppingProduct,
+} from "@/features/shopping";
+import BottomSheet from "@gorhom/bottom-sheet";
+import {
   IconBolt,
   IconCamera,
   IconPhoto,
   IconPhotoScan,
   IconShirt,
+  IconShoppingBagSearch,
   IconTag,
   IconX,
 } from "@tabler/icons-react-native";
 import { CameraView, useCameraPermissions, type CameraType } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -20,12 +30,13 @@ import {
   Text,
   View,
 } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type ScanMode = "scan-cloth" | "label" | "fit-check" | "gallery";
+type ScanMode = "scan-cloth" | "thrift-shop" | "label" | "fit-check" | "gallery";
 
 interface ModeConfig {
   id: ScanMode;
@@ -45,14 +56,14 @@ const MODES: ModeConfig[] = [
     hint: "Point at a clothing item",
     frameStyle: "square",
   },
-
   {
-    id: "label",
-    label: "Cloth Label",
-    Icon: IconTag,
-    hint: "Capture the care label",
-    frameStyle: "portrait",
+    id: "thrift-shop",
+    label: "Thrift Scan",
+    Icon: IconShoppingBagSearch,
+    hint: "Identify brand, material & compare prices",
+    frameStyle: "square",
   },
+
   {
     id: "fit-check",
     label: "Fit Check",
@@ -155,7 +166,9 @@ function FrameGuide({ mode }: { mode: ModeConfig }) {
 
 export default function AddClothesCameraScreen() {
   const router = useRouter();
+  const { initialMode } = useLocalSearchParams<{ initialMode?: string }>();
   const cameraRef = useRef<CameraView | null>(null);
+  const thriftSheetRef = useRef<BottomSheet>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [facing, setFacing] = useState<CameraType>("back");
   const {
@@ -165,9 +178,36 @@ export default function AddClothesCameraScreen() {
     handleLimitReached,
   } = usePremiumLimits();
   const [capturing, setCapturing] = useState(false);
-  const [activeMode, setActiveMode] = useState<ScanMode>("scan-cloth");
+  const [activeMode, setActiveMode] = useState<ScanMode>(
+    initialMode === "thrift-shop" ? "thrift-shop" : "scan-cloth",
+  );
+  const [thriftImageUri, setThriftImageUri] = useState<string | null>(null);
+  const [shouldIBuyProduct, setShouldIBuyProduct] = useState<ShoppingProduct | null>(null);
+
+  const {
+    identify: identifyThrift,
+    reset: resetThrift,
+    isLoading: isIdentifyingThrift,
+    result: thriftResult,
+    error: thriftError,
+  } = useThriftIdentification();
+
+  useEffect(() => {
+    if (initialMode === "thrift-shop") {
+      setActiveMode("thrift-shop");
+    }
+  }, [initialMode]);
 
   const currentMode = MODES.find((m) => m.id === activeMode) ?? MODES[0];
+
+  const runThriftScan = useCallback(
+    async (uri: string) => {
+      setThriftImageUri(uri);
+      await identifyThrift(uri);
+      thriftSheetRef.current?.snapToIndex(1);
+    },
+    [identifyThrift],
+  );
 
   // ── Navigation helpers ──────────────────────────────────────────────────────
 
@@ -180,6 +220,10 @@ export default function AddClothesCameraScreen() {
           : undefined;
 
       switch (mode) {
+        case "thrift-shop":
+          void runThriftScan(firstUri);
+          break;
+
         case "scan-cloth":
           router.push({
             pathname: "/(root)/add-clothes/scan-result",
@@ -459,7 +503,8 @@ export default function AddClothesCameraScreen() {
   // ── Main camera UI ──────────────────────────────────────────────────────────
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#0c0c0c" }}>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <View style={{ flex: 1, backgroundColor: "#0c0c0c" }}>
       <StatusBar style="light" />
 
       {/* Camera */}
@@ -683,6 +728,122 @@ export default function AddClothesCameraScreen() {
           )}
         </View>
       </SafeAreaView>
+
+      {isIdentifyingThrift && (
+        <View
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0,0,0,0.78)",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 12,
+          }}
+        >
+          <ActivityIndicator size="large" color="#7C6AFF" />
+          <Text style={{ color: "#FFFFFF", fontSize: 16, fontWeight: "700" }}>
+            Identifying brand &amp; material...
+          </Text>
+          <Text style={{ color: "#9CA3AF", fontSize: 12 }}>
+            Analyzing cut, stitching, and tags
+          </Text>
+        </View>
+      )}
+
+      <ThriftResultsSheet
+        ref={thriftSheetRef}
+        result={thriftResult}
+        error={thriftError}
+        imageUri={thriftImageUri}
+        onClose={() => {
+          thriftSheetRef.current?.close();
+          resetThrift();
+          setThriftImageUri(null);
+        }}
+        onRetry={() => {
+          thriftSheetRef.current?.close();
+          resetThrift();
+          setThriftImageUri(null);
+        }}
+        onCompareInApp={(query) => {
+          thriftSheetRef.current?.close();
+          router.push({
+            pathname: "/(root)/shopping",
+            params: { q: query },
+          } as never);
+        }}
+        onShouldIBuy={(res: IdentificationResult) => {
+          const query = buildPhiaQueryString(res);
+          setShouldIBuyProduct({
+            id: `thrift-${res.timestamp}`,
+            name: res.productName || `${res.color} ${res.subcategory}`.trim(),
+            brand: res.brand || "Unknown",
+            priceUsd: null,
+            originalPriceUsd: null,
+            imageUrl: thriftImageUri,
+            productUrl: `https://phia.com/search/${encodeURIComponent(query)}`,
+            sourceDisplayName: "Thrift Scan",
+            isSecondhand: true,
+            onSale: false,
+            isBestDeal: false,
+            color: res.color,
+            sizeDisplayName: null,
+            category: res.category,
+            gender: null,
+            isAuthenticated: null,
+          });
+        }}
+        onTryOn={(uri) => {
+          thriftSheetRef.current?.close();
+          router.push({
+            pathname: "/(root)/(ai-features)/outfit",
+            params: { garmentUri: uri },
+          } as never);
+        }}
+        onSaveToWardrobe={(res) => {
+          if (!thriftImageUri) return;
+          thriftSheetRef.current?.close();
+          router.push({
+            pathname: "/(root)/add-clothes/scan-result",
+            params: {
+              photoUri: thriftImageUri,
+              mode: "cloth",
+              resultJson: JSON.stringify({
+                name: res.productName || `${res.color} ${res.subcategory}`.trim(),
+                category: res.category,
+                subCategory: res.subcategory,
+                color: res.color,
+                colorHex: "#1E3A8A",
+                occasion: [res.style || "Casual"],
+                season: ["All Season"],
+                brand: res.brand,
+                careInstructions: res.material ? `Material: ${res.material}` : "",
+                notes: res.reasoning,
+              }),
+            },
+          } as never);
+        }}
+      />
+
+      <ShouldIBuySheet
+        visible={Boolean(shouldIBuyProduct)}
+        product={shouldIBuyProduct}
+        onClose={() => setShouldIBuyProduct(null)}
+        onTryOn={(prod) => {
+          setShouldIBuyProduct(null);
+          if (prod.imageUrl) {
+            router.push({
+              pathname: "/(root)/(ai-features)/outfit",
+              params: { garmentUri: prod.imageUrl },
+            } as never);
+          }
+        }}
+        onSelectAlternative={(alt) => setShouldIBuyProduct(alt)}
+      />
     </View>
+    </GestureHandlerRootView>
   );
 }

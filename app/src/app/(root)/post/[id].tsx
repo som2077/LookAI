@@ -59,7 +59,7 @@ export default function PostDetailScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: "#030305" }}
+      style={{ flex: 1, backgroundColor: "#000000" }}
       edges={["top"]}
     >
       <StatusBar style="light" />

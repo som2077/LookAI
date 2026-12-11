@@ -3,6 +3,7 @@ import { useSupabase } from "@/shared/supabase/use-supabase";
 import { useAuth } from "@/shared/auth";
 // import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
 import { useCalendarPlanStore } from "@/features/calendar/model/calendar-plan-store";
+import { getFakeCalendarLoggedOutfits } from "@/shared/data/fake-data";
 import {
   OCCASIONS,
   Occasion,
@@ -316,7 +317,7 @@ export default function CalendarScreen() {
 
         if (error) throw error;
 
-        if (isMounted && data) {
+        if (isMounted && data && data.length > 0) {
           const formatted: Record<string, LoggedOutfit[]> = {};
           data.forEach((row: any) => {
             const dateStr = new Date(row.date).toDateString();
@@ -337,18 +338,25 @@ export default function CalendarScreen() {
             });
           });
           setLoggedOutfitsData(formatted);
+        } else if (isMounted) {
+          setLoggedOutfitsData(getFakeCalendarLoggedOutfits(viewYear, viewMonth));
         }
       } catch (err) {
         console.error("Error fetching outfits:", err);
+        if (isMounted) {
+          setLoggedOutfitsData(getFakeCalendarLoggedOutfits(viewYear, viewMonth));
+        }
       } finally {
         if (isMounted) setIsLoadingOutfits(false);
       }
     };
 
-    if (supabase) {
+    if (supabase && userId) {
       InteractionManager.runAfterInteractions(() => {
         fetchOutfits();
       });
+    } else {
+      setLoggedOutfitsData(getFakeCalendarLoggedOutfits(viewYear, viewMonth));
     }
     return () => {
       isMounted = false;
@@ -387,7 +395,7 @@ export default function CalendarScreen() {
   const combinedOutfitsData = loggedOutfitsData;
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#030305" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         <StatusBar style="light" />
 

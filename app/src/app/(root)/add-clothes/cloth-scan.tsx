@@ -156,7 +156,7 @@ export default function ClothScanScreen() {
       Alert.alert("Success", "Item added to wardrobe!", [
         {
           text: "View Wardrobe",
-          onPress: () => router.replace("/(root)/(tabs)/wardrobe" as never),
+          onPress: () => router.replace("/(root)/(tabs)/profile?tab=wardrobe" as never),
         },
         {
           text: "Scan Another",
@@ -188,7 +188,7 @@ export default function ClothScanScreen() {
     }
 
     return (
-      <View className="flex-1 bg-[#030305]">
+      <View className="flex-1 bg-black">
         <CameraView style={{ flex: 1 }} ref={cameraRef} facing="back" />
         <View className="absolute bottom-10 w-full flex-row justify-around items-center px-6">
           <TouchableOpacity

@@ -8,17 +8,21 @@ import {
   IconTag,
   IconX,
 } from "@tabler/icons-react-native";
+import { BlurView } from "expo-blur";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
+import { LinearGradient } from "expo-linear-gradient";
 import * as NavigationBar from "expo-navigation-bar"; // ✅
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
-  ScrollView,
+  StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
 import {
@@ -81,14 +85,13 @@ export default function CameraScreen() {
 
   const SCAN_MODES = [
     { id: "scan-cloth", label: "Scan Cloth", icon: IconScan },
-    { id: "label", label: "Cloth Label", icon: IconTag },
     { id: "fit-check", label: "Fit Check", icon: IconShirt },
     { id: "gallery", label: "Library", icon: IconPhoto },
   ];
 
   // ✅ Camera screen pe navigation bar black, wapas jaane pe restore
   useEffect(() => {
-    NavigationBar.setBackgroundColorAsync("#030305");
+    NavigationBar.setBackgroundColorAsync("#000000");
     NavigationBar.setButtonStyleAsync("light");
 
     return () => {
@@ -152,7 +155,7 @@ export default function CameraScreen() {
 
   if (!permission.granted) {
     return (
-      <View className="flex-1 bg-[#030305]">
+      <View className="flex-1 bg-black">
         <StatusBar style="light" />
         <SafeAreaView className="flex-1 items-center justify-center px-8">
           <View className="h-20 w-20 rounded-full bg-[#FFFFFF] items-center justify-center mb-2">
@@ -199,21 +202,79 @@ export default function CameraScreen() {
       <View pointerEvents="none" className="absolute inset-0 bg-black/20" />
 
       <SafeAreaView className="flex-1" edges={["top"]}>
-        {/* Top bar */}
-        <View className="flex-row items-center justify-between px-6 pt-4 pb-3">
-          <Pressable
+        {/* Top bar — 2x size glassy blurry controls */}
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            paddingHorizontal: 24,
+            paddingTop: 16,
+            paddingBottom: 12,
+          }}
+        >
+          <TouchableOpacity
             onPress={handleBack}
-            className="h-10 w-10 items-center justify-center rounded-full bg-black/40"
+            activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel="Close camera"
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 28,
+              overflow: "hidden",
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: "rgba(28, 30, 36, 0.55)",
+              borderWidth: 1,
+              borderColor: "rgba(255, 255, 255, 0.22)",
+            }}
           >
-            <IconX size={18} color="#ffffff" strokeWidth={2} />
-          </Pressable>
+            <BlurView
+              intensity={Platform.OS === "ios" ? 55 : 24}
+              tint="dark"
+              blurReductionFactor={Platform.OS === "android" ? 2 : 1}
+              experimentalBlurMethod="dimezisBlurView"
+              style={StyleSheet.absoluteFillObject}
+            />
+            <IconX size={32} color="#ffffff" strokeWidth={2.2} />
+          </TouchableOpacity>
 
-          <Pressable
+          <TouchableOpacity
             onPress={handleInfo}
-            className="h-10 w-10 items-center justify-center rounded-full bg-black/40"
+            activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel="Camera help"
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 28,
+              overflow: "hidden",
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: "rgba(28, 30, 36, 0.55)",
+              borderWidth: 1,
+              borderColor: "rgba(255, 255, 255, 0.22)",
+            }}
           >
-            <Text className="text-white text-lg font-bold">?</Text>
-          </Pressable>
+            <BlurView
+              intensity={Platform.OS === "ios" ? 55 : 24}
+              tint="dark"
+              blurReductionFactor={Platform.OS === "android" ? 2 : 1}
+              experimentalBlurMethod="dimezisBlurView"
+              style={StyleSheet.absoluteFillObject}
+            />
+            <Text
+              style={{
+                color: "#FFFFFF",
+                fontSize: 28,
+                fontWeight: "700",
+                lineHeight: 32,
+              }}
+            >
+              ?
+            </Text>
+          </TouchableOpacity>
         </View>
 
         {/* Framing guide */}
@@ -235,58 +296,73 @@ export default function CameraScreen() {
 
         {/* Bottom Area (Modes + Controls) */}
         <View style={{ paddingBottom: insets.bottom + 20 }}>
-          {/* Scan Modes Row */}
-          <View className="flex-row items-center justify-center px-10 mb-6">
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 12, alignItems: "center" }}
-            >
-              {SCAN_MODES.map((mode) => {
-                const isActive = activeMode === mode.id;
-                const IconComponent = mode.icon;
-                return (
-                  <Pressable
-                    key={mode.id}
-                    onPress={() => {
-                      if (mode.id === "gallery") {
-                        handlePickGallery();
-                      } else {
-                        setActiveMode(mode.id);
-                      }
-                    }}
+          {/* Scan Modes Row — center-aligned blurry glass pills */}
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 12,
+              paddingHorizontal: 20,
+              marginBottom: 24,
+            }}
+          >
+            {SCAN_MODES.map((mode) => {
+              const isActive = activeMode === mode.id;
+              const IconComponent = mode.icon;
+              return (
+                <TouchableOpacity
+                  key={mode.id}
+                  activeOpacity={0.8}
+                  onPress={() => {
+                    if (mode.id === "gallery") {
+                      handlePickGallery();
+                    } else {
+                      setActiveMode(mode.id);
+                    }
+                  }}
+                  style={{
+                    width: 92,
+                    height: 76,
+                    backgroundColor: isActive
+                      ? "#FFFFFF"
+                      : "rgba(28, 30, 36, 0.55)",
+                    borderRadius: 18,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderWidth: isActive ? 0 : 1,
+                    borderColor: "rgba(255, 255, 255, 0.2)",
+                    overflow: "hidden",
+                  }}
+                >
+                  {!isActive && (
+                    <BlurView
+                      intensity={Platform.OS === "ios" ? 55 : 24}
+                      tint="dark"
+                      blurReductionFactor={Platform.OS === "android" ? 2 : 1}
+                      experimentalBlurMethod="dimezisBlurView"
+                      style={StyleSheet.absoluteFillObject}
+                    />
+                  )}
+                  <IconComponent
+                    size={24}
+                    color={isActive ? "#0F1419" : "#FFFFFF"}
+                    strokeWidth={1.6}
+                    style={{ marginBottom: 6 }}
+                  />
+                  <Text
                     style={{
-                      backgroundColor: isActive ? "#FFFFFF" : "rgba(0,0,0,0.5)",
-                      borderRadius: 16,
-                      paddingVertical: 12,
-                      paddingHorizontal: 14,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      borderWidth: isActive ? 0 : 1,
-                      borderColor: "rgba(255,255,255,0.2)",
-                      minWidth: 80,
+                      color: isActive ? "#0F1419" : "#FFFFFF",
+                      fontSize: 11,
+                      fontWeight: isActive ? "700" : "500",
+                      textAlign: "center",
                     }}
                   >
-                    <IconComponent
-                      size={24}
-                      color={isActive ? "#000000" : "#FFFFFF"}
-                      strokeWidth={1.5}
-                      style={{ marginBottom: 6 }}
-                    />
-                    <Text
-                      style={{
-                        color: isActive ? "#000000" : "#FFFFFF",
-                        fontSize: 11,
-                        fontWeight: isActive ? "600" : "400",
-                        textAlign: "center",
-                      }}
-                    >
-                      {mode.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
+                    {mode.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
 
           {/* Bottom Controls Row */}

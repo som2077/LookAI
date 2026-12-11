@@ -56,3 +56,33 @@ entrypoint = "./functions/style-chat/index.ts"
 enabled = true
 verify_jwt = true
 entrypoint = "./functions/delete-account/index.ts"
+
+[functions.identify-thrift-item]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/identify-thrift-item/index.ts"
+
+[functions.should-i-buy]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/should-i-buy/index.ts"
+
+[functions.shopping-search]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/shopping-search/index.ts"
+
+[functions.parse-order-receipt]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/parse-order-receipt/index.ts"
+
+[functions.check-price-drops]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/check-price-drops/index.ts"
+
+[functions.gmail-receipt-sync]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/gmail-receipt-sync/index.ts"

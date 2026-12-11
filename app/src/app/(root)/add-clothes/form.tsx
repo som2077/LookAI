@@ -376,7 +376,7 @@ export default function AddClothesFormScreen() {
     if (params.outfitIndex !== undefined) {
       removeOutfit(parseInt(params.outfitIndex, 10));
     }
-    router.replace("/(root)/(tabs)/wardrobe" as never);
+    router.replace("/(root)/(tabs)/profile?tab=wardrobe" as never);
   }, [
     router,
     userId,
@@ -399,7 +399,7 @@ export default function AddClothesFormScreen() {
 
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
-    <View style={{ flex: 1, backgroundColor: "#030305" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         {/* ── Header ── */}

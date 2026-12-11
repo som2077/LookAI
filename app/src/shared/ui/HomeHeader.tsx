@@ -1,5 +1,6 @@
 import { LOTTIE_CALENDAR_URL } from "@/shared/constants/assets";
 import { COLORS, DARK_SHADOW } from "@/shared/theme/tokens";
+import { AppleButton } from "@/shared/ui/AppleButton";
 import { BrandLogo } from "@/shared/ui/BrandLogo";
 import { BlurView } from "expo-blur";
 import { Image as ExpoImage } from "expo-image";
@@ -22,39 +23,21 @@ export const HomeHeader = React.memo(function HomeHeader() {
       <BrandLogo size="md" />
 
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        {/* Calendar icon */}
-        <TouchableOpacity
+        <AppleButton
+          variant="circle"
+          size={40}
           onPress={() => router.push("/(root)/calendar" as never)}
-          activeOpacity={0.7}
-          style={[
-            {
-              width: 40,
-              height: 40,
-              borderRadius: 100,
-              borderWidth: 1,
-              borderColor: COLORS.borderGlass,
-              backgroundColor: COLORS.glassCard,
-              alignItems: "center",
-              justifyContent: "center",
-              overflow: "hidden",
-            },
-            DARK_SHADOW,
-          ]}
-        >
-          <BlurView
-            intensity={35}
-            tint="dark"
-            experimentalBlurMethod="dimezisBlurView"
-            style={StyleSheet.absoluteFillObject}
-          />
-          <ExpoImage
-            source={{
-              uri: LOTTIE_CALENDAR_URL,
-            }}
-            style={{ width: 19, height: 19 }}
-            contentFit="contain"
-          />
-        </TouchableOpacity>
+          accessibilityLabel="Open Calendar"
+          icon={
+            <ExpoImage
+              source={{
+                uri: LOTTIE_CALENDAR_URL,
+              }}
+              style={{ width: 19, height: 19 }}
+              contentFit="contain"
+            />
+          }
+        />
       </View>
     </View>
   );

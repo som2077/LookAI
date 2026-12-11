@@ -152,9 +152,9 @@ export default function CalendarPrototypeScreen() {
   };
 
   return (
-    <View className="flex-1 bg-[#030305]">
+    <View className="flex-1 bg-black">
       <StatusBar style="light" />
-      <SafeAreaView edges={["top"]} className="bg-[#030305] z-10">
+      <SafeAreaView edges={["top"]} className="bg-black z-10">
         <View className="flex-row items-center px-4 py-3 border-b border-[#2F3336]">
           <Pressable
             onPress={() => router.back()}
@@ -169,7 +169,7 @@ export default function CalendarPrototypeScreen() {
       </SafeAreaView>
 
       <ScrollView
-        className="flex-1 bg-[#030305]"
+        className="flex-1 bg-black"
         contentContainerStyle={{ paddingBottom: 100 }}
         scrollEnabled={scrollEnabled}
       >

@@ -1,6 +1,6 @@
 import { useUser } from "@/shared/auth";
 import type { MaterialTopTabBarProps } from "@react-navigation/material-top-tabs";
-import { IconPlus } from "@tabler/icons-react-native";
+import { IconBuildingStore, IconPlus } from "@tabler/icons-react-native";
 import { Image as ExpoImage } from "expo-image";
 import { useRouter, type Href } from "expo-router";
 import LottieView from "lottie-react-native";
@@ -206,6 +206,24 @@ export function CustomTabBar({
       );
     }
 
+    if (route.name === "shop") {
+      return (
+        <AnimatedTabButton
+          key={route.key}
+          onPress={onPress}
+          testID={options?.tabBarButtonTestID}
+          accessibilityLabel={label}
+        >
+          <IconBuildingStore
+            size={26}
+            color={focused ? "#FFFFFF" : "#71767B"}
+            strokeWidth={focused ? 2.1 : 1.7}
+            style={{ opacity: focused ? 1 : 0.65 }}
+          />
+        </AnimatedTabButton>
+      );
+    }
+
     if (route.name === "profile") {
       return (
         <AnimatedTabButton
@@ -241,24 +259,29 @@ export function CustomTabBar({
     return null;
   };
 
+  const activeRouteName = state.routes[state.index]?.name;
+  const showAddFab = activeRouteName === "index";
+
   return (
     <Animated.View
       pointerEvents={isTabBarVisible ? "box-none" : "none"}
       style={[styles.wrapper, animatedContainerStyle]}
     >
-      {/* Floating Twitter-style Blue (+) FAB above bottom right */}
-      <TouchableOpacity
-        activeOpacity={0.85}
-        accessibilityRole="button"
-        accessibilityLabel="Add"
-        onPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          setMenuVisible(true);
-        }}
-        style={[styles.fabButton, { bottom: barHeight + 16 }]}
-      >
-        <IconPlus size={26} color="#FFFFFF" strokeWidth={2.2} />
-      </TouchableOpacity>
+      {/* Floating Twitter-style Blue (+) FAB — hidden on wardrobe, explore, and profile */}
+      {showAddFab && (
+        <TouchableOpacity
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel="Add"
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            setMenuVisible(true);
+          }}
+          style={[styles.fabButton, { bottom: barHeight + 16 }]}
+        >
+          <IconPlus size={26} color="#FFFFFF" strokeWidth={2.2} />
+        </TouchableOpacity>
+      )}
 
       {/* Twitter / X Full-Width Frosted Glass Bottom Bar */}
       <View style={[styles.barContainer, { paddingBottom: bottomPadding }]}>

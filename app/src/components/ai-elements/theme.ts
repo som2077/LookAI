@@ -11,7 +11,7 @@
 
 export const colors = {
   // Surfaces — X "Lights Out" OLED dark + elevated slate
-  bg: "#030305",
+  bg: "#000000",
   surface: "#16181C", // assistant panel / elevated card
   surfaceMuted: "#202327", // subtle surface / hover / skeleton
   border: "#2F3336",
@@ -79,9 +79,9 @@ export type Theme = typeof theme;
 
 // Font family map for Bricolage Grotesque (matches SectionPrimitives)
 export const FONT_FAMILY: Record<string, string> = {
-  "400": "BricolageGrotesque_400Regular",
-  "500": "BricolageGrotesque_500Medium",
-  "600": "BricolageGrotesque_600SemiBold",
-  "700": "BricolageGrotesque_700Bold",
-  "800": "BricolageGrotesque_800ExtraBold",
+  "400": "Inter_400Regular",
+  "500": "Inter_500Medium",
+  "600": "Inter_600SemiBold",
+  "700": "Inter_700Bold",
+  "800": "Inter_800ExtraBold",
 };

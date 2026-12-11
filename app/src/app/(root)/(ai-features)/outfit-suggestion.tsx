@@ -7,7 +7,7 @@ import React, { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const BG = "#030305";
+const BG = "#000000";
 const CARD_BORDER = "#2F3336";
 const LABEL_GRAY = "#71767B";
 const BODY_GRAY = "#8B98A5";

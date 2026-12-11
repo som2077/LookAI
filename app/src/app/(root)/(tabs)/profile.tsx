@@ -13,6 +13,7 @@ import {
 } from "@/shared/notifications/firebase-service";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
+import { WardrobeView } from "@/features/wardrobe/ui/WardrobeView";
 import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
 import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
 import { useScrollToHideTabBar } from "@/shared/ui/useScrollToHideTabBar";
@@ -29,7 +30,7 @@ import {
 } from "@tabler/icons-react-native";
 import * as Application from "expo-application";
 import Constants from "expo-constants";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useState } from "react";
 import {
@@ -285,18 +286,15 @@ const LogoutModal = ({
   </Modal>
 );
 
-// ─── Profile Screen UI ─────────────────────────────────────────────────────────
-
-const ProfileScreenUI = ({
+const ProfileHeaderBar = ({
   user,
-  router,
-  notificationsEnabled,
-  setNotificationsEnabled,
-  handleDeleteAccount,
-  isLoggingOut,
-  isDeletingAccount,
-  onLogoutPress,
-}: any) => {
+  activeTab,
+  setActiveTab,
+}: {
+  user: any;
+  activeTab: "wardrobe" | "settings";
+  setActiveTab: (tab: "wardrobe" | "settings") => void;
+}) => {
   const { data: userProfile } = useUserProfile();
 
   const displayName = userProfile?.nickname || user?.fullName || "Your Name";
@@ -305,40 +303,28 @@ const ProfileScreenUI = ({
   const displayInitial = displayName.charAt(0).toUpperCase();
 
   return (
-    <View style={{ paddingHorizontal: 20, paddingBottom: 90, marginTop: 7 }}>
-      <Text
-        style={{
-          fontSize: 24,
-          fontWeight: "800",
-          color: "#FFFFFF",
-          marginBottom: 10,
-          marginLeft: 9,
-        }}
-      >
-        Profile
-      </Text>
-
-      {/* User Info Card */}
+    <View style={{ paddingHorizontal: 20, marginTop: 7 }}>
+      {/* Compact User Info Card */}
       <CardContainer
         style={{
-          padding: 16,
+          padding: 14,
           marginBottom: 10,
           flexDirection: "row",
           alignItems: "center",
-          borderRadius: 24,
+          borderRadius: 22,
         }}
       >
         <View
           style={{
-            width: 62,
-            height: 62,
+            width: 52,
+            height: 52,
             borderRadius: 46,
             borderWidth: 2,
             borderColor: "#2F3336",
             backgroundColor: "#202327",
             alignItems: "center",
             justifyContent: "center",
-            marginRight: 16,
+            marginRight: 14,
             overflow: "hidden",
           }}
         >
@@ -348,23 +334,79 @@ const ProfileScreenUI = ({
               style={{ width: "100%", height: "100%" }}
             />
           ) : (
-            <Text style={{ fontSize: 20, fontWeight: "700", color: "#E7E9EA" }}>
+            <Text style={{ fontSize: 18, fontWeight: "700", color: "#E7E9EA" }}>
               {displayInitial}
             </Text>
           )}
         </View>
-        <View style={{ flex: 1, justifyContent: "center", marginBottom: 4 }}>
-          <RNText style={{ fontSize: 18, fontWeight: "700", color: "#E7E9EA" }}>
+        <View style={{ flex: 1, justifyContent: "center" }}>
+          <RNText style={{ fontSize: 17, fontWeight: "700", color: "#E7E9EA" }}>
             {displayName}
           </RNText>
           {displayAge ? (
-            <RNText style={{ fontSize: 14, color: "#71767B", marginTop: 2 }}>
+            <RNText style={{ fontSize: 13, color: "#71767B", marginTop: 2 }}>
               {displayAge} years old
             </RNText>
           ) : null}
         </View>
       </CardContainer>
 
+      {/* Profile Segmented Tabs: Wardrobe | Settings */}
+      <View
+        style={{
+          flexDirection: "row",
+          backgroundColor: "#16181C",
+          borderRadius: 16,
+          padding: 4,
+          marginBottom: 8,
+          borderWidth: 1,
+          borderColor: "rgba(255, 255, 255, 0.08)",
+        }}
+      >
+        {(["wardrobe", "settings"] as const).map((tabKey) => {
+          const isActive = activeTab === tabKey;
+          return (
+            <Pressable
+              key={tabKey}
+              onPress={() => setActiveTab(tabKey)}
+              style={{
+                flex: 1,
+                paddingVertical: 8,
+                borderRadius: 12,
+                alignItems: "center",
+                backgroundColor: isActive ? "#EFF3F4" : "transparent",
+              }}
+            >
+              <RNText
+                style={{
+                  fontSize: 14,
+                  fontFamily: isActive ? "Inter_700Bold" : "Inter_500Medium",
+                  color: isActive ? "#0F1419" : "#71767B",
+                }}
+              >
+                {tabKey === "wardrobe" ? "Wardrobe" : "Settings"}
+              </RNText>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+};
+
+// ─── Profile Settings UI ───────────────────────────────────────────────────────
+
+const ProfileScreenUI = ({
+  router,
+  notificationsEnabled,
+  setNotificationsEnabled,
+  handleDeleteAccount,
+  isLoggingOut,
+  isDeletingAccount,
+  onLogoutPress,
+}: any) => {
+  return (
+    <View style={{ paddingHorizontal: 20, paddingBottom: 90, marginTop: 4 }}>
       {/* Unlock Pro Card */}
       <CardContainer>
         <Pressable
@@ -553,6 +595,15 @@ export default function ProfileScreen() {
   const { signOut } = useAuth();
   const { user } = useUser();
   const router = useRouter();
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [activeTab, setActiveTab] = useState<"wardrobe" | "settings">(
+    params.tab === "settings" ? "settings" : "wardrobe",
+  );
+  useEffect(() => {
+    if (params.tab === "wardrobe" || params.tab === "settings") {
+      setActiveTab(params.tab);
+    }
+  }, [params.tab]);
   const { supabase } = useSupabase();
   const { deleteAccount, isDeleting: isDeletingAccount } = useDeleteAccount();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -647,26 +698,36 @@ export default function ProfileScreen() {
   };
 
   return (
-    <SwipeTabWrapper tabIndex={3}>
+    <SwipeTabWrapper tabIndex={2}>
       <AppGradientBackground>
         <StatusBar style="light" />
         <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            onScroll={onScroll}
-            scrollEventThrottle={16}
-          >
-            <ProfileScreenUI
-              user={user}
-              router={router}
-              notificationsEnabled={notificationsEnabled}
-              setNotificationsEnabled={handleToggleNotifications}
-              handleDeleteAccount={handleDeleteAccount}
-              isLoggingOut={isLoggingOut}
-              isDeletingAccount={isDeletingAccount}
-              onLogoutPress={onLogoutPress}
-            />
-          </ScrollView>
+          <ProfileHeaderBar
+            user={user}
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+          />
+          {activeTab === "wardrobe" ? (
+            <View style={{ flex: 1 }}>
+              <WardrobeView />
+            </View>
+          ) : (
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              onScroll={onScroll}
+              scrollEventThrottle={16}
+            >
+              <ProfileScreenUI
+                router={router}
+                notificationsEnabled={notificationsEnabled}
+                setNotificationsEnabled={handleToggleNotifications}
+                handleDeleteAccount={handleDeleteAccount}
+                isLoggingOut={isLoggingOut}
+                isDeletingAccount={isDeletingAccount}
+                onLogoutPress={onLogoutPress}
+              />
+            </ScrollView>
+          )}
           <DeleteAccountModal
             visible={showDeleteModal}
             onClose={() => setShowDeleteModal(false)}

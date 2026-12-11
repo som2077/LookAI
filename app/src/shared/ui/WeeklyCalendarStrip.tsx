@@ -1,12 +1,43 @@
+import { startOfDay, toLocalDateString } from "@/shared/utils/date";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
-  getStartOfWeek,
-  startOfDay,
-  toLocalDateString,
-} from "@/shared/utils/date";
-import React, { useCallback, useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+  Dimensions,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import Svg, { Circle } from "react-native-svg";
 
-const DAY_LABELS: readonly string[] = ["M", "T", "W", "T", "F", "S", "S"];
+const SHORT_DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+const SHORT_MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+const DAYS_BEFORE = 30; // Past 1 month
+const DAYS_AFTER = 0; // Up to today / present
+const TOTAL_DAYS = DAYS_BEFORE + 1 + DAYS_AFTER;
+
+const SCREEN_WIDTH = Dimensions.get("window").width;
+// HomeScreen wraps header with paddingHorizontal: 28, container has paddingHorizontal: 4
+const STRIP_WIDTH = SCREEN_WIDTH - 28 * 2 - 4 * 2;
+const CELL_WIDTH = Math.floor(STRIP_WIDTH / 7);
+
+const CIRCLE_SIZE = 38;
+const STROKE_WIDTH = 1.8;
+const RADIUS = (CIRCLE_SIZE - STROKE_WIDTH) / 2;
 
 const isSameDay = (first: Date, second: Date) =>
   first.getFullYear() === second.getFullYear() &&
@@ -15,7 +46,7 @@ const isSameDay = (first: Date, second: Date) =>
 
 interface DayCellProps {
   date: Date;
-  dayLabel: string;
+  dayName: string;
   isActive: boolean;
   isFuture: boolean;
   onPress: (date: Date) => void;
@@ -23,58 +54,64 @@ interface DayCellProps {
 
 const DayCell = React.memo(function DayCell({
   date,
-  dayLabel,
+  dayName,
   isActive,
   isFuture,
   onPress,
 }: DayCellProps) {
   const handlePress = useCallback(() => onPress(date), [onPress, date]);
 
-  let borderColor = "#2F3336";
-  if (isFuture) borderColor = "rgba(255, 255, 255, 0.08)";
-  else if (isActive) borderColor = "#EFF3F4";
+  const strokeColor = isFuture
+    ? "rgba(255, 255, 255, 0.2)"
+    : "rgba(255, 255, 255, 0.34)";
 
   return (
     <Pressable
-      style={{ alignItems: "center", gap: 6, width: 40 }}
+      onPress={handlePress}
       accessibilityRole="button"
       accessibilityLabel={`Select ${date.toDateString()}`}
-      onPress={handlePress}
+      style={[styles.cell, { width: CELL_WIDTH }, isActive && styles.cellActive]}
     >
       <Text
-        style={{
-          fontSize: 14,
-          fontFamily: isActive
-            ? "TikTokSans16pt-Bold"
-            : "TikTokSans16pt-Medium",
-          color: isActive ? "#FFFFFF" : isFuture ? "#536471" : "#8B98A5",
-        }}
+        style={[
+          styles.dayName,
+          isActive && styles.dayNameActive,
+          !isActive && isFuture && styles.dayNameFuture,
+        ]}
       >
-        {String(date.getDate())}
+        {dayName}
       </Text>
-      <View
-        style={{
-          width: 40,
-          height: 40,
-          borderRadius: 30,
-          backgroundColor: isActive ? "#EFF3F4" : "rgba(22, 24, 28, 0.72)",
-          alignItems: "center",
-          justifyContent: "center",
-          borderWidth: isActive ? 0 : 1.5,
-          borderStyle: isFuture ? "solid" : "dashed",
-          borderColor,
-        }}
-      >
+
+      <View style={styles.circleWrap}>
+        {isActive ? (
+          <View style={styles.activeRing} />
+        ) : (
+          <Svg
+            width={CIRCLE_SIZE}
+            height={CIRCLE_SIZE}
+            style={StyleSheet.absoluteFillObject}
+          >
+            <Circle
+              cx={CIRCLE_SIZE / 2}
+              cy={CIRCLE_SIZE / 2}
+              r={RADIUS}
+              fill="transparent"
+              stroke={strokeColor}
+              strokeWidth={STROKE_WIDTH}
+              strokeDasharray="1.8 4.4"
+              strokeLinecap="round"
+            />
+          </Svg>
+        )}
+
         <Text
-          style={{
-            fontSize: 14,
-            fontFamily: isActive
-              ? "TikTokSans16pt-Bold"
-              : "TikTokSans16pt-Medium",
-            color: isActive ? "#0F1419" : isFuture ? "#536471" : "#E7E9EA",
-          }}
+          style={[
+            styles.dateText,
+            isActive && styles.dateTextActive,
+            !isActive && isFuture && styles.dateTextFuture,
+          ]}
         >
-          {dayLabel}
+          {String(date.getDate())}
         </Text>
       </View>
     </Pressable>
@@ -82,42 +119,135 @@ const DayCell = React.memo(function DayCell({
 });
 
 export function WeeklyCalendarStrip() {
-  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
+  const today = useMemo(() => startOfDay(new Date()), []);
+  const [selectedDate, setSelectedDate] = useState<Date>(() => today);
+  const listRef = useRef<FlatList<Date>>(null);
 
-  const weekDates = useMemo(() => {
-    const startOfWeek = getStartOfWeek(selectedDate);
-    return Array.from({ length: DAY_LABELS.length }, (_, index) => {
-      const day = new Date(startOfWeek);
-      day.setDate(startOfWeek.getDate() + index);
-      return day;
+  const dates = useMemo(() => {
+    return Array.from({ length: TOTAL_DAYS }, (_, index) => {
+      const d = new Date(today);
+      d.setDate(today.getDate() - DAYS_BEFORE + index);
+      return d;
     });
-  }, [selectedDate]);
+  }, [today]);
+
+  // Show the latest 7 days ending at today on initial render
+  const initialIndex = Math.max(0, TOTAL_DAYS - 7);
 
   const handleSelectDate = useCallback((date: Date) => {
     setSelectedDate(date);
   }, []);
 
-  const today = useMemo(() => startOfDay(new Date()), []);
+  const getItemLayout = useCallback(
+    (_data: ArrayLike<Date> | null | undefined, index: number) => ({
+      length: CELL_WIDTH,
+      offset: CELL_WIDTH * index,
+      index,
+    }),
+    [],
+  );
+
+  const renderItem = useCallback(
+    ({ item: date }: { item: Date }) => {
+      const isFuture = startOfDay(date).getTime() > today.getTime();
+      const dayName = SHORT_DAY_NAMES[date.getDay()];
+
+      return (
+        <DayCell
+          date={date}
+          dayName={dayName}
+          isActive={isSameDay(date, selectedDate)}
+          isFuture={isFuture}
+          onPress={handleSelectDate}
+        />
+      );
+    },
+    [today, selectedDate, handleSelectDate],
+  );
+
+  const keyExtractor = useCallback((date: Date) => toLocalDateString(date), []);
+
+  const selectedLabel = `${selectedDate.getDate()} ${SHORT_MONTH_NAMES[selectedDate.getMonth()]}`;
 
   return (
-    <View className="px-[5px] py-1 mt-3">
-      <View className="flex-row items-center justify-between">
-        {weekDates.map((date, index) => {
-          const dateAtMidnight = startOfDay(date);
-          const isFuture = dateAtMidnight.getTime() > today.getTime();
+    <View style={styles.container}>
+      <FlatList
+        ref={listRef}
+        data={dates}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        renderItem={renderItem}
+        keyExtractor={keyExtractor}
+        getItemLayout={getItemLayout}
+        initialScrollIndex={initialIndex}
+        decelerationRate="fast"
+        nestedScrollEnabled
+      />
 
-          return (
-            <DayCell
-              key={toLocalDateString(date)}
-              date={date}
-              dayLabel={DAY_LABELS[index]}
-              isActive={isSameDay(date, selectedDate)}
-              isFuture={isFuture}
-              onPress={handleSelectDate}
-            />
-          );
-        })}
-      </View>
+      <Text style={styles.selectedDateLabel}>{selectedLabel}</Text>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: 4,
+    paddingTop: 10,
+    paddingBottom: 6,
+  },
+  cell: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 8,
+    borderRadius: 16,
+    gap: 8,
+  },
+  cellActive: {
+    backgroundColor: "#1D1E22",
+  },
+  dayName: {
+    fontSize: 12,
+    fontFamily: "TikTokSans16pt-Medium",
+    color: "#8B98A5",
+  },
+  dayNameActive: {
+    fontFamily: "TikTokSans16pt-Bold",
+    color: "#FFFFFF",
+  },
+  dayNameFuture: {
+    color: "#71767B",
+  },
+  circleWrap: {
+    width: CIRCLE_SIZE,
+    height: CIRCLE_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
+  activeRing: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: CIRCLE_SIZE / 2,
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
+    backgroundColor: "transparent",
+  },
+  dateText: {
+    fontSize: 14,
+    fontFamily: "TikTokSans16pt-Medium",
+    color: "#8B98A5",
+  },
+  dateTextActive: {
+    fontFamily: "TikTokSans16pt-Bold",
+    color: "#FFFFFF",
+  },
+  dateTextFuture: {
+    color: "#71767B",
+  },
+  selectedDateLabel: {
+    marginTop: 8,
+    textAlign: "center",
+    fontSize: 12,
+    fontFamily: "TikTokSans16pt-Medium",
+    color: "#8B98A5",
+  },
+});

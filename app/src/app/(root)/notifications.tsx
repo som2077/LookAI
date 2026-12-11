@@ -60,7 +60,7 @@ export default function NotificationsScreen() {
           alignItems: "center",
           paddingVertical: 12,
           paddingHorizontal: 16,
-          backgroundColor: item.is_read ? "#030305" : "rgba(29, 155, 240, 0.12)",
+          backgroundColor: item.is_read ? "#000000" : "rgba(29, 155, 240, 0.12)",
           borderBottomWidth: 1,
           borderBottomColor: "#2F3336",
         }}
@@ -103,7 +103,7 @@ export default function NotificationsScreen() {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: "#030305" }}
+      style={{ flex: 1, backgroundColor: "#000000" }}
       edges={["top", "bottom"]}
     >
       {/* Header */}

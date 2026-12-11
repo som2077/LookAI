@@ -6,7 +6,7 @@ export default function RootLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: "#030305" },
+        contentStyle: { backgroundColor: "#000000" },
       }}
     >
       <Stack.Screen name="(tabs)" />
@@ -83,6 +83,14 @@ export default function RootLayout() {
       />
       <Stack.Screen
         name="ai-usage/[feature]"
+        options={{ animation: "slide_from_right" }}
+      />
+      <Stack.Screen
+        name="shopping/index"
+        options={{ animation: "slide_from_right" }}
+      />
+      <Stack.Screen
+        name="shopping/browser"
         options={{ animation: "slide_from_right" }}
       />
     </Stack>

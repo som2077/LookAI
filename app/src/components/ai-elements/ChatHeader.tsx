@@ -13,7 +13,9 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
   IconChevronLeft,
   IconRefresh,
+  IconVolume,
 } from "@tabler/icons-react-native";
+import { AppleButton } from "@/shared/ui/AppleButton";
 import { colors, FONT_FAMILY, space } from "./theme";
 import { StreamingDot } from "./StreamingDot";
 
@@ -33,41 +35,48 @@ export function ChatHeader({
   onRefresh,
 }: ChatHeaderProps) {
   return (
-    <View style={styles.bar}>
-      <Pressable
-        onPress={onBack}
-        style={styles.iconBtn}
-        hitSlop={12}
-        accessibilityRole="button"
-        accessibilityLabel="Back"
-      >
-        <IconChevronLeft size={24} color={colors.text} strokeWidth={2.1} />
-      </Pressable>
+    <View style={[styles.bar, { paddingTop: space.xs }]}>
+      <View style={styles.leftGroup}>
+        <AppleButton
+          variant="circle"
+          size={40}
+          badgeDot
+          onPress={onBack}
+          accessibilityLabel="Back"
+          icon={<IconChevronLeft size={20} color={colors.text} strokeWidth={2.1} />}
+        />
 
-      <View style={styles.titleSlot}>
-        <View style={styles.titleRow}>
-          <Text
-            style={styles.title}
-            numberOfLines={1}
-          >
-            {title}
-          </Text>
-          <StreamingDot active={streaming} size={7} style={styles.dot} />
-        </View>
+        <AppleButton
+          variant="glass"
+          style={styles.modelPill}
+          accessibilityLabel={title}
+          icon={<Text style={styles.modelPrimary} numberOfLines={1}>{title}</Text>}
+          trailing={
+            <View style={styles.modelTrailing}>
+              <Text style={styles.modelSecondary} numberOfLines={1}>
+                Pro
+              </Text>
+              <StreamingDot active={streaming} size={6} style={styles.dot} />
+            </View>
+          }
+        />
       </View>
 
       {onRefresh ? (
-        <Pressable
+        <AppleButton
+          variant="circle"
+          size={40}
           onPress={onRefresh}
-          style={styles.iconBtn}
-          hitSlop={12}
-          accessibilityRole="button"
           accessibilityLabel="Start a new chat"
-        >
-          <IconRefresh size={20} color={colors.text} strokeWidth={2} />
-        </Pressable>
+          icon={<IconRefresh size={19} color={colors.text} strokeWidth={2} />}
+        />
       ) : (
-        <View style={styles.iconBtn} />
+        <AppleButton
+          variant="circle"
+          size={40}
+          accessibilityLabel="Audio"
+          icon={<IconVolume size={19} color={colors.textMuted} strokeWidth={1.9} />}
+        />
       )}
     </View>
   );
@@ -75,17 +84,63 @@ export function ChatHeader({
 
 const styles = StyleSheet.create({
   bar: {
-    height: 56,
+    height: 60,
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: space.sm,
+    justifyContent: "space-between",
+    paddingHorizontal: space.lg,
     backgroundColor: colors.bg,
   },
-  iconBtn: {
+  leftGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+    columnGap: 10,
+    flex: 1,
+  },
+  circleBtn: {
     width: 40,
     height: 40,
+    borderRadius: 20,
+    backgroundColor: "#18191C",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.08)",
     alignItems: "center",
     justifyContent: "center",
+    position: "relative",
+  },
+  unreadDot: {
+    position: "absolute",
+    top: 3,
+    right: 3,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: "#3B82F6",
+  },
+  modelPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 0,
+    height: 38,
+    columnGap: 6,
+  },
+  modelTrailing: {
+    flexDirection: "row",
+    alignItems: "center",
+    columnGap: 6,
+  },
+  modelPrimary: {
+    fontSize: 15,
+    fontFamily: FONT_FAMILY["600"],
+    color: colors.text,
+    letterSpacing: -0.2,
+  },
+  modelSecondary: {
+    fontSize: 14,
+    fontFamily: FONT_FAMILY["500"],
+    color: colors.textSubtle,
+  },
+  pressed: {
+    opacity: 0.7,
   },
   titleSlot: {
     flex: 1,
@@ -98,13 +153,11 @@ const styles = StyleSheet.create({
     columnGap: 6,
   },
   title: {
-    fontSize: 17,
-    fontWeight: "600",
-    color: colors.text,
-    letterSpacing: -0.3,
+    fontSize: 15,
     fontFamily: FONT_FAMILY["600"],
+    color: colors.text,
   },
   dot: {
-    marginLeft: 1,
+    marginLeft: 2,
   },
 });

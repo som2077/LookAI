@@ -79,7 +79,7 @@ export default function SavedScreen() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#030305" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         {/* Header */}
@@ -143,7 +143,7 @@ export default function SavedScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ gap: 24 }}
           >
-            {["Fit check", "Virtual try on", "Cloth label", "AI outfit"].map(
+            {["Fit check", "Virtual try on", "AI outfit"].map(
               (cat) => (
                 <Pressable
                   key={cat}

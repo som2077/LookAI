@@ -513,7 +513,7 @@ export default function PlannerChatScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#030305" },
+  container: { flex: 1, backgroundColor: "#000000" },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -522,7 +522,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: "#2F3336",
-    backgroundColor: "#030305",
+    backgroundColor: "#000000",
   },
   backBtn: { padding: 8 },
   headerTitle: { fontSize: 18, fontWeight: "700", color: "#FFFFFF" },
@@ -573,7 +573,7 @@ const styles = StyleSheet.create({
   inputArea: {
     flexDirection: "row",
     padding: 12,
-    backgroundColor: "#030305",
+    backgroundColor: "#000000",
     borderTopWidth: 1,
     borderTopColor: "#2F3336",
     alignItems: "center",

@@ -1,0 +1,14 @@
+<svg width="1200" height="450" viewBox="0 0 1200 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&amp;display=swap');
+    .wordmark {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 230px;
+      letter-spacing: -0.025em;
+      fill: #1D4ED8;
+    }
+  </style>
+  <text x="600" y="295" text-anchor="middle" class="wordmark">look AI</text>
+</svg>

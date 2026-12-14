@@ -4,15 +4,17 @@
  */
 
 export const COLORS = {
-  // Base OLED canvases
-  bgCanvas: "#000000",
-  bgElevated: "#16181C",
-  bgSubtle: "#1D1F23",
-  bgHover: "#202327",
+  // Base canvases (Hark-inspired midnight navy -> slate-indigo gradient)
+  bgCanvas: "#0F142A",
+  bgCanvasMid: "#1B213A",
+  bgCanvasBottom: "#292F47",
+  bgElevated: "#151823",
+  bgSubtle: "#1D2233",
+  bgHover: "#22283D",
   bgDeepViolet: "#0E0D16",
 
   // Frosted glass overlays (paired with BlurView tint="dark")
-  glassCard: "rgba(22, 24, 28, 0.72)",
+  glassCard: "rgba(21, 24, 35, 0.74)",
   glassChrome: "rgba(10, 10, 12, 0.78)",
   glassSubtle: "rgba(255, 255, 255, 0.06)",
   glassPill: "rgba(255, 255, 255, 0.11)",
@@ -80,6 +82,13 @@ export const GLASS_PRESETS: Record<
     borderColor: COLORS.borderGlass,
   },
 };
+
+export const APP_BG_GRADIENT = {
+  colors: ["#0F142A", "#121831", "#1B213A", "#292F47"] as const,
+  locations: [0, 0.3, 0.55, 1] as const,
+  start: { x: 0.5, y: 0 },
+  end: { x: 0.5, y: 1 },
+} as const;
 
 export const DARK_SHADOW = {
   shadowColor: "#000000",

@@ -1,6 +1,6 @@
 import { useOnboardingState } from "@/features/onboarding/model/onboarding-store";
-import { ContinueButton } from "@/features/onboarding/ui/onboarding/ContinueButton";
-import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
+import { ContinueButton } from "@/features/onboarding/ui/ContinueButton";
+import { OnboardingHeader } from "@/features/onboarding/ui/OnboardingHeader";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { useUser } from "@/shared/auth";
 import * as Haptics from "expo-haptics";

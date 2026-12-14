@@ -21,10 +21,20 @@ enabled = true
 verify_jwt = true
 entrypoint = "./functions/cloudinary-signature/index.ts"
 
-[functions.gemini-proxy]
+[functions.analyze-skin]
 enabled = true
 verify_jwt = true
-entrypoint = "./functions/gemini-proxy/index.ts"
+entrypoint = "./functions/analyze-skin/index.ts"
+
+[functions.analyze-size]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/analyze-size/index.ts"
+
+[functions.analyze-outfit]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/analyze-outfit/index.ts"
 
 [functions.planner-agent]
 enabled = true

@@ -9,7 +9,6 @@
     "dev:web": "npm --prefix website run dev -- -p 3000",
     "build:web": "npm --prefix website run build",
     "typecheck": "tsc --noEmit",
-    "reset-project": "node ./scripts/reset-project.js",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "lint": "expo lint",

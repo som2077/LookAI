@@ -4,10 +4,10 @@
 
 export * from "./model/onboarding-store";
 
-export { AgePicker } from "./ui/onboarding/AgePicker";
-export { BackButton } from "./ui/onboarding/BackButton";
-export { BodyTypeCard } from "./ui/onboarding/BodyTypeCard";
-export { ContinueButton } from "./ui/onboarding/ContinueButton";
-export { HeightPicker } from "./ui/onboarding/HeightPicker";
-export { OnboardingHeader } from "./ui/onboarding/OnboardingHeader";
-export { ProgressIndicator } from "./ui/onboarding/ProgressIndicator";
+export { AgePicker } from "./ui/AgePicker";
+export { BackButton } from "./ui/BackButton";
+export { BodyTypeCard } from "./ui/BodyTypeCard";
+export { ContinueButton } from "./ui/ContinueButton";
+export { HeightPicker } from "./ui/HeightPicker";
+export { OnboardingHeader } from "./ui/OnboardingHeader";
+export { ProgressIndicator } from "./ui/ProgressIndicator";

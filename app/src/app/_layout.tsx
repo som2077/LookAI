@@ -4,7 +4,7 @@ import {
   useOnboardingState,
 } from "@/features/onboarding/model/onboarding-store";
 import { useRevenueCat } from "@/features/payments/model/useRevenueCat";
-import { FONT_ASSETS } from "@/shared/config/constants/fonts";
+import { FONT_ASSETS } from "@/shared/constants/fonts";
 import {
   getFCMToken,
   requestUserPermission,

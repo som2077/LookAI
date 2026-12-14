@@ -1,5 +1,5 @@
-import { ContinueButton } from "@/features/onboarding/ui/onboarding/ContinueButton";
-import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
+import { ContinueButton } from "@/features/onboarding/ui/ContinueButton";
+import { OnboardingHeader } from "@/features/onboarding/ui/OnboardingHeader";
 import { useRouter } from "expo-router";
 import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { useEffect, useState } from "react";

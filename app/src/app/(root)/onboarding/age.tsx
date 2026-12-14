@@ -5,9 +5,9 @@ import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { Text, View } from "react-native";
 
 import { useOnboardingState } from "@/features/onboarding/model/onboarding-store";
-import { AgePicker } from "@/features/onboarding/ui/onboarding/AgePicker";
-import { ContinueButton } from "@/features/onboarding/ui/onboarding/ContinueButton";
-import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
+import { AgePicker } from "@/features/onboarding/ui/AgePicker";
+import { ContinueButton } from "@/features/onboarding/ui/ContinueButton";
+import { OnboardingHeader } from "@/features/onboarding/ui/OnboardingHeader";
 
 export default function AgeScreen() {
 

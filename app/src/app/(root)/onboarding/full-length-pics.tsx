@@ -1,6 +1,6 @@
 import { useOnboardingState } from "@/features/onboarding/model/onboarding-store";
 import { runAutoProfiling } from "@/features/profile/api/phia-profiling";
-import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
+import { OnboardingHeader } from "@/features/onboarding/ui/OnboardingHeader";
 import { supabase } from "@/shared/supabase/client";
 import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { useAuth, useUser } from "@/shared/auth";

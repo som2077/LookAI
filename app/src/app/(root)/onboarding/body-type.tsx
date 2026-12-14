@@ -2,9 +2,9 @@ import { useOnboardingState } from "@/features/onboarding/model/onboarding-store
 import {
   BodyTypeCard,
   type BodyTypeOption,
-} from "@/features/onboarding/ui/onboarding/BodyTypeCard";
-import { ContinueButton } from "@/features/onboarding/ui/onboarding/ContinueButton";
-import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
+} from "@/features/onboarding/ui/BodyTypeCard";
+import { ContinueButton } from "@/features/onboarding/ui/ContinueButton";
+import { OnboardingHeader } from "@/features/onboarding/ui/OnboardingHeader";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { useUser } from "@/shared/auth";
 import * as Haptics from "expo-haptics";

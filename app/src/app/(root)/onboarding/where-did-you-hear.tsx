@@ -1,5 +1,5 @@
-import { ContinueButton } from "@/features/onboarding/ui/onboarding/ContinueButton";
-import { OnboardingHeader } from "@/features/onboarding/ui/onboarding/OnboardingHeader";
+import { ContinueButton } from "@/features/onboarding/ui/ContinueButton";
+import { OnboardingHeader } from "@/features/onboarding/ui/OnboardingHeader";
 import { FontAwesome5 } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";

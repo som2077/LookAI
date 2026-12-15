@@ -6,6 +6,7 @@ import {
 import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-store";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { useAuth } from "@/shared/auth";
+import { CameraPermissionGate } from "@/shared/ui/CameraPermissionGate";
 import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
@@ -176,15 +177,11 @@ export default function ClothScanScreen() {
   if (isCameraOpen) {
     if (!cameraPermission?.granted) {
       return (
-        <View className="flex-1 bg-[#0A0A0B] items-center justify-center">
-          <Text className="text-white mb-4">We need camera permission</Text>
-          <TouchableOpacity
-            onPress={requestCameraPermission}
-            className="bg-[#1D9E75] px-6 py-3 rounded-full"
-          >
-            <Text className="text-white font-bold">Grant Permission</Text>
-          </TouchableOpacity>
-        </View>
+        <CameraPermissionGate
+          description="Look AI needs camera access to scan and detect clothing items."
+          onGrant={requestCameraPermission}
+          onCancel={() => setIsCameraOpen(false)}
+        />
       );
     }
 

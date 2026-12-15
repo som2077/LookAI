@@ -1,4 +1,7 @@
-import type { CalendarPlan } from "@/features/calendar/model/calendar-plan-store";
+import type {
+  CalendarOutfitEntry,
+  CalendarPlan,
+} from "@/features/calendar/model/calendar-plan-store";
 import type { Outfit } from "@/features/outfits/model/user-outfits-store";
 import type { CommunityPost } from "@/features/social/api/useCommunityPosts";
 import type { NotificationItem } from "@/features/social/api/useNotifications";
@@ -447,6 +450,190 @@ export const FAKE_CALENDAR_PLAN: CalendarPlan = {
   occasion: "Dinner",
   createdAt: new Date(),
 };
+
+const dateOffsetAtIso = (offsetDays: number, hours: number, minutes: number): string => {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  d.setHours(hours, minutes, 0, 0);
+  return d.toISOString();
+};
+
+const itemImagesByIds = (ids: string[]): string[] =>
+  ids
+    .map((id) => FAKE_WARDROBE_ITEMS.find((item) => item.id === id)?.imageUrl)
+    .filter((uri): uri is string => Boolean(uri));
+
+export function buildFakeCalendarEntries(): Record<string, CalendarOutfitEntry[]> {
+  const specs: {
+    id: string;
+    offsetDays: number;
+    hours: number;
+    minutes: number;
+    title: string;
+    description: string;
+    occasion: string;
+    itemIds: string[];
+    isPlanned: boolean;
+    score?: number | null;
+    weather?: { condition: string; temp: string };
+  }[] = [
+    {
+      id: "local-fake-cal-today-plan",
+      offsetDays: 0,
+      hours: 19,
+      minutes: 30,
+      title: "Gallery Opening Look",
+      description: "Charcoal blazer layered over crisp white linen & black denim",
+      occasion: "Dinner",
+      itemIds: ["fake-item-3", "fake-item-1", "fake-item-2", "fake-item-9"],
+      isPlanned: true,
+      weather: { condition: "Clear", temp: "22" },
+    },
+    {
+      id: "local-fake-cal-today-worn",
+      offsetDays: 0,
+      hours: 9,
+      minutes: 15,
+      title: "Crisp Office Minimal",
+      description: "Breathable white linen shirt with sand chinos & white sneakers",
+      occasion: "Office",
+      itemIds: ["fake-item-1", "fake-item-6", "fake-item-4", "fake-item-11"],
+      isPlanned: false,
+      score: 94,
+      weather: { condition: "Sunny", temp: "24" },
+    },
+    {
+      id: "local-fake-cal-plus-1",
+      offsetDays: 1,
+      hours: 10,
+      minutes: 0,
+      title: "Client Coffee Smart Casual",
+      description: "Navy merino knit paired with tailored chinos & Chelsea boots",
+      occasion: "Office",
+      itemIds: ["fake-item-8", "fake-item-6", "fake-item-9"],
+      isPlanned: true,
+      weather: { condition: "Partly Cloudy", temp: "23" },
+    },
+    {
+      id: "local-fake-cal-plus-2",
+      offsetDays: 2,
+      hours: 20,
+      minutes: 0,
+      title: "Date Night Monochrome",
+      description: "Espresso leather biker jacket over slim black jeans",
+      occasion: "Date Night",
+      itemIds: ["fake-item-7", "fake-item-2", "fake-item-9"],
+      isPlanned: true,
+    },
+    {
+      id: "local-fake-cal-plus-4",
+      offsetDays: 4,
+      hours: 18,
+      minutes: 30,
+      title: "Weekend Emerald Evening",
+      description: "Silk emerald slip dress with classic tortoiseshell shades",
+      occasion: "Party",
+      itemIds: ["fake-item-10", "fake-item-11"],
+      isPlanned: true,
+    },
+    {
+      id: "local-fake-cal-plus-6",
+      offsetDays: 6,
+      hours: 11,
+      minutes: 0,
+      title: "Festive Family Brunch",
+      description: "Ivory embroidered kurta styled with sand chinos & suede boots",
+      occasion: "Festive",
+      itemIds: ["fake-item-12", "fake-item-6", "fake-item-9"],
+      isPlanned: true,
+    },
+    {
+      id: "local-fake-cal-minus-1",
+      offsetDays: -1,
+      hours: 10,
+      minutes: 30,
+      title: "Relaxed Street Layers",
+      description: "Olive oversized tee, black denim & crisp white sneakers",
+      occasion: "Casual",
+      itemIds: ["fake-item-5", "fake-item-2", "fake-item-4", "fake-item-11"],
+      isPlanned: false,
+      score: 89,
+      weather: { condition: "Clear", temp: "25" },
+    },
+    {
+      id: "local-fake-cal-minus-2",
+      offsetDays: -2,
+      hours: 19,
+      minutes: 0,
+      title: "Charcoal Dinner Edit",
+      description: "Tailored grey blazer with black jeans & suede boots",
+      occasion: "Date Night",
+      itemIds: ["fake-item-3", "fake-item-2", "fake-item-9"],
+      isPlanned: false,
+      score: 96,
+    },
+    {
+      id: "local-fake-cal-minus-4",
+      offsetDays: -4,
+      hours: 9,
+      minutes: 30,
+      title: "Merino & Chinos Workday",
+      description: "Warm navy knit paired with neutral pleated chinos",
+      occasion: "Office",
+      itemIds: ["fake-item-8", "fake-item-6", "fake-item-4"],
+      isPlanned: false,
+      score: 91,
+    },
+    {
+      id: "local-fake-cal-minus-6",
+      offsetDays: -6,
+      hours: 13,
+      minutes: 0,
+      title: "Daylight Linen Brunch",
+      description: "Clean white linen shirt & beige chinos for afternoon brunch",
+      occasion: "Brunch",
+      itemIds: ["fake-item-1", "fake-item-6", "fake-item-11"],
+      isPlanned: false,
+      score: 88,
+    },
+    {
+      id: "local-fake-cal-minus-8",
+      offsetDays: -8,
+      hours: 20,
+      minutes: 30,
+      title: "Leather Jacket Friday",
+      description: "Espresso leather jacket over olive tee & black jeans",
+      occasion: "Party",
+      itemIds: ["fake-item-7", "fake-item-5", "fake-item-2", "fake-item-4"],
+      isPlanned: false,
+      score: 92,
+    },
+  ];
+
+  const grouped: Record<string, CalendarOutfitEntry[]> = {};
+  for (const spec of specs) {
+    const dateKey = dateOffsetYmd(spec.offsetDays);
+    const images = itemImagesByIds(spec.itemIds);
+    const entry: CalendarOutfitEntry = {
+      id: spec.id,
+      dateKey,
+      title: spec.title,
+      wornTime: dateOffsetAtIso(spec.offsetDays, spec.hours, spec.minutes),
+      images,
+      itemIds: spec.itemIds,
+      itemCount: spec.itemIds.length,
+      score: spec.score ?? null,
+      description: spec.description,
+      occasion: spec.occasion,
+      weather: spec.weather,
+      imageUri: images[0] ?? "",
+      isPlanned: spec.isPlanned,
+    };
+    if (!grouped[dateKey]) grouped[dateKey] = [];
+    grouped[dateKey].push(entry);
+  }
+  return grouped;
+}
 
 export const FAKE_SAVED_COLLECTIONS: SavedCollection[] = [
   {

@@ -45,7 +45,7 @@ export const RecentlyUploadedHeading = React.memo(
         style={{
           fontFamily: "TikTokSans16pt-Bold",
         }}
-        className="text-[#E7E9EA] text-[20px] mx-10 mt-4"
+        className="text-[#E7E9EA] text-[20px] mx-[20px] mt-4"
       >
         Recently Styled
       </Text>
@@ -71,7 +71,7 @@ export const NotifyBanner = React.memo(function NotifyBanner() {
         shadowOffset: { width: 0, height: 4 },
         elevation: 10,
       }}
-      className="mx-6 mt-2 flex-row  items-center justify-between bg-[#101010] rounded-[16px] px-4 py-4"
+      className="mx-[20px] mt-2 flex-row  items-center justify-between bg-[#101010] rounded-[16px] px-4 py-4"
     >
       <View className="flex-row items-center flex-1 pr-3">
         <IconBell size={24} color="#FFFFFF" strokeWidth={1.5} />
@@ -119,7 +119,7 @@ export const EmptyStyleBanner = React.memo(function EmptyStyleBanner() {
         shadowOffset: { width: 0, height: 12 },
         elevation: 5,
       }}
-      className="mx-6 mt-3 items-center justify-center bg-[#101010] rounded-[24px] px-4 py-6"
+      className="mx-[20px] mt-3 items-center justify-center bg-[#101010] rounded-[24px] px-4 py-6"
     >
       <View
         style={{

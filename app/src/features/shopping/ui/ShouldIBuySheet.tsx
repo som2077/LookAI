@@ -108,6 +108,11 @@ export function ShouldIBuySheet({
       product.priceUsd ? String(Math.round(product.priceUsd * 0.8)) : "",
     );
 
+    const comparisonQuery =
+      product.name && product.name.trim().length > 2
+        ? `${product.brand ?? ""} ${product.name}`.trim()
+        : `${product.brand ?? ""} ${product.category ?? ""}`.trim();
+
     const run = async () => {
       setLoading(true);
       try {
@@ -123,13 +128,14 @@ export function ShouldIBuySheet({
             isSecondhand: product.isSecondhand,
           }),
           searchShoppingProducts({
-            query: `${product.brand} ${product.category ?? ""}`.trim(),
+            query: comparisonQuery,
+            sortBy: "price-asc",
           }),
         ]);
         if (!active) return;
         setVerdict(v);
         setAlternatives(
-          matches.items.filter((m) => m.id !== product.id).slice(0, 6),
+          matches.items.filter((m) => m.id !== product.id).slice(0, 8),
         );
       } finally {
         if (active) setLoading(false);
@@ -385,7 +391,7 @@ export function ShouldIBuySheet({
                     fontWeight: "800",
                   }}
                 >
-                  Shop Now (+25 pts)
+                  Buy Now
                 </Text>
               </Pressable>
 

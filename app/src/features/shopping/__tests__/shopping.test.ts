@@ -8,6 +8,7 @@ import {
   parseOrderReceipt,
   parseProductUrlMetadata,
   parseScrapedPagePayload,
+  resolveProductFromUrl,
   useShoppingStore,
 } from "../index";
 
@@ -330,5 +331,18 @@ describe("Phia Shopping & Thrift features", () => {
       isSecondhand: true,
     });
     expect(thriftVerdict.coupons).toHaveLength(0);
+  });
+
+  it("resolves a pasted secondhand product URL even when live edge fetch is offline", async () => {
+    const resolved = await resolveProductFromUrl(
+      "https://www.depop.com/products/vintage-leather-moto-jacket",
+    );
+    expect(resolved).not.toBeNull();
+    expect(resolved?.name.toLowerCase()).toContain("vintage leather moto jacket");
+    expect(resolved?.isSecondhand).toBe(true);
+    expect(resolved?.productUrl).toBe(
+      "https://www.depop.com/products/vintage-leather-moto-jacket",
+    );
+    expect(await resolveProductFromUrl("not a url")).toBeNull();
   });
 });

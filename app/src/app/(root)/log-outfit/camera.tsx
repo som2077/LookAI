@@ -1,7 +1,8 @@
 import { useOutfitAnalysisStore } from "@/features/ai-styling/model/outfit-analysis-store";
+import { CameraPermissionGate } from "@/shared/ui/CameraPermissionGate";
+import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import {
   IconBolt,
-  IconCameraSpark,
   IconPhoto,
   IconScan,
   IconShirt,
@@ -148,39 +149,18 @@ export default function CameraScreen() {
   if (!permission) {
     return (
       <View className="flex-1 bg-[#0c0c0c] items-center justify-center">
-        <ActivityIndicator color="#c9a84c" />
+        <InstagramLoader size={36} />
       </View>
     );
   }
 
   if (!permission.granted) {
     return (
-      <View className="flex-1 bg-black">
-        <StatusBar style="light" />
-        <SafeAreaView className="flex-1 items-center justify-center px-8">
-          <View className="h-20 w-20 rounded-full bg-[#FFFFFF] items-center justify-center mb-2">
-            <IconCameraSpark size={35} color="#000000" />
-          </View>
-          <Text className="text-white text-lg font-bold text-center mb-2">
-            Camera access needed
-          </Text>
-          <Text className="text-[#888] text-sm text-center mb-4 px-7">
-            We need camera access so AI can scan your clothes and give you
-            instant styling feedback.
-          </Text>
-          <Pressable
-            onPress={requestPermission}
-            className="bg-[#ffffff] rounded-xl px-6 py-3"
-          >
-            <Text className="text-[#1a1400] font-bold text-sm">
-              Grant permission
-            </Text>
-          </Pressable>
-          <Pressable onPress={handleBack} className="mt-4 py-2 ">
-            <Text className="text-[#ffffff] text-sm">Cancel</Text>
-          </Pressable>
-        </SafeAreaView>
-      </View>
+      <CameraPermissionGate
+        description="We need camera access so AI can scan your clothes and give you instant styling feedback."
+        onGrant={requestPermission}
+        onCancel={handleBack}
+      />
     );
   }
 

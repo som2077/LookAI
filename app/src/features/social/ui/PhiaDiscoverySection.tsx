@@ -2,7 +2,6 @@ import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { IconCamera, IconShoppingBagSearch } from "@tabler/icons-react-native";
 import trendingData from "../data/trending.json";
 import { useProfileStore } from "@/features/profile/model/phia-profile-store";
 import { ShouldIBuySheet, type ShoppingProduct } from "@/features/shopping";
@@ -45,14 +44,14 @@ export function PhiaDiscoverySection() {
 
   return (
     <View style={{ gap: 12 }}>
-      {/* Header + Quick Actions */}
+      {/* Header */}
       <View
         style={{
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
           gap: 12,
-          paddingHorizontal: 16,
+          paddingHorizontal: 20,
         }}
       >
         <View style={{ flex: 1 }}>
@@ -71,59 +70,8 @@ export function PhiaDiscoverySection() {
             numberOfLines={1}
             style={{ fontSize: 11.5, color: COLORS.textMuted, marginTop: 2 }}
           >
-            Powered by Phia Signal{clothingSize ? ` · Fit REC: ${clothingSize}` : ""}
+            Curated outfits{clothingSize ? ` · Fit REC: ${clothingSize}` : ""}
           </Text>
-        </View>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Thrift Scan"
-            onPress={() =>
-              router.push({
-                pathname: "/(root)/add-clothes/camera",
-                params: { initialMode: "thrift-shop" },
-              } as never)
-            }
-            style={({ pressed }) => ({
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 5,
-              backgroundColor: COLORS.accentVioletSoft,
-              borderWidth: 1,
-              borderColor: COLORS.borderActive,
-              borderRadius: 999,
-              paddingHorizontal: 11,
-              paddingVertical: 7,
-              opacity: pressed ? 0.82 : 1,
-            })}
-          >
-            <IconCamera size={14} color={COLORS.accentViolet} strokeWidth={2} />
-            <Text style={{ fontSize: 11.5, fontWeight: "700", color: COLORS.accentViolet }}>
-              Thrift
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Open Phia Shop and Deals"
-            onPress={() => router.push("/(root)/shopping" as never)}
-            style={({ pressed }) => ({
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 5,
-              backgroundColor: COLORS.bgElevated,
-              borderWidth: 1,
-              borderColor: COLORS.borderHairline,
-              borderRadius: 999,
-              paddingHorizontal: 11,
-              paddingVertical: 7,
-              opacity: pressed ? 0.82 : 1,
-            })}
-          >
-            <IconShoppingBagSearch size={14} color={COLORS.textPrimary} strokeWidth={2} />
-            <Text style={{ fontSize: 11.5, fontWeight: "700", color: COLORS.textPrimary }}>
-              Shop
-            </Text>
-          </Pressable>
         </View>
       </View>
 
@@ -131,7 +79,7 @@ export function PhiaDiscoverySection() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
+        contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
       >
         {CLOTHING_SIZES.map((sz) => {
           const isRec = clothingSize === sz;
@@ -195,7 +143,7 @@ export function PhiaDiscoverySection() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
+        contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
       >
         {outfits.map((outfit) => {
           const firstProduct = outfit.products?.[0];

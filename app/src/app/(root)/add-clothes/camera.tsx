@@ -1,4 +1,6 @@
 import { usePremiumLimits } from "@/features/payments/model/usePremiumLimits";
+import { CameraPermissionGate } from "@/shared/ui/CameraPermissionGate";
+import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import {
   buildPhiaQueryString,
   ShouldIBuySheet,
@@ -10,7 +12,6 @@ import {
 import BottomSheet from "@gorhom/bottom-sheet";
 import {
   IconBolt,
-  IconCamera,
   IconPhoto,
   IconPhotoScan,
   IconShirt,
@@ -428,75 +429,18 @@ export default function AddClothesCameraScreen() {
           justifyContent: "center",
         }}
       >
-        <ActivityIndicator color="#7C6AFF" />
+        <InstagramLoader size={36} />
       </View>
     );
   }
 
   if (!permission.granted) {
     return (
-      <View style={{ flex: 1, backgroundColor: "#0c0c0c" }}>
-        <StatusBar style="light" />
-        <SafeAreaView
-          style={{
-            flex: 1,
-            alignItems: "center",
-            justifyContent: "center",
-            paddingHorizontal: 32,
-          }}
-        >
-          <View
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: 32,
-              backgroundColor: "#7C6AFF22",
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: 20,
-            }}
-          >
-            <IconCamera size={32} color="#7C6AFF" />
-          </View>
-          <Text
-            style={{
-              color: "#FFFFFF",
-              fontSize: 18,
-              fontWeight: "700",
-              textAlign: "center",
-              marginBottom: 8,
-            }}
-          >
-            Camera access needed
-          </Text>
-          <Text
-            style={{
-              color: "#888",
-              fontSize: 13,
-              textAlign: "center",
-              marginBottom: 24,
-            }}
-          >
-            Look AI needs your camera to scan clothing items.
-          </Text>
-          <Pressable
-            onPress={requestPermission}
-            style={{
-              backgroundColor: "#7C6AFF",
-              borderRadius: 16,
-              paddingHorizontal: 24,
-              paddingVertical: 12,
-            }}
-          >
-            <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 14 }}>
-              Grant Permission
-            </Text>
-          </Pressable>
-          <Pressable onPress={handleBack} style={{ marginTop: 16, padding: 8 }}>
-            <Text style={{ color: "#888", fontSize: 13 }}>Cancel</Text>
-          </Pressable>
-        </SafeAreaView>
-      </View>
+      <CameraPermissionGate
+        description="Look AI needs your camera to scan clothing items."
+        onGrant={requestPermission}
+        onCancel={handleBack}
+      />
     );
   }
 

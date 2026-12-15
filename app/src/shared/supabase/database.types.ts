@@ -200,6 +200,7 @@ export interface Database {
           title: string;
           worn_time: string;
           item_count: number;
+          item_ids: string[] | null;
           score: number | null;
           description: string | null;
           occasion: string | null;
@@ -216,6 +217,7 @@ export interface Database {
           title: string;
           worn_time: string;
           item_count?: number;
+          item_ids?: string[] | null;
           score?: number | null;
           description?: string | null;
           occasion?: string | null;
@@ -232,6 +234,7 @@ export interface Database {
           title?: string;
           worn_time?: string;
           item_count?: number;
+          item_ids?: string[] | null;
           score?: number | null;
           description?: string | null;
           occasion?: string | null;

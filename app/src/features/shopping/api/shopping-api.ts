@@ -3,7 +3,11 @@ import { useProfileStore } from "@/features/profile/model/phia-profile-store";
 import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-store";
 import { getSupabaseGlobalUserId, supabase } from "@/shared/supabase/client";
 import * as Notifications from "expo-notifications";
-import { getPhiaCatalogProducts } from "../lib/phia-search";
+import {
+  getPhiaCatalogProducts,
+  inferCategoryFromTitle,
+  parseProductUrlMetadata,
+} from "../lib/phia-search";
 import { useShoppingStore } from "../model/shopping-store";
 import {
   shouldIBuyVerdictSchema,
@@ -134,6 +138,66 @@ export async function searchShoppingProducts(
   return {
     items: filterAndSortProducts(combined, filters),
     phiaSearchUrl,
+  };
+}
+
+/**
+ * Resolves any pasted shopping URL into a normalized ShoppingProduct, enriching
+ * it with live OpenGraph/price metadata from the `shopping-search` edge function
+ * when available and falling back to deterministic URL slug parsing offline.
+ */
+export async function resolveProductFromUrl(
+  rawUrl: string,
+): Promise<ShoppingProduct | null> {
+  const parsedMeta = parseProductUrlMetadata(rawUrl);
+  if (!parsedMeta) return null;
+
+  let resolved: Partial<ShoppingProduct> | null = null;
+  try {
+    const { data, error } = await supabase.functions.invoke("shopping-search", {
+      body: {
+        productUrl: parsedMeta.productUrl,
+        query: `${parsedMeta.brand} ${parsedMeta.title}`.trim(),
+      },
+    });
+    if (!error && data && typeof data.resolvedProduct === "object" && data.resolvedProduct) {
+      resolved = data.resolvedProduct as Partial<ShoppingProduct>;
+    }
+  } catch {
+    // Non-fatal: local URL slug metadata remains immediately usable
+  }
+
+  const name =
+    typeof resolved?.name === "string" && resolved.name.trim().length > 0
+      ? resolved.name.trim()
+      : parsedMeta.title;
+  const brand =
+    typeof resolved?.brand === "string" && resolved.brand.trim().length > 0
+      ? resolved.brand.trim()
+      : parsedMeta.brand;
+  const sourceDisplayName =
+    typeof resolved?.sourceDisplayName === "string" && resolved.sourceDisplayName.trim().length > 0
+      ? resolved.sourceDisplayName.trim()
+      : parsedMeta.sourceDisplayName;
+
+  return {
+    id: `url-${Date.now()}`,
+    name,
+    brand,
+    priceUsd: typeof resolved?.priceUsd === "number" ? resolved.priceUsd : null,
+    originalPriceUsd:
+      typeof resolved?.originalPriceUsd === "number" ? resolved.originalPriceUsd : null,
+    imageUrl: typeof resolved?.imageUrl === "string" ? resolved.imageUrl : null,
+    productUrl: parsedMeta.productUrl,
+    sourceDisplayName,
+    isSecondhand: Boolean(resolved?.isSecondhand ?? parsedMeta.isSecondhand),
+    onSale: Boolean(resolved?.onSale),
+    isBestDeal: false,
+    color: null,
+    sizeDisplayName: null,
+    category: inferCategoryFromTitle(name),
+    gender: null,
+    isAuthenticated: null,
   };
 }
 

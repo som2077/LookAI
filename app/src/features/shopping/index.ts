@@ -24,6 +24,7 @@ export {
   parseScrapedPagePayload,
   recordShopRewardToSupabase,
   redeemRewardInSupabase,
+  resolveProductFromUrl,
   searchShoppingProducts,
   syncCollectionToSupabase,
   syncSavedProductToSupabase,
@@ -57,5 +58,6 @@ export {
 } from "./model/thrift-schema";
 export { useThriftIdentification } from "./model/useThriftIdentification";
 export { ReceiptImportModal } from "./ui/ReceiptImportModal";
+export { SavedWishlistSheet } from "./ui/SavedWishlistSheet";
 export { ShouldIBuySheet } from "./ui/ShouldIBuySheet";
 export { ThriftResultsSheet } from "./ui/ThriftResultsSheet";

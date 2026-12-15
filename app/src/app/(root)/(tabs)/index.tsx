@@ -69,7 +69,7 @@ export default function HomeScreen() {
             {/* Header & calendar — parallax: stays in place, content scrolls over */}
             <Animated.View
               style={{
-                paddingHorizontal: 28,
+                paddingHorizontal: H_PADDING,
                 transform: [{ translateY: headerTranslateY }],
                 opacity: headerOpacity,
                 zIndex: 0,
@@ -118,6 +118,7 @@ export default function HomeScreen() {
                 <CalendarPlanBanner
                   title="Upcoming event"
                   plan={plannedOutfit as any}
+                  onEdit={() => router.push("/(root)/calendar" as never)}
                   onRemove={() => setPlannedOutfit(null)}
                 />
               )}

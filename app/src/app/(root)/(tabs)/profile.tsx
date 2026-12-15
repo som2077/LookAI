@@ -5,7 +5,6 @@ import { AddOptionsBottomSheet } from "@/features/profile/ui/AddOptionsBottomShe
 import { HeroCardCollage } from "@/features/profile/ui/HeroCardCollage";
 import { Text } from "@/features/profile/ui/SectionPrimitives";
 import { useCommunityPosts } from "@/features/social/api/useCommunityPosts";
-import { useSavedStore } from "@/features/wardrobe/model/saved-store";
 import {
   subscribeToWardrobeRealtime,
   useUserWardrobeStore,
@@ -19,8 +18,10 @@ import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
 import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
+import { useUIStore } from "@/shared/ui/ui-store";
 import { useScrollToHideTabBar } from "@/shared/ui/useScrollToHideTabBar";
 import { useAuth, useUser } from "@/shared/auth";
+import { useIsFocused } from "@react-navigation/native";
 import {
   IconActivity,
   IconArrowLeft,
@@ -29,7 +30,6 @@ import {
   IconCalendar,
   IconChevronRight,
   IconDiamond,
-  IconDots,
   IconEye,
   IconFileText,
   IconHeartFilled,
@@ -37,6 +37,7 @@ import {
   IconHistory,
   IconLogout,
   IconMail,
+  IconMenu2,
   IconMessage,
   IconPlus,
   IconReceipt,
@@ -353,7 +354,6 @@ const ProfileHeroHeader = ({
   displayUsername,
   displayAvatar,
   displayInitial,
-  showcaseImages,
   styleTags,
   styleBio,
   itemsCount,
@@ -366,7 +366,6 @@ const ProfileHeroHeader = ({
   displayUsername: string;
   displayAvatar?: string;
   displayInitial: string;
-  showcaseImages: string[];
   styleTags: string[];
   styleBio: string;
   itemsCount: number;
@@ -407,11 +406,10 @@ const ProfileHeroHeader = ({
 
   return (
     <View style={{ alignItems: "center", paddingTop: 6, paddingBottom: 0 }}>
-      {/* 5-Card Draggable Fanned Stack */}
+      {/* Single Profile Photo Card */}
       <HeroCardCollage
         displayAvatar={displayAvatar}
         displayInitial={displayInitial}
-        showcaseImages={showcaseImages}
         onEditProfile={onEditProfile}
       />
 
@@ -1040,7 +1038,8 @@ const settingsStyles = StyleSheet.create({
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
-  const { onScroll } = useScrollToHideTabBar();
+  const isFocused = useIsFocused();
+  const setTabBarVisible = useUIStore((state) => state.setTabBarVisible);
   const { signOut } = useAuth();
   const { user } = useUser();
   const router = useRouter();
@@ -1054,13 +1053,26 @@ export default function ProfileScreen() {
     }
   }, [params.tab]);
 
+  useEffect(() => {
+    setTabBarVisible(!(isFocused && activeTab === "settings"));
+  }, [isFocused, activeTab, setTabBarVisible]);
+
+  useEffect(() => {
+    return () => {
+      setTabBarVisible(true);
+    };
+  }, [setTabBarVisible]);
+
+  const { onScroll: hideTabBarOnScroll } = useScrollToHideTabBar({
+    enabled: activeTab === "wardrobe",
+  });
+
   const { supabase } = useSupabase();
   const { isPro } = useRevenueCat();
   const { data: userProfile } = useUserProfile();
   const userItems = useUserWardrobeStore((s) => s.items);
   const syncWithDatabase = useUserWardrobeStore((s) => s.syncWithDatabase);
   const isSyncing = useUserWardrobeStore((s) => s.isSyncing);
-  const savedOutfits = useSavedStore((s) => s.outfits);
   const { posts } = useCommunityPosts();
   const { deleteAccount, isDeleting: isDeletingAccount } = useDeleteAccount();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -1175,7 +1187,7 @@ export default function ProfileScreen() {
     user?.username ||
     user?.email?.split("@")[0] ||
     "lookai";
-  const displayAvatar = userProfile?.avatar_url || user?.imageUrl;
+  const displayAvatar = user?.imageUrl || userProfile?.avatar_url;
   const displayInitial = displayName.charAt(0).toUpperCase();
 
   const styleTags = useMemo(() => {
@@ -1196,41 +1208,6 @@ export default function ProfileScreen() {
     }
     return "Curating daily looks & wardrobe pieces with Look AI";
   }, [userProfile?.style_preferences]);
-
-  const showcaseImages = useMemo(() => {
-    const candidates: string[] = [];
-    const seen = new Set<string>(displayAvatar ? [displayAvatar] : []);
-
-    for (const item of userItems) {
-      if (item.imageUrl && !seen.has(item.imageUrl)) {
-        seen.add(item.imageUrl);
-        candidates.push(item.imageUrl);
-      }
-      if (candidates.length >= 4) break;
-    }
-
-    if (candidates.length < 4) {
-      for (const outfit of savedOutfits) {
-        if (outfit.image && !seen.has(outfit.image)) {
-          seen.add(outfit.image);
-          candidates.push(outfit.image);
-        }
-        if (candidates.length >= 4) break;
-      }
-    }
-
-    if (candidates.length < 4 && user?.id) {
-      for (const post of posts) {
-        if (post.user_id === user.id && post.image_url && !seen.has(post.image_url)) {
-          seen.add(post.image_url);
-          candidates.push(post.image_url);
-        }
-        if (candidates.length >= 4) break;
-      }
-    }
-
-    return candidates;
-  }, [displayAvatar, posts, savedOutfits, user?.id, userItems]);
 
   const postsCount = useMemo(
     () => (user?.id ? posts.filter((p) => p.user_id === user.id).length : 0),
@@ -1346,7 +1323,6 @@ export default function ProfileScreen() {
       displayUsername={displayUsername}
       displayAvatar={displayAvatar}
       displayInitial={displayInitial}
-      showcaseImages={showcaseImages}
       styleTags={styleTags}
       styleBio={styleBio}
       itemsCount={userItems.length}
@@ -1406,7 +1382,7 @@ export default function ProfileScreen() {
                     justifyContent: "center",
                   }}
                 >
-                  <IconDots size={18} color="#FFFFFF" strokeWidth={2} />
+                  <IconMenu2 size={18} color="#FFFFFF" strokeWidth={2} />
                 </Pressable>
               </View>
 
@@ -1416,7 +1392,7 @@ export default function ProfileScreen() {
                 numColumns={GRID_COLUMNS}
                 ListHeaderComponent={heroHeader}
                 renderItem={renderGridItem}
-                onScroll={onScroll}
+                onScroll={hideTabBarOnScroll}
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
                 columnWrapperStyle={{
@@ -1508,12 +1484,10 @@ export default function ProfileScreen() {
             <View style={{ flex: 1 }}>
               <ScrollView
                 showsVerticalScrollIndicator={false}
-                onScroll={onScroll}
-                scrollEventThrottle={16}
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={{
                   paddingTop: settingsHeaderHeight + 4,
-                  paddingBottom: 100,
+                  paddingBottom: 32,
                 }}
               >
                 <ProfileScreenUI

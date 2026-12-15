@@ -7,7 +7,6 @@ import {
 } from "@tabler/icons-react-native";
 import { Image } from "expo-image";
 import { BlurView } from "expo-blur";
-import { LinearGradient } from "expo-linear-gradient";
 import React, { useCallback, useEffect, useState } from "react";
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
@@ -139,16 +138,18 @@ export function AddActionMenu({
               const IconComponent = card.icon;
 
               let chipText = card.chipText;
-              let chipBgColor = "rgba(124, 106, 255, 0.20)";
-              let chipTextColor = "#C4B5FD";
+              let chipBgColor = "rgba(109, 40, 217, 0.12)";
+              let chipTextColor = "#6D28D9";
+              let chipBorderColor = "rgba(109, 40, 217, 0.16)";
 
               if (card.id === "ai-outfit") {
                 if (isPro) {
                   chipText = "Unlimited";
                 } else {
                   chipText = "PRO";
-                  chipBgColor = "rgba(245, 158, 11, 0.20)";
-                  chipTextColor = "#FBBF24";
+                  chipBgColor = "rgba(217, 119, 6, 0.14)";
+                  chipTextColor = "#B45309";
+                  chipBorderColor = "rgba(180, 83, 9, 0.18)";
                 }
               }
 
@@ -157,31 +158,14 @@ export function AddActionMenu({
                   key={card.id}
                   onPress={() => handleCardPress(card.route)}
                   style={({ pressed }) => ({
-                    borderColor: "rgba(255, 255, 255, 0.18)",
+                    borderColor: "rgba(15, 20, 25, 0.08)",
                     borderWidth: 1,
-                    backgroundColor: "rgba(28, 30, 36, 0.48)",
+                    backgroundColor: "#FFFFFF",
                     transform: [{ scale: pressed ? 0.97 : 1 }],
-                    opacity: pressed ? 0.9 : 1,
+                    opacity: pressed ? 0.92 : 1,
                   })}
                   className="w-[48%] h-[240px] rounded-[34px] mb-4 overflow-hidden"
                 >
-                  <BlurView
-                    intensity={Platform.OS === "ios" ? 55 : 24}
-                    tint="dark"
-                    blurReductionFactor={Platform.OS === "android" ? 2 : 1}
-                    experimentalBlurMethod="dimezisBlurView"
-                    style={StyleSheet.absoluteFill}
-                  />
-                  <LinearGradient
-                    colors={[
-                      "rgba(255, 255, 255, 0.12)",
-                      "rgba(255, 255, 255, 0.02)",
-                    ]}
-                    start={{ x: 0.5, y: 0 }}
-                    end={{ x: 0.5, y: 1 }}
-                    pointerEvents="none"
-                    style={StyleSheet.absoluteFill}
-                  />
                   <View className="flex-1 pt-3 pb-5 px-3 items-center">
                     {!!chipText && (
                       <View
@@ -189,7 +173,7 @@ export function AddActionMenu({
                         style={{
                           backgroundColor: chipBgColor,
                           borderWidth: 1,
-                          borderColor: "rgba(255, 255, 255, 0.10)",
+                          borderColor: chipBorderColor,
                         }}
                       >
                         <Text
@@ -238,10 +222,10 @@ export function AddActionMenu({
                     </View>
 
                     <View>
-                      <Text className="text-[#E7E9EA] text-xl font-semibold text-center mb-1 mt-2">
+                      <Text className="text-[#0F1419] text-xl font-semibold text-center mb-1 mt-2">
                         {card.title}
                       </Text>
-                      <Text className="text-[#71767B] text-sm text-center">
+                      <Text className="text-[#536471] text-sm text-center">
                         {card.subtitle}
                       </Text>
                     </View>

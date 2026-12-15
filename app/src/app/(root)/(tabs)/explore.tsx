@@ -5,6 +5,7 @@ import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
 import { GlassBottomSheet } from "@/shared/ui/GlassBottomSheet";
 import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
+import { useScrollToHideTabBar } from "@/shared/ui/useScrollToHideTabBar";
 import { FlashList } from "@shopify/flash-list";
 import {
   IconArrowNarrowUp,
@@ -607,7 +608,9 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
               onRequestClose={() => setShowFullImage(false)}
             >
               <Suspense
-                fallback={<View style={{ flex: 1, backgroundColor: "#000000" }} />}
+                fallback={
+                  <View style={{ flex: 1, backgroundColor: "#000000" }} />
+                }
               >
                 <LazyImageViewer
                   imageUrls={[{ url: post.image_url }]}
@@ -812,6 +815,7 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
 
 function FeedTab() {
   const router = useRouter();
+  const { onScroll: hideTabBarOnScroll } = useScrollToHideTabBar();
   const {
     posts,
     loading,
@@ -1040,6 +1044,8 @@ function FeedTab() {
             ref={scrollViewRef}
             data={sortedPosts}
             keyExtractor={(item: any) => item.id}
+            onScroll={hideTabBarOnScroll}
+            scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
             refreshControl={
               <RefreshControl

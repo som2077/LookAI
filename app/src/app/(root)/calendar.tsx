@@ -1,72 +1,49 @@
-import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
-import { useSupabase } from "@/shared/supabase/use-supabase";
-import { useAuth } from "@/shared/auth";
-// import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
-import { useCalendarPlanStore } from "@/features/calendar/model/calendar-plan-store";
-import { getFakeCalendarLoggedOutfits } from "@/shared/data/fake-data";
 import {
-  OCCASIONS,
-  Occasion,
-  getOccasionIcon,
-} from "@/shared/constants/occasions";
-import { CalendarPlanBanner } from "@/shared/ui/CalendarPlanBanner";
-import { GlassBottomSheet } from "@/shared/ui/GlassBottomSheet";
-import { useFocusEffect } from "@react-navigation/native";
-import { ResizeMode, Video } from "expo-av";
-import { Image as ExpoImage } from "expo-image";
+  type CalendarOutfitEntry,
+  useCalendarPlanStore,
+} from "@/features/calendar/model/calendar-plan-store";
+import {
+  type SlotSelectionMap,
+  buildSlotMapFromItemIds,
+  resolveEntryWardrobeItems,
+} from "@/features/calendar/model/outfit-slots";
+import { EditorialDayLookCard } from "@/features/calendar/ui/EditorialDayLookCard";
+import {
+  SlotOutfitBuilderSheet,
+  type SlotOutfitBuilderResult,
+} from "@/features/calendar/ui/SlotOutfitBuilderSheet";
+import { VisualOutfitCalendarGrid } from "@/features/calendar/ui/VisualOutfitCalendarGrid";
+import { useLogWears } from "@/features/wardrobe/api/useLogWears";
+import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-store";
+import { useWeatherStore } from "@/features/weather/model/weather-store";
+import { useAuth } from "@/shared/auth";
+import type { Occasion } from "@/shared/constants/occasions";
+import { useSupabase } from "@/shared/supabase/use-supabase";
+import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
+import { COLORS } from "@/shared/theme/tokens";
+import { InstagramLoader } from "@/shared/ui/InstagramLoader";
+import { showToast } from "@/shared/ui/toast-store";
+import { toLocalDateString } from "@/shared/utils/date";
+import {
+  IconCalendarPlus,
+  IconCamera,
+  IconChevronLeft,
+  IconPlus,
+} from "@tabler/icons-react-native";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Animated,
-  Dimensions,
-  InteractionManager,
-  Modal,
+  Alert,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
-import { Calendar as RNCalendar } from "react-native-calendars";
-import DatePicker from "react-native-date-picker";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-import {
-  IconBell,
-  IconCalendarPlus,
-  IconChevronDown,
-  IconChevronLeft,
-  IconChevronRight,
-  IconClock,
-  IconInfoCircle,
-  IconPlus,
-  IconTag,
-  IconX,
-} from "@tabler/icons-react-native";
-
-// ——————————————————————————————————————————————————————————————————————————————————————————————————
-
-interface LoggedOutfit {
-  title: string;
-  wornTime: string;
-  itemsWorn: any[];
-  itemCount: number;
-  score: number;
-  description: string;
-  weather?: { condition: string; temp: number };
-  imageUri: string;
-  isPlanned: boolean;
-  occasion?: string;
-}
 
 const MONTH_NAMES = [
   "January",
@@ -81,1278 +58,847 @@ const MONTH_NAMES = [
   "October",
   "November",
   "December",
-];
-const DAY_LABELS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const isSameDay = (d1: Date, d2: Date) =>
-  d1.getFullYear() === d2.getFullYear() &&
-  d1.getMonth() === d2.getMonth() &&
-  d1.getDate() === d2.getDate();
+] as const;
 
-// Reusable Bottom Sheet
-function BottomSheet({
-  visible,
-  onClose,
-  children,
-}: {
-  visible: boolean;
-  onClose: () => void;
-  children: React.ReactNode;
-  backgroundColor?: string;
-}) {
-  return (
-    <GlassBottomSheet
-      visible={visible}
-      onClose={onClose}
-      showCloseButton={false}
-      keyboardAvoiding
-    >
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        {children}
-      </ScrollView>
-    </GlassBottomSheet>
-  );
-}
+const SHORT_MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+const SHORT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+
+const parseLocalDateKey = (dateKey: string): Date => {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  if (!y || !m || !d) return new Date();
+  return new Date(y, m - 1, d);
+};
+
+const formatReadableDate = (dateKey: string): string => {
+  const date = parseLocalDateKey(dateKey);
+  const todayKey = toLocalDateString(new Date());
+  const prefix = dateKey === todayKey ? "Today" : SHORT_DAYS[date.getDay()];
+  return `${prefix}, ${date.getDate()} ${SHORT_MONTHS[date.getMonth()]}`;
+};
 
 export default function CalendarScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams();
-  const today = new Date();
-  const [viewYear, setViewYear] = useState(today.getFullYear());
-  const [viewMonth, setViewMonth] = useState(today.getMonth());
-  const [selected, setSelected] = useState<Date>(today);
+  const params = useLocalSearchParams<{ selectedImages?: string }>();
+  const { supabase } = useSupabase();
+  const { userId } = useAuth();
+  const { logWears } = useLogWears();
 
-  useFocusEffect(
-    useCallback(() => {
-      const t = new Date();
-      setSelected(t);
-      setViewYear(t.getFullYear());
-      setViewMonth(t.getMonth());
-      const timer = setTimeout(() => {
-        const index = t.getDate() - 1 + 5; // +5 for buffer days
-        if (dateStripRef.current) {
-          dateStripRef.current.scrollToOffset({
-            offset: index * 80,
-            animated: false,
-          });
-        }
-      }, 50);
-      return () => clearTimeout(timer);
-    }, []),
+  const selectedDateKey = useCalendarPlanStore((s) => s.selectedDateKey);
+  const setSelectedDateKey = useCalendarPlanStore((s) => s.setSelectedDateKey);
+  const entriesByDate = useCalendarPlanStore((s) => s.entriesByDate);
+  const isLoadingMonth = useCalendarPlanStore((s) => s.isLoadingMonth);
+  const isSavingEntry = useCalendarPlanStore((s) => s.isSavingEntry);
+  const loadMonthEntries = useCalendarPlanStore((s) => s.loadMonthEntries);
+  const seedFakeCalendarIfEmpty = useCalendarPlanStore(
+    (s) => s.seedFakeCalendarIfEmpty,
   );
+  const upsertPlannedEntry = useCalendarPlanStore((s) => s.upsertPlannedEntry);
+  const deleteEntry = useCalendarPlanStore((s) => s.deleteEntry);
+  const markAsWorn = useCalendarPlanStore((s) => s.markAsWorn);
 
-  const [isCalendarModalVisible, setIsCalendarModalVisible] = useState(false);
-  const { setPlannedOutfit } = useCalendarPlanStore();
-  const [selectedImages, setSelectedImages] = useState<string[]>([]);
-  const [isAddOutfitModalVisible, setIsAddOutfitModalVisible] = useState(false);
-  const [isTimePickerModalVisible, setIsTimePickerModalVisible] =
-    useState(false);
-  const [isOccasionModalVisible, setIsOccasionModalVisible] = useState(false);
-  const [selectedOccasions, setSelectedOccasions] = useState<Occasion[]>([
-    "Casual",
-  ]);
+  const wardrobeItems = useUserWardrobeStore((s) => s.items);
+  const syncWithDatabase = useUserWardrobeStore((s) => s.syncWithDatabase);
+  const weatherData = useWeatherStore((s) => s.data);
 
-  const [editingPlanIndex, setEditingPlanIndex] = useState<number | null>(null);
+  const initialDate = useMemo(
+    () => parseLocalDateKey(selectedDateKey),
+    [selectedDateKey],
+  );
+  const [viewYear, setViewYear] = useState(initialDate.getFullYear());
+  const [viewMonth, setViewMonth] = useState(initialDate.getMonth());
+  const [viewMode, setViewMode] = useState<"month" | "week">("month");
 
-  const openAddPlanModal = () => {
-    setEditingPlanIndex(null);
-    setSelectedImages([]);
-    setCaption("");
-    setSelectedOccasions(["Casual"]);
-    setSelectedTime(new Date());
-    setIsAddOutfitModalVisible(true);
-  };
+  // Builder sheet draft state
+  const [isBuilderVisible, setIsBuilderVisible] = useState(false);
+  const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
+  const [draftSlotMap, setDraftSlotMap] = useState<SlotSelectionMap>({});
+  const [draftExtraImages, setDraftExtraImages] = useState<string[]>([]);
+  const [draftCaption, setDraftCaption] = useState("");
+  const [draftOccasions, setDraftOccasions] = useState<Occasion[]>(["Casual"]);
+  const [draftTime, setDraftTime] = useState(new Date());
+  const [draftIsPlanned, setDraftIsPlanned] = useState(true);
 
-  const openEditPlanModal = (index: number, log: any) => {
-    setEditingPlanIndex(index);
-    if (log.itemsWorn && log.itemsWorn.length > 0) {
-      setSelectedImages(log.itemsWorn.map((i: any) => i.image_url));
-    } else if (log.imageUri) {
-      setSelectedImages([log.imageUri]);
-    } else {
-      setSelectedImages([]);
-    }
-    setCaption(log.title || log.description || "");
-    setSelectedOccasions(log.occasion ? log.occasion.split(", ") : ["Casual"]);
-    if (log.wornTime) {
-      setSelectedTime(new Date(log.wornTime)); // Since it's stored as an ISO string
-    } else {
-      setSelectedTime(new Date());
-    }
-    setIsAddOutfitModalVisible(true);
-  };
+  const todayKey = useMemo(() => toLocalDateString(new Date()), []);
 
   useEffect(() => {
-    if (params.selectedImages) {
-      try {
-        const images = JSON.parse(params.selectedImages as string);
-        if (images && images.length > 0) {
-          setSelectedImages(images);
-          setIsAddOutfitModalVisible(true);
-        }
-      } catch (e) {
-        console.error("Failed to parse selectedImages", e);
+    if (!supabase || !userId) {
+      seedFakeCalendarIfEmpty();
+      return;
+    }
+    void loadMonthEntries(supabase, userId, viewYear, viewMonth);
+  }, [
+    loadMonthEntries,
+    seedFakeCalendarIfEmpty,
+    supabase,
+    userId,
+    viewYear,
+    viewMonth,
+  ]);
+
+  useEffect(() => {
+    if (userId && wardrobeItems.length === 0) {
+      void syncWithDatabase(userId);
+    }
+  }, [syncWithDatabase, userId, wardrobeItems.length]);
+
+  useEffect(() => {
+    if (!params.selectedImages) return;
+    try {
+      const imgs = JSON.parse(params.selectedImages);
+      if (Array.isArray(imgs) && imgs.length > 0) {
+        setEditingEntryId(null);
+        setDraftSlotMap({});
+        setDraftExtraImages(imgs.slice(0, 3));
+        setDraftCaption("");
+        setDraftOccasions(["Casual"]);
+        setDraftTime(new Date());
+        setDraftIsPlanned(true);
+        setIsBuilderVisible(true);
       }
+    } catch (e) {
+      console.error("Failed to parse selectedImages", e);
     }
   }, [params.selectedImages]);
 
-  const [selectedTime, setSelectedTime] = useState(new Date());
-  const [isNotificationEnabled, setIsNotificationEnabled] = useState(false);
-  const [caption, setCaption] = useState("");
-  const dateStripRef = useRef<any>(null); // Type as any or ScrollView to fix TS error
-  const dateStripScrollX = useRef(new Animated.Value(0)).current;
+  const handleSelectDateKey = useCallback(
+    (dateKey: string) => {
+      setSelectedDateKey(dateKey);
+      const parsed = parseLocalDateKey(dateKey);
+      setViewYear(parsed.getFullYear());
+      setViewMonth(parsed.getMonth());
+    },
+    [setSelectedDateKey],
+  );
 
-  const { supabase } = useSupabase();
-  const { userId } = useAuth();
-  const [loggedOutfitsData, setLoggedOutfitsData] = useState<
-    Record<string, LoggedOutfit[]>
-  >({});
-  const [, setIsLoadingOutfits] = useState(false);
+  const jumpToToday = useCallback(() => {
+    const now = new Date();
+    setSelectedDateKey(toLocalDateString(now));
+    setViewYear(now.getFullYear());
+    setViewMonth(now.getMonth());
+  }, [setSelectedDateKey]);
 
-  useEffect(() => {
-    let isMounted = true;
-    const fetchOutfits = async () => {
-      setIsLoadingOutfits(true);
-      try {
-        const startDate = new Date(viewYear, viewMonth, 1).toISOString();
-        const endDate = new Date(viewYear, viewMonth + 1, 0).toISOString();
+  const shiftMonth = useCallback(
+    (deltaMonths: number) => {
+      const next = new Date(viewYear, viewMonth + deltaMonths, 1);
+      setViewYear(next.getFullYear());
+      setViewMonth(next.getMonth());
+    },
+    [viewMonth, viewYear],
+  );
 
-        // Explicit columns — saves ~70% of row bytes vs select("*")
-        // (the table has jsonb blobs like raw_ai_data we never read here).
-        const { data, error } = await supabase
-          .from("logged_outfits")
-          .select(
-            "date, title, worn_time, item_count, score, description, weather_condition, weather_temp, image_url, is_planned, occasion",
-          )
-          .eq("user_id", userId)
-          .gte("date", startDate)
-          .lte("date", endDate)
-          .limit(500); // bound the read — a heavy year can exceed one page
+  const shiftWeek = useCallback(
+    (deltaDays: number) => {
+      const next = parseLocalDateKey(selectedDateKey);
+      next.setDate(next.getDate() + deltaDays);
+      handleSelectDateKey(toLocalDateString(next));
+    },
+    [handleSelectDateKey, selectedDateKey],
+  );
 
-        if (error) throw error;
-
-        if (isMounted && data && data.length > 0) {
-          const formatted: Record<string, LoggedOutfit[]> = {};
-          data.forEach((row: any) => {
-            const dateStr = new Date(row.date).toDateString();
-            if (!formatted[dateStr]) formatted[dateStr] = [];
-            formatted[dateStr].push({
-              title: row.title,
-              wornTime: row.worn_time,
-              itemsWorn: row.items_worn,
-              itemCount: row.item_count,
-              score: row.score,
-              description: row.description,
-              weather: row.weather_condition
-                ? { condition: row.weather_condition, temp: row.weather_temp }
-                : undefined,
-              imageUri: row.image_url,
-              isPlanned: row.is_planned,
-              occasion: row.occasion,
-            });
-          });
-          setLoggedOutfitsData(formatted);
-        } else if (isMounted) {
-          setLoggedOutfitsData(getFakeCalendarLoggedOutfits(viewYear, viewMonth));
-        }
-      } catch (err) {
-        console.error("Error fetching outfits:", err);
-        if (isMounted) {
-          setLoggedOutfitsData(getFakeCalendarLoggedOutfits(viewYear, viewMonth));
-        }
-      } finally {
-        if (isMounted) setIsLoadingOutfits(false);
+  const openAddPlanModal = useCallback(
+    (dateKeyOverride?: string) => {
+      if (dateKeyOverride) {
+        handleSelectDateKey(dateKeyOverride);
       }
-    };
+      setEditingEntryId(null);
+      setDraftSlotMap({});
+      setDraftExtraImages([]);
+      setDraftCaption("");
+      setDraftOccasions(["Casual"]);
+      setDraftTime(new Date());
+      setDraftIsPlanned(true);
+      setIsBuilderVisible(true);
+    },
+    [handleSelectDateKey],
+  );
 
-    if (supabase && userId) {
-      InteractionManager.runAfterInteractions(() => {
-        fetchOutfits();
-      });
-    } else {
-      setLoggedOutfitsData(getFakeCalendarLoggedOutfits(viewYear, viewMonth));
+  const openEditPlanModal = useCallback(
+    (entry: CalendarOutfitEntry) => {
+      const linkedSlotMap = buildSlotMapFromItemIds(
+        entry.itemIds,
+        wardrobeItems,
+      );
+      const linkedUrls = new Set(
+        resolveEntryWardrobeItems(entry, wardrobeItems)
+          .map((item) => item.imageUrl || item.originalImageUrl)
+          .filter(Boolean) as string[],
+      );
+      const nonSlotImages = (
+        entry.images.length > 0
+          ? entry.images
+          : entry.imageUri
+            ? [entry.imageUri]
+            : []
+      ).filter((uri) => !linkedUrls.has(uri));
+
+      const parsedOccasions = entry.occasion
+        ? (entry.occasion
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean) as Occasion[])
+        : (["Casual"] as Occasion[]);
+
+      setEditingEntryId(entry.id);
+      setDraftSlotMap(linkedSlotMap);
+      setDraftExtraImages(nonSlotImages.slice(0, 3));
+      setDraftCaption(entry.description || entry.title || "");
+      setDraftOccasions(
+        parsedOccasions.length > 0 ? parsedOccasions : ["Casual"],
+      );
+      setDraftTime(entry.wornTime ? new Date(entry.wornTime) : new Date());
+      setDraftIsPlanned(entry.isPlanned);
+      setIsBuilderVisible(true);
+    },
+    [wardrobeItems],
+  );
+
+  const handlePickGalleryPhotos = useCallback(async (): Promise<string[]> => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsMultipleSelection: true,
+      selectionLimit: 3,
+    });
+    if (!result.canceled && result.assets.length > 0) {
+      return result.assets.map((asset) => asset.uri);
     }
-    return () => {
-      isMounted = false;
-    };
-  }, [viewYear, viewMonth, supabase]);
-
-  const days = useMemo(() => {
-    const year = viewYear;
-    const month = viewMonth;
-    const days = [];
-
-    // Add 5 buffer days from previous month to fill empty space
-    for (let i = 5; i > 0; i--) {
-      days.push(new Date(year, month, 1 - i));
-    }
-
-    const lastDay = new Date(year, month + 1, 0);
-    for (let d = 1; d <= lastDay.getDate(); d++) {
-      days.push(new Date(year, month, d));
-    }
-
-    // Add 5 buffer days from next month
-    for (let i = 1; i <= 5; i++) {
-      days.push(new Date(year, month + 1, i));
-    }
-
-    return days;
-  }, [viewYear, viewMonth]);
-
-  const handleDaySelect = useCallback((date: Date) => {
-    setSelected(date);
-    setViewYear(date.getFullYear());
-    setViewMonth(date.getMonth());
+    return [];
   }, []);
 
-  const combinedOutfitsData = loggedOutfitsData;
+  const handleSaveLook = useCallback(
+    async (result: SlotOutfitBuilderResult) => {
+      const weatherSnapshot =
+        selectedDateKey === todayKey && weatherData
+          ? {
+              condition: weatherData.condition,
+              temp: String(Math.round(weatherData.temperatureCelsius)),
+            }
+          : undefined;
+
+      try {
+        await upsertPlannedEntry(
+          supabase,
+          userId,
+          selectedDateKey,
+          {
+            ...result,
+            weather: weatherSnapshot,
+          },
+          editingEntryId ?? undefined,
+        );
+
+        // Auto-update wear counts if logged directly as already worn (skip non-UUID fake items)
+        const trackableItemIds = result.itemIds.filter(
+          (id) => !id.startsWith("fake-"),
+        );
+        if (
+          !result.isPlanned &&
+          trackableItemIds.length > 0 &&
+          !editingEntryId
+        ) {
+          await logWears(trackableItemIds, parseLocalDateKey(selectedDateKey));
+        }
+
+        mixpanelAnalytics.captureEvent("outfit_plan_created", {
+          occasion: result.occasion,
+        });
+
+        setIsBuilderVisible(false);
+        setEditingEntryId(null);
+        showToast(
+          "success",
+          editingEntryId
+            ? "Look updated"
+            : result.isPlanned
+              ? "Outfit planned on calendar"
+              : "Look logged & wears updated",
+        );
+      } catch (err: any) {
+        Alert.alert("Could not save look", err?.message || "Please try again.");
+      }
+    },
+    [
+      editingEntryId,
+      logWears,
+      selectedDateKey,
+      supabase,
+      todayKey,
+      upsertPlannedEntry,
+      userId,
+      weatherData,
+    ],
+  );
+
+  const handleMarkAsWorn = useCallback(
+    async (entry: CalendarOutfitEntry) => {
+      try {
+        const updated = await markAsWorn(
+          supabase,
+          userId,
+          selectedDateKey,
+          entry.id,
+        );
+        const trackableItemIds = (updated?.itemIds ?? []).filter(
+          (id) => !id.startsWith("fake-"),
+        );
+        if (trackableItemIds.length > 0) {
+          await logWears(trackableItemIds, parseLocalDateKey(selectedDateKey));
+        }
+        showToast(
+          "success",
+          updated && updated.itemIds.length > 0
+            ? `Marked worn · ${updated.itemIds.length} piece wear count updated`
+            : "Marked as worn",
+        );
+      } catch (err: any) {
+        Alert.alert(
+          "Could not update look",
+          err?.message || "Please try again.",
+        );
+      }
+    },
+    [logWears, markAsWorn, selectedDateKey, supabase, userId],
+  );
+
+  const handleDeleteEntry = useCallback(
+    (entry: CalendarOutfitEntry) => {
+      Alert.alert(
+        "Remove Outfit?",
+        `Remove "${entry.title}" from ${formatReadableDate(selectedDateKey)}?`,
+        [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: "Remove",
+            style: "destructive",
+            onPress: async () => {
+              try {
+                await deleteEntry(supabase, userId, selectedDateKey, entry.id);
+                showToast("info", "Removed from calendar");
+              } catch (err: any) {
+                Alert.alert(
+                  "Error",
+                  err?.message || "Could not remove outfit.",
+                );
+              }
+            },
+          },
+        ],
+      );
+    },
+    [deleteEntry, selectedDateKey, supabase, userId],
+  );
+
+  const selectedDayEntries = useMemo(
+    () => entriesByDate[selectedDateKey] ?? [],
+    [entriesByDate, selectedDateKey],
+  );
+  const plannedEntries = useMemo(
+    () => selectedDayEntries.filter((e) => e.isPlanned),
+    [selectedDayEntries],
+  );
+  const loggedEntries = useMemo(
+    () => selectedDayEntries.filter((e) => !e.isPlanned),
+    [selectedDayEntries],
+  );
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#000000" }}>
+    <View style={styles.root}>
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         <StatusBar style="light" />
 
-        {/* Top Header Row */}
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            paddingHorizontal: 20,
-            paddingTop: 10,
-            paddingBottom: 20,
-          }}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
-            {/* Back Button */}
+        {/* Top Bar */}
+        <View style={styles.topBar}>
+          <View style={styles.topLeft}>
             <TouchableOpacity
-              onPress={() => router.navigate("/(root)/(tabs)")}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              onPress={() => {
+                if (router.canGoBack()) {
+                  router.back();
+                } else {
+                  router.navigate("/(root)/(tabs)" as never);
+                }
+              }}
+              hitSlop={10}
+              accessibilityLabel="Back"
+              style={styles.iconCircle}
             >
-              <IconChevronLeft size={24} color="#E7E9EA" />
+              <IconChevronLeft size={20} color="#E7E9EA" strokeWidth={2} />
             </TouchableOpacity>
-
-            {/* Title / Date Selector */}
-            <TouchableOpacity
-              onPress={() => setIsCalendarModalVisible(true)}
-              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-            >
-              <ExpoImage
-                source={{
-                  uri: "https://lottie.host/d792b296-3b91-4233-bdd3-5c0cdd8fd7d6/bN9RwNrbUY.svg",
-                }}
-                style={{ width: 19, height: 19 }}
-                contentFit="contain"
-              />
-              <Text
-                style={{ fontSize: 16, fontWeight: "600", color: "#E7E9EA" }}
-              >
+            <View>
+              <Text style={styles.headerTitle}>Outfit Calendar</Text>
+              <Text style={styles.headerSubtitle}>
                 {MONTH_NAMES[viewMonth]} {viewYear}
+                {weatherData && selectedDateKey === todayKey
+                  ? ` · ${Math.round(weatherData.temperatureCelsius)}°C ${weatherData.condition}`
+                  : ""}
               </Text>
-              <IconChevronDown size={18} color="#8B98A5" />
-            </TouchableOpacity>
+            </View>
           </View>
 
-          {/* Today navigator */}
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <View style={styles.topActions}>
+            {selectedDateKey !== todayKey ? (
+              <TouchableOpacity onPress={jumpToToday} style={styles.todayChip}>
+                <Text style={styles.todayChipText}>Today</Text>
+              </TouchableOpacity>
+            ) : null}
+
             <TouchableOpacity
-              onPress={() => {
-                let newMonth = viewMonth - 1;
-                let newYear = viewYear;
-                if (newMonth < 0) {
-                  newMonth = 11;
-                  newYear -= 1;
-                }
-                setViewMonth(newMonth);
-                setViewYear(newYear);
-              }}
+              onPress={() => openAddPlanModal()}
+              accessibilityLabel="Plan outfit"
+              style={styles.addCircle}
             >
-              <IconChevronLeft size={18} color="#8B98A5" />
+              <IconPlus size={19} color="#0F1419" strokeWidth={2.4} />
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                const t = new Date();
-                handleDaySelect(t);
-                setTimeout(() => {
-                  const index = t.getDate() - 1 + 5; // +5 for buffer days
-                  if (dateStripRef.current) {
-                    dateStripRef.current.scrollToOffset({
-                      offset: index * 80,
-                      animated: true,
-                    });
-                  }
-                }, 100);
-              }}
+          </View>
+        </View>
+
+        {/* View Switcher & Legend */}
+        <View style={styles.controlsRow}>
+          <View style={styles.segmented}>
+            <Pressable
+              onPress={() => setViewMode("month")}
+              style={[
+                styles.segmentBtn,
+                viewMode === "month" && styles.segmentBtnActive,
+              ]}
             >
               <Text
-                style={{ fontSize: 14, fontWeight: "600", color: "#FFFFFF" }}
+                style={[
+                  styles.segmentText,
+                  viewMode === "month" && styles.segmentTextActive,
+                ]}
               >
-                Today
+                Month
               </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                let newMonth = viewMonth + 1;
-                let newYear = viewYear;
-                if (newMonth > 11) {
-                  newMonth = 0;
-                  newYear += 1;
-                }
-                setViewMonth(newMonth);
-                setViewYear(newYear);
-              }}
+            </Pressable>
+            <Pressable
+              onPress={() => setViewMode("week")}
+              style={[
+                styles.segmentBtn,
+                viewMode === "week" && styles.segmentBtnActive,
+              ]}
             >
-              <IconChevronRight size={18} color="#8B98A5" />
-            </TouchableOpacity>
+              <Text
+                style={[
+                  styles.segmentText,
+                  viewMode === "week" && styles.segmentTextActive,
+                ]}
+              >
+                Week
+              </Text>
+            </Pressable>
+          </View>
+
+          <View style={styles.legend}>
+            <View style={styles.legendItem}>
+              <View
+                style={[
+                  styles.legendDot,
+                  { backgroundColor: COLORS.accentBlue },
+                ]}
+              />
+              <Text style={styles.legendText}>Worn</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View
+                style={[styles.legendDot, { backgroundColor: COLORS.success }]}
+              />
+              <Text style={styles.legendText}>Planned</Text>
+            </View>
           </View>
         </View>
 
-        {/* Date Strip */}
-        <View>
-          {/* ponytail: Swapped heavy Animated ScrollView for a simple FlatList without scroll-driven scaling. */}
-          {/* Ceiling: No physics-driven scaling. Upgrade path: React Native Reanimated useSharedValue if requested. */}
-          <Animated.FlatList
-            ref={dateStripRef as any}
-            horizontal
-            data={days}
-            keyExtractor={(d) => d.toISOString()}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              paddingHorizontal: Dimensions.get("window").width / 2 - 40,
-              alignItems: "flex-end",
-            }}
-            snapToInterval={80}
-            decelerationRate="fast"
-            initialNumToRender={15}
-            windowSize={5}
-            onLayout={() => {
-              const t = new Date();
-              const index = t.getDate() - 1 + 5;
-              if (dateStripRef.current) {
-                dateStripRef.current.scrollToOffset({
-                  offset: index * 80,
-                  animated: false,
-                });
-              }
-            }}
-            onScroll={Animated.event(
-              [{ nativeEvent: { contentOffset: { x: dateStripScrollX } } }],
-              { useNativeDriver: true },
-            )}
-            onMomentumScrollEnd={(e) => {
-              const offsetX = e.nativeEvent.contentOffset.x;
-              const index = Math.round(offsetX / 80);
-              if (days[index]) {
-                handleDaySelect(days[index]);
-              }
-            }}
-            getItemLayout={(data, index) => ({
-              length: 80,
-              offset: 80 * index,
-              index,
-            })}
-            renderItem={({ item: d, index }) => {
-              const isToday = isSameDay(d, new Date());
-              const isSelected = isSameDay(d, selected);
-              const dayName = isToday ? "Today" : DAY_LABELS_SHORT[d.getDay()];
-              const monthStr = MONTH_NAMES[d.getMonth()].substring(0, 3);
-              const dateStr = `${monthStr} ${d.getDate()}`;
-              const hasOutfit = !!combinedOutfitsData[d.toDateString()]?.length;
-              const log = combinedOutfitsData[d.toDateString()]?.[0];
-
-              const ITEM_PITCH = 80;
-              const scale = dateStripScrollX.interpolate({
-                inputRange: [
-                  (index - 1) * ITEM_PITCH,
-                  index * ITEM_PITCH,
-                  (index + 1) * ITEM_PITCH,
-                ],
-                outputRange: [1, 1.12, 1],
-                extrapolate: "clamp",
-              });
-              const hasPlan = combinedOutfitsData[d.toDateString()]?.some(
-                (log) => log.isPlanned,
-              );
-
-              const translateX = dateStripScrollX.interpolate({
-                inputRange: [
-                  (index - 1) * ITEM_PITCH,
-                  index * ITEM_PITCH,
-                  (index + 1) * ITEM_PITCH,
-                ],
-                outputRange: [6, 0, -6],
-                extrapolate: "clamp",
-              });
-
-              return (
-                <Animated.View
-                  style={{
-                    alignItems: "center",
-                    width: 64,
-                    marginHorizontal: 8,
-                    marginTop: 20,
-                    justifyContent: "center",
-                    transform: [{ translateX }],
-                  }}
-                >
-                  <TouchableOpacity
-                    onPress={() => {
-                      if (isSelected) {
-                        openAddPlanModal();
-                      } else {
-                        handleDaySelect(d);
-                        dateStripRef.current?.scrollToIndex({
-                          index,
-                          animated: true,
-                          viewPosition: 0.5,
-                        });
-                        if (!hasOutfit) {
-                          router.push("/wardrobe-selection");
-                        }
-                      }
-                    }}
-                    activeOpacity={0.8}
-                    style={{ alignItems: "center", width: 64 }}
-                  >
-                    {/* Dot indicators (Today and Plans) */}
-                    <View
-                      style={{
-                        height: 8,
-                        flexDirection: "row",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 4,
-                      }}
-                    >
-                      {isToday && (
-                        <View
-                          style={{
-                            width: 6,
-                            height: 6,
-                            borderRadius: 3,
-                            backgroundColor: "#1D9BF0",
-                          }}
-                        />
-                      )}
-                      {hasPlan && (
-                        <View
-                          style={{
-                            width: 6,
-                            height: 6,
-                            borderRadius: 3,
-                            backgroundColor: "#00BA7C",
-                          }}
-                        />
-                      )}
-                    </View>
-
-                    <Text
-                      style={{
-                        fontSize: 14,
-                        fontWeight: isToday ? "700" : "500",
-                        color: isToday
-                          ? "#FFFFFF"
-                          : isSelected
-                            ? "#FFFFFF"
-                            : "#8B98A5",
-                        marginTop: 4,
-                      }}
-                    >
-                      {dayName}
-                    </Text>
-                    <Text
-                      style={{
-                        fontSize: 12,
-                        fontWeight: "500",
-                        color: "#71767B",
-                        marginBottom: 8,
-                      }}
-                    >
-                      {dateStr}
-                    </Text>
-
-                    {/* Card */}
-                    <Animated.View
-                      style={{
-                        width: 64,
-                        height: 84,
-                        marginTop: 4,
-                        borderRadius: 20,
-                        backgroundColor: isSelected ? "#EFF3F4" : "#16181C",
-                        borderWidth: 1,
-                        borderColor: isSelected ? "#EFF3F4" : "#2F3336",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        overflow: "hidden",
-                        marginBottom: 20,
-                        transform: [{ scale }],
-                      }}
-                    >
-                      {hasOutfit && log.imageUri && !log.isPlanned ? (
-                        <ExpoImage
-                          source={{ uri: log.imageUri }}
-                          style={{ width: "100%", height: "100%" }}
-                          contentFit="cover"
-                        />
-                      ) : (
-                        <IconCalendarPlus
-                          size={22}
-                          color={isSelected ? "#0F1419" : "#71767B"}
-                          strokeWidth={1.5}
-                        />
-                      )}
-                    </Animated.View>
-                  </TouchableOpacity>
-                </Animated.View>
-              );
-            }}
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingBottom: 44 }}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Phia-style Visual Photo Calendar Grid */}
+          <VisualOutfitCalendarGrid
+            viewMode={viewMode}
+            viewYear={viewYear}
+            viewMonth={viewMonth}
+            selectedDateKey={selectedDateKey}
+            todayKey={todayKey}
+            entriesByDate={entriesByDate}
+            wardrobeItems={wardrobeItems}
+            onSelectDateKey={handleSelectDateKey}
+            onShiftMonth={shiftMonth}
+            onShiftWeek={shiftWeek}
+            onQuickAddForDate={(dateKey) => openAddPlanModal(dateKey)}
           />
-        </View>
-        {combinedOutfitsData[selected.toDateString()]?.filter(
-          (log) => log.isPlanned,
-        ).length > 0 ? (
-          <ScrollView
-            style={{ flex: 1, marginTop: 10 }}
-            contentContainerStyle={{ paddingBottom: 40 }}
-            showsVerticalScrollIndicator={false}
-          >
-            {combinedOutfitsData[selected.toDateString()]
-              .map((log, originalIndex) => ({ log, originalIndex }))
-              .filter(({ log }) => log.isPlanned)
-              .map(({ log, originalIndex }) => (
-                <CalendarPlanBanner
-                  key={originalIndex}
-                  plan={{
-                    images: log.itemsWorn
-                      ? log.itemsWorn.map((i: any) => i.image_url)
-                      : log.imageUri
-                        ? [log.imageUri]
-                        : [],
-                    caption: log.title || log.description || "Plan",
-                    time: new Date(
-                      selected.toDateString() + " " + (log.wornTime || "12:00"),
-                    ),
-                    occasion: log.occasion || "Casual",
-                    createdAt: new Date(
-                      selected.toDateString() + " " + (log.wornTime || "12:00"),
-                    ),
-                  }}
-                  onEdit={() => openEditPlanModal(originalIndex, log)}
-                  onRemove={() => {
-                    setLoggedOutfitsData((prev) => ({
-                      ...prev,
-                      [selected.toDateString()]: prev[
-                        selected.toDateString()
-                      ].filter((_, i) => i !== originalIndex),
-                    }));
-                  }}
+
+          {/* Selected Day Agenda Header */}
+          <View style={styles.agendaHeader}>
+            <View>
+              <Text style={styles.agendaTitle}>
+                {formatReadableDate(selectedDateKey)}
+              </Text>
+              <Text style={styles.agendaSubtitle}>
+                {selectedDayEntries.length === 0
+                  ? "No looks scheduled yet"
+                  : `${plannedEntries.length} planned · ${loggedEntries.length} worn`}
+              </Text>
+            </View>
+
+            <View style={styles.agendaActions}>
+              <TouchableOpacity
+                onPress={() => openAddPlanModal()}
+                style={styles.planBtn}
+              >
+                <IconCalendarPlus size={15} color="#0F1419" strokeWidth={2.1} />
+                <Text style={styles.planBtnText}>Build Look</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() =>
+                  router.push("/(root)/log-outfit/camera" as never)
+                }
+                style={styles.logBtn}
+              >
+                <IconCamera size={15} color="#E7E9EA" strokeWidth={2} />
+                <Text style={styles.logBtnText}>Fit Check</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {isLoadingMonth && selectedDayEntries.length === 0 ? (
+            <View style={{ paddingVertical: 40, alignItems: "center" }}>
+              <InstagramLoader size={34} />
+            </View>
+          ) : selectedDayEntries.length === 0 ? (
+            <View style={styles.emptyCard}>
+              <View style={styles.emptyIconWrap}>
+                <IconCalendarPlus size={26} color="#8B98A5" strokeWidth={1.6} />
+              </View>
+              <Text style={styles.emptyTitle}>No looks for this day</Text>
+              <Text style={styles.emptySubtitle}>
+                Assemble a Top, Bottom & Shoes look from your wardrobe or snap a
+                quick fit check.
+              </Text>
+              <View style={styles.emptyCtaRow}>
+                <TouchableOpacity
+                  onPress={() => openAddPlanModal()}
+                  style={styles.emptyPrimaryBtn}
+                >
+                  <IconPlus size={16} color="#0F1419" strokeWidth={2.4} />
+                  <Text style={styles.emptyPrimaryText}>Build Look</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() =>
+                    router.push("/(root)/log-outfit/camera" as never)
+                  }
+                  style={styles.emptySecondaryBtn}
+                >
+                  <IconCamera size={16} color="#FFFFFF" strokeWidth={1.9} />
+                  <Text style={styles.emptySecondaryText}>Fit Check</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : (
+            <View style={{ gap: 12 }}>
+              {plannedEntries.map((entry) => (
+                <EditorialDayLookCard
+                  key={entry.id}
+                  entry={entry}
+                  wardrobeItems={wardrobeItems}
+                  onEdit={() => openEditPlanModal(entry)}
+                  onDelete={() => handleDeleteEntry(entry)}
+                  onMarkAsWorn={() => handleMarkAsWorn(entry)}
+                  onPressPiece={(itemId) =>
+                    router.push(`/(root)/cloth-details/${itemId}` as never)
+                  }
                 />
               ))}
-          </ScrollView>
-        ) : (
-          <View
-            style={{
-              flex: 1,
-              alignItems: "center",
-              justifyContent: "center",
-              marginTop: -200,
-            }}
-          >
-            <Video
-              source={require("../../../assets/planner_empty.webm")}
-              style={{ width: 250, height: 250 }}
-              shouldPlay
-              isLooping={false}
-              resizeMode={ResizeMode.CONTAIN}
-            />
-            <View style={{ marginTop: -40, alignItems: "center" }}>
-              <Text
-                style={{
-                  fontSize: 15,
-                  lineHeight: 22,
-                  color: "#FFFFFF",
-                  fontWeight: "600",
-                  textAlign: "center",
-                }}
-              >
-                No plans yet.
-              </Text>
-              <Text
-                style={{
-                  fontSize: 14,
-                  lineHeight: 20,
-                  color: "#8B98A5",
-                  fontWeight: "500",
-                  textAlign: "center",
-                  marginTop: 4,
-                  paddingHorizontal: 20,
-                }}
-              >
-                Tap a date to style your day.
-              </Text>
-            </View>
-          </View>
-        )}
 
-        {/* Calendar Bottom Sheet */}
-        <BottomSheet
-          visible={isCalendarModalVisible}
-          onClose={() => setIsCalendarModalVisible(false)}
-        >
-          <View style={{ paddingHorizontal: 35, paddingBottom: 10 }}>
-            {/* Header */}
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                // paddingBottom: 1,
-              }}
-            >
-              {/* <Text
-                style={{ fontSize: 18, fontWeight: "700", color: "#1D1A27" }}
-              >
-                Choose the date of wear
-              </Text> */}
-            </View>
-
-            {/* Calendar */}
-            {isCalendarModalVisible && (
-              <View style={{ minHeight: 370 }}>
-                <RNCalendar
-                  current={selected.toISOString().split("T")[0]}
-                  onDayPress={(day: any) => {
-                    const newDate = new Date(day.timestamp);
-                    setSelected(newDate);
-                    handleDaySelect(newDate);
-                    setIsCalendarModalVisible(false);
-                  }}
-                  theme={{
-                    calendarBackground: "#16181C",
-                    todayTextColor: "#FFFFFF",
-                    todayBackgroundColor: "#1D9BF0",
-                    selectedDayBackgroundColor: "#EFF3F4",
-                    selectedDayTextColor: "#0F1419",
-                    arrowColor: "#E7E9EA",
-                    textDayFontWeight: "600",
-                    textMonthFontWeight: "800",
-                    textDayHeaderFontWeight: "500",
-                    textSectionTitleColor: "#71767B",
-                    dayTextColor: "#E7E9EA",
-                    textDisabledColor: "#536471",
-                    monthTextColor: "#FFFFFF",
-                  }}
-                  enableSwipeMonths={true}
-                  hideExtraDays={false}
-                  firstDay={1}
-                  renderArrow={(direction: any) => (
-                    <View
-                      style={{
-                        backgroundColor: "#202327",
-                        borderRadius: 16,
-                        padding: 6,
-                        justifyContent: "center",
-                        alignItems: "center",
-                      }}
-                    >
-                      {direction === "left" ? (
-                        <IconChevronLeft size={16} color="#E7E9EA" />
-                      ) : (
-                        <IconChevronRight size={16} color="#E7E9EA" />
-                      )}
-                    </View>
-                  )}
-                />
-              </View>
-            )}
-          </View>
-        </BottomSheet>
-
-        {/* Add Outfit Bottom Sheet */}
-        <BottomSheet
-          visible={isAddOutfitModalVisible}
-          onClose={() => setIsAddOutfitModalVisible(false)}
-          backgroundColor="#16181C"
-        >
-          <View style={{ paddingHorizontal: 24 }}>
-            {/* Date and Time Header */}
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-                backgroundColor: "#16181C",
-                paddingVertical: 10,
-                marginBottom: 10,
-              }}
-            >
-              <TouchableOpacity
-                style={{ flexDirection: "row", alignItems: "center" }}
-                onPress={() => setIsCalendarModalVisible(true)}
-              >
-                <IconClock
-                  size={20}
-                  color="#E7E9EA"
-                  strokeWidth={1.5}
-                  style={{ marginRight: 8 }}
-                />
-                <Text
-                  style={{ fontSize: 16, fontWeight: "400", color: "#E7E9EA" }}
-                >
-                  {DAY_LABELS_SHORT[selected.getDay()]}, {selected.getDate()}{" "}
-                  {MONTH_NAMES[selected.getMonth()].substring(0, 3)}{" "}
-                  {selected.getFullYear()}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  paddingLeft: 10,
-                }}
-                onPress={() => setIsTimePickerModalVisible(true)}
-              >
-                <Text
-                  style={{ fontSize: 16, fontWeight: "400", color: "#8B98A5" }}
-                >
-                  {selectedTime
-                    .toLocaleTimeString("en-US", {
-                      hour: "numeric",
-                      minute: "2-digit",
-                      hour12: true,
-                    })
-                    .toLowerCase()}
-                </Text>
-                <IconChevronDown
-                  size={18}
-                  color="#8B98A5"
-                  style={{ marginLeft: 6 }}
-                />
-              </TouchableOpacity>
-            </View>
-
-            {/* Image Selection Area */}
-            <TouchableOpacity
-              onPress={async () => {
-                let result = await ImagePicker.launchImageLibraryAsync({
-                  mediaTypes: ImagePicker.MediaTypeOptions.Images,
-                  allowsMultipleSelection: true,
-                  selectionLimit: 5,
-                });
-
-                if (!result.canceled) {
-                  const newUris = result.assets.map((asset) => asset.uri);
-                  setSelectedImages(newUris.slice(0, 5));
-                }
-              }}
-              activeOpacity={0.8}
-              style={{
-                marginBottom: 24,
-                flexDirection: "row",
-                alignItems: "center",
-              }}
-            >
-              {selectedImages.length === 0 ? (
-                <View
-                  style={{
-                    width: 110,
-                    height: 110,
-                    borderWidth: 2,
-                    borderStyle: "dashed",
-                    borderColor: "#2F3336",
-                    backgroundColor: "#202327",
-                    borderRadius: 100,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <IconPlus size={26} color="#E7E9EA" strokeWidth={2} />
-                </View>
-              ) : (
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  {selectedImages.map((uri, index) => (
-                    <ExpoImage
-                      key={index}
-                      source={{ uri }}
-                      contentFit="cover"
-                      style={{
-                        width: 110,
-                        height: 110,
-                        borderRadius: 100,
-                        borderWidth: 3,
-                        borderColor: "#16181C",
-                        marginLeft: index === 0 ? 0 : -45,
-                        zIndex: 10 - index,
-                      }}
-                    />
-                  ))}
-                </View>
-              )}
-            </TouchableOpacity>
-
-            {/* Caption Input */}
-            <TextInput
-              placeholder="add caption..."
-              placeholderTextColor="#71767B"
-              value={caption}
-              onChangeText={setCaption}
-              multiline={true}
-              style={{
-                fontSize: 18,
-                fontWeight: "600",
-                color: "#FFFFFF",
-                marginBottom: 16,
-                padding: 0,
-              }}
-            />
-
-            {/* Occasion Row */}
-            <TouchableOpacity
-              onPress={() => setIsOccasionModalVisible(true)}
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 32,
-                paddingHorizontal: 4,
-              }}
-            >
-              <View style={{ flexDirection: "row", alignItems: "center" }}>
-                <IconTag
-                  size={20}
-                  color="#8B98A5"
-                  style={{ marginRight: 12 }}
-                />
-                <Text
-                  style={{ fontSize: 16, fontWeight: "400", color: "#8B98A5" }}
-                >
-                  Occasion
-                </Text>
-              </View>
-              <View style={{ flexDirection: "row", alignItems: "center" }}>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    fontWeight: "500",
-                    color: "#FFFFFF",
-                    marginRight: 4,
-                  }}
-                >
-                  {selectedOccasions.length > 0
-                    ? selectedOccasions.join(", ")
-                    : "Select"}
-                </Text>
-                <IconChevronDown size={16} color="#8B98A5" />
-              </View>
-            </TouchableOpacity>
-
-            {/* Notification Section */}
-            <View style={{ marginBottom: 24 }}>
-              {/* Header Row */}
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  marginBottom: 16,
-                  paddingHorizontal: 4,
-                }}
-              >
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <IconBell
-                    size={20}
-                    color="#8B98A5"
-                    style={{ marginRight: 12 }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      fontWeight: "400",
-                      color: "#E7E9EA",
-                    }}
-                  >
-                    Notification
-                  </Text>
-                </View>
-                <Pressable
-                  onPress={() =>
-                    setIsNotificationEnabled(!isNotificationEnabled)
+              {loggedEntries.map((entry) => (
+                <EditorialDayLookCard
+                  key={entry.id}
+                  entry={entry}
+                  wardrobeItems={wardrobeItems}
+                  onEdit={() => openEditPlanModal(entry)}
+                  onDelete={() => handleDeleteEntry(entry)}
+                  onPressPiece={(itemId) =>
+                    router.push(`/(root)/cloth-details/${itemId}` as never)
                   }
-                  style={{
-                    width: 44,
-                    height: 24,
-                    borderRadius: 12,
-                    backgroundColor: isNotificationEnabled
-                      ? "#1D9BF0"
-                      : "#2F3336",
-                    justifyContent: "center",
-                    paddingHorizontal: 2,
-                  }}
-                >
-                  <View
-                    style={{
-                      width: 20,
-                      height: 20,
-                      borderRadius: 10,
-                      backgroundColor: "#FFFFFF",
-                      alignSelf: isNotificationEnabled
-                        ? "flex-end"
-                        : "flex-start",
-                    }}
-                  />
-                </Pressable>
-              </View>
-
-              {/* Info Card */}
-              <View
-                style={{
-                  backgroundColor: "#202327",
-                  borderWidth: 1,
-                  borderColor: "#2F3336",
-                  borderRadius: 16,
-                  padding: 14,
-                  flexDirection: "row",
-                  alignItems: "center",
-                }}
-              >
-                <IconInfoCircle
-                  size={20}
-                  color="#8B98A5"
-                  style={{ marginRight: 12 }}
                 />
-                <Text
-                  style={{
-                    fontSize: 14,
-                    color: "#8B98A5",
-                    fontWeight: "500",
-                  }}
-                >
-                  Planner will notify you 20 mins before
-                </Text>
-              </View>
+              ))}
             </View>
+          )}
+        </ScrollView>
 
-            {/* Add plan Button */}
-            <TouchableOpacity
-              onPress={() => {
-                mixpanelAnalytics.captureEvent("outfit_plan_created", { occasion: "planned" });
-                setLoggedOutfitsData((prev) => {
-                  const existing = prev[selected.toDateString()] || [];
-                  const combinedTime = new Date(selected);
-                  combinedTime.setHours(
-                    selectedTime.getHours(),
-                    selectedTime.getMinutes(),
-                    0,
-                    0,
-                  );
-
-                  const newPlan = {
-                    imageUri: selectedImages[0] || "",
-                    itemsWorn: selectedImages.map((uri) => ({
-                      image_url: uri,
-                    })),
-                    title: caption || "Plan",
-                    wornTime: combinedTime.toISOString(),
-                    description: caption,
-                    isPlanned: true,
-                    itemCount: selectedImages.length,
-                    score: 0,
-                    occasion:
-                      selectedOccasions.length > 0
-                        ? selectedOccasions.join(", ")
-                        : "Casual",
-                  };
-
-                  if (editingPlanIndex !== null) {
-                    const updated = [...existing];
-                    updated[editingPlanIndex] = newPlan;
-                    return { ...prev, [selected.toDateString()]: updated };
-                  }
-
-                  return {
-                    ...prev,
-                    [selected.toDateString()]: [...existing, newPlan],
-                  };
-                });
-
-                const combinedTimeForStore = new Date(selected);
-                combinedTimeForStore.setHours(
-                  selectedTime.getHours(),
-                  selectedTime.getMinutes(),
-                  0,
-                  0,
-                );
-
-                setPlannedOutfit({
-                  images:
-                    selectedImages.length > 0
-                      ? selectedImages
-                      : [selectedImages[0] || ""],
-                  caption: caption || "Plan",
-                  time: combinedTimeForStore,
-                  occasion:
-                    selectedOccasions.length > 0
-                      ? selectedOccasions.join(", ")
-                      : "Casual",
-                  createdAt: new Date(),
-                });
-
-                setIsAddOutfitModalVisible(false);
-                setEditingPlanIndex(null);
-                router.navigate("/(root)/(tabs)");
-              }}
-              style={{
-                backgroundColor: "#EFF3F4",
-                borderRadius: 999,
-                paddingVertical: 16,
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: 24,
-              }}
-            >
-              <IconCalendarPlus
-                size={20}
-                color="#0F1419"
-                style={{ marginRight: 8 }}
-              />
-              <Text
-                style={{ fontSize: 16, fontWeight: "700", color: "#0F1419" }}
-              >
-                Add plan
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </BottomSheet>
-
-        {/* Occasion Selection Bottom Sheet */}
-        <BottomSheet
-          visible={isOccasionModalVisible}
-          onClose={() => setIsOccasionModalVisible(false)}
-        >
-          <View style={{ paddingHorizontal: 24, paddingBottom: 24 }}>
-            <Text
-              style={{
-                fontSize: 18,
-                fontWeight: "700",
-                color: "#FFFFFF",
-                marginBottom: 20,
-              }}
-            >
-              Select Occasion
-            </Text>
-
-            <ScrollView
-              style={{ maxHeight: 400 }}
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ paddingBottom: 20 }}
-            >
-              <View
-                style={{
-                  flexDirection: "row",
-                  flexWrap: "wrap",
-                  justifyContent: "center",
-                  gap: 10,
-                }}
-              >
-                {OCCASIONS.map((o) => {
-                  const isSelected = selectedOccasions.includes(o);
-                  return (
-                    <Pressable
-                      key={o}
-                      onPress={() => {
-                        if (isSelected) {
-                          setSelectedOccasions(
-                            selectedOccasions.filter((x) => x !== o),
-                          );
-                        } else {
-                          if (selectedOccasions.length < 2) {
-                            setSelectedOccasions([...selectedOccasions, o]);
-                          }
-                        }
-                      }}
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 6,
-                        paddingHorizontal: 18,
-                        paddingVertical: 10,
-                        borderRadius: 999,
-                        backgroundColor: isSelected ? "#EFF3F4" : "#202327",
-                        borderWidth: 1,
-                        borderColor: isSelected ? "#EFF3F4" : "#2F3336",
-                      }}
-                    >
-                      {getOccasionIcon(o, isSelected ? "#0F1419" : "#8B98A5")}
-                      <Text
-                        style={{
-                          color: isSelected ? "#0F1419" : "#8B98A5",
-                          fontSize: 14,
-                          fontWeight: "500",
-                        }}
-                      >
-                        {o}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </ScrollView>
-
-            <TouchableOpacity
-              onPress={() => setIsOccasionModalVisible(false)}
-              style={{
-                backgroundColor: "#EFF3F4",
-                borderRadius: 999,
-                paddingVertical: 16,
-                alignItems: "center",
-                marginTop: 20,
-              }}
-            >
-              <Text
-                style={{ fontSize: 16, fontWeight: "700", color: "#0F1419" }}
-              >
-                Save
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </BottomSheet>
-
-        {/* Time Picker Centered Modal */}
-        <Modal
-          visible={isTimePickerModalVisible}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setIsTimePickerModalVisible(false)}
-        >
-          <TouchableOpacity
-            style={{
-              flex: 1,
-              backgroundColor: "rgba(0,0,0,0.72)",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-            activeOpacity={1}
-            onPress={() => setIsTimePickerModalVisible(false)}
-          >
-            <TouchableOpacity
-              activeOpacity={1}
-              style={{
-                backgroundColor: "#16181C",
-                borderWidth: 1,
-                borderColor: "#2F3336",
-                borderRadius: 24,
-                width: "85%",
-                overflow: "hidden",
-              }}
-            >
-              {/* Header */}
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: 20,
-                  borderBottomWidth: 1,
-                  borderBottomColor: "#2F3336",
-                }}
-              >
-                <Text
-                  style={{ fontSize: 16, fontWeight: "600", color: "#FFFFFF" }}
-                >
-                  Choose time
-                </Text>
-                <TouchableOpacity
-                  onPress={() => setIsTimePickerModalVisible(false)}
-                >
-                  <IconX size={20} color="#8B98A5" />
-                </TouchableOpacity>
-              </View>
-
-              {/* Body */}
-              <View style={{ padding: 5, alignItems: "center" }}>
-                <View
-                  style={{
-                    justifyContent: "center",
-                    alignItems: "center",
-                    width: "100%",
-                  }}
-                >
-                  <View
-                    style={{
-                      position: "absolute",
-                      width: "80%",
-                      height: 52,
-                      borderRadius: 12,
-                      borderWidth: 2,
-                      borderColor: "#EFF3F4",
-                      pointerEvents: "none",
-                      zIndex: 1,
-                    }}
-                  />
-                  <DatePicker
-                    date={selectedTime}
-                    onDateChange={setSelectedTime}
-                    mode="time"
-                    theme="dark"
-                    locale="en-US"
-                    is24hourSource="locale"
-                  />
-                </View>
-              </View>
-
-              {/* Footer */}
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "flex-end",
-                  alignItems: "center",
-                  padding: 20,
-                  borderTopWidth: 1,
-                  borderTopColor: "#2F3336",
-                }}
-              >
-                <TouchableOpacity
-                  onPress={() => setIsTimePickerModalVisible(false)}
-                  style={{ marginRight: 24 }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 15,
-                      fontWeight: "600",
-                      color: "#8B98A5",
-                    }}
-                  >
-                    Cancel
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => setIsTimePickerModalVisible(false)}
-                  style={{
-                    backgroundColor: "#EFF3F4",
-                    paddingVertical: 12,
-                    paddingHorizontal: 20,
-                    borderRadius: 999,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 15,
-                      fontWeight: "700",
-                      color: "#0F1419",
-                    }}
-                  >
-                    Save
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </TouchableOpacity>
-          </TouchableOpacity>
-        </Modal>
+        {/* Slot-Wise Outfit Builder Sheet */}
+        <SlotOutfitBuilderSheet
+          visible={isBuilderVisible}
+          isSaving={isSavingEntry}
+          editingEntryId={editingEntryId}
+          selectedDateKey={selectedDateKey}
+          readableDate={formatReadableDate(selectedDateKey)}
+          wardrobeItems={wardrobeItems}
+          initialSlotMap={draftSlotMap}
+          initialExtraImages={draftExtraImages}
+          initialCaption={draftCaption}
+          initialOccasions={draftOccasions}
+          initialTime={draftTime}
+          initialIsPlanned={draftIsPlanned}
+          onClose={() => setIsBuilderVisible(false)}
+          onPickGalleryPhotos={handlePickGalleryPhotos}
+          onSave={handleSaveLook}
+        />
       </SafeAreaView>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: "#000000",
+  },
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 12,
+  },
+  topLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  iconCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: "#14161A",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontFamily: "Inter_700Bold",
+    color: "#FFFFFF",
+  },
+  headerSubtitle: {
+    fontSize: 12.5,
+    fontFamily: "Inter_500Medium",
+    color: "#8B98A5",
+    marginTop: 1,
+  },
+  topActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  todayChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 999,
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.10)",
+  },
+  todayChipText: {
+    fontSize: 12.5,
+    fontFamily: "Inter_600SemiBold",
+    color: "#E7E9EA",
+  },
+  addCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: "#EFF3F4",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  controlsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    marginBottom: 12,
+  },
+  segmented: {
+    flexDirection: "row",
+    backgroundColor: "#14161A",
+    borderRadius: 999,
+    padding: 3,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+  },
+  segmentBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  segmentBtnActive: {
+    backgroundColor: "#EFF3F4",
+  },
+  segmentText: {
+    fontSize: 12.5,
+    fontFamily: "Inter_600SemiBold",
+    color: "#8B98A5",
+  },
+  segmentTextActive: {
+    color: "#0F1419",
+  },
+  legend: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  legendItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  legendDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  legendText: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    color: "#8B98A5",
+  },
+  agendaHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    marginTop: 22,
+    marginBottom: 12,
+  },
+  agendaTitle: {
+    fontSize: 18,
+    fontFamily: "Inter_700Bold",
+    color: "#FFFFFF",
+  },
+  agendaSubtitle: {
+    fontSize: 12.5,
+    fontFamily: "Inter_400Regular",
+    color: "#8B98A5",
+    marginTop: 2,
+  },
+  agendaActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  planBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: "#EFF3F4",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+  planBtnText: {
+    fontSize: 12.5,
+    fontFamily: "Inter_700Bold",
+    color: "#0F1419",
+  },
+  logBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.10)",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+  logBtnText: {
+    fontSize: 12.5,
+    fontFamily: "Inter_600SemiBold",
+    color: "#E7E9EA",
+  },
+  emptyCard: {
+    marginHorizontal: 20,
+    borderRadius: 22,
+    backgroundColor: "#0B0C10",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    paddingVertical: 28,
+    paddingHorizontal: 20,
+    alignItems: "center",
+  },
+  emptyIconWrap: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.08)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontFamily: "Inter_700Bold",
+    color: "#FFFFFF",
+  },
+  emptySubtitle: {
+    fontSize: 13,
+    lineHeight: 19,
+    fontFamily: "Inter_400Regular",
+    color: "#8B98A5",
+    textAlign: "center",
+    marginTop: 4,
+    marginBottom: 18,
+  },
+  emptyCtaRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  emptyPrimaryBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#EFF3F4",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 999,
+  },
+  emptyPrimaryText: {
+    fontSize: 13.5,
+    fontFamily: "Inter_700Bold",
+    color: "#0F1419",
+  },
+  emptySecondaryBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.12)",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 999,
+  },
+  emptySecondaryText: {
+    fontSize: 13.5,
+    fontFamily: "Inter_600SemiBold",
+    color: "#FFFFFF",
+  },
+});

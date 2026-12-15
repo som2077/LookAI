@@ -1,5 +1,11 @@
 import React from "react";
-import { Image, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Image,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 
 interface BrandLogoProps {
   /** Scale preset: "sm" (banners), "md" (header), "lg" (auth/onboarding) */
@@ -10,7 +16,7 @@ interface BrandLogoProps {
 
 const SIZE_MAP = {
   sm: { icon: 22, fontSize: 15, gap: 7 },
-  md: { icon: 30, fontSize: 21, gap: 9 },
+  md: { icon: 32, fontSize: 25, gap: 9 },
   lg: { icon: 38, fontSize: 28, gap: 11 },
 } as const;
 
@@ -21,7 +27,7 @@ const WING_LOGO = require("@/assets/images/wing-logo.png");
  * the bold Look AI wordmark on dark surfaces.
  */
 export const BrandLogo = React.memo(function BrandLogo({
-  size = "md",
+  size = "sm",
   showText = true,
   style,
 }: BrandLogoProps) {
@@ -48,8 +54,8 @@ export const BrandLogo = React.memo(function BrandLogo({
           style={{
             color: "#FFFFFF",
             fontSize: dims.fontSize,
-            fontFamily: "Inter_800ExtraBold",
-            letterSpacing: -0.5,
+            fontFamily: "BrandBricolage_800ExtraBold",
+            letterSpacing: -0.6,
           }}
         >
           Look AI

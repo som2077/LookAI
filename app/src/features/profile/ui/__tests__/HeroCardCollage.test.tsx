@@ -1,10 +1,7 @@
 import React from "react";
+import { Image, Text } from "react-native";
 import { act, create } from "react-test-renderer";
-import {
-  FANNED_STACK_CARDS,
-  HeroCardCollage,
-  generateSquirclePath,
-} from "../HeroCardCollage";
+import { HeroCardCollage, generateSquirclePath } from "../HeroCardCollage";
 
 describe("HeroCardCollage", () => {
   it("generates an exact n=4 continuous squircle SVG path", () => {
@@ -14,37 +11,15 @@ describe("HeroCardCollage", () => {
     // At 45 deg, superellipse |x|^4 + |y|^4 = 50^4 gives 50 + 50 * 2^(-1/4) ≈ 92.04
     expect(path).toContain("L92.04,92.04");
   });
-  it("defines 5 square fanned card poses with 0, ±12, and ±19 degree angles", () => {
-    expect(FANNED_STACK_CARDS).toHaveLength(5);
-    expect(FANNED_STACK_CARDS.map((card) => card.rotate)).toEqual([
-      -19,
-      -12,
-      0,
-      12,
-      19,
-    ]);
 
-    const center = FANNED_STACK_CARDS.find((card) => card.isCenter);
-    expect(center).toBeDefined();
-    expect(center!.y).toBeLessThan(0);
-    expect(center!.zIndex).toBeGreaterThan(
-      Math.max(
-        ...FANNED_STACK_CARDS.filter((c) => !c.isCenter).map((c) => c.zIndex),
-      ),
-    );
-  });
-
-  it("renders all 5 draggable fanned cards with top-of-stack zIndex and tap support", () => {
+  it("renders only the single profile photo card with tap support", () => {
     const onEditProfile = jest.fn();
     let tree: ReturnType<typeof create>;
     act(() => {
       tree = create(
         <HeroCardCollage
+          displayAvatar="https://example.com/gmail-avatar.jpg"
           displayInitial="L"
-          showcaseImages={[
-            "https://example.com/1.jpg",
-            "https://example.com/2.jpg",
-          ]}
           onEditProfile={onEditProfile}
         />,
       );
@@ -61,21 +36,19 @@ describe("HeroCardCollage", () => {
     expect(typeof centerCard.props.onResponderMove).toBe("function");
     expect(typeof centerCard.props.onResponderRelease).toBe("function");
 
-    const outerLeftCard = tree!.root.findByProps({
-      accessibilityLabel: "Showcase card 1",
-    });
-    expect(outerLeftCard).toBeTruthy();
+    const showcaseCards = tree!.root.findAll(
+      (node) =>
+        typeof node.props?.accessibilityLabel === "string" &&
+        node.props.accessibilityLabel.startsWith("Showcase card"),
+    );
+    expect(showcaseCards).toHaveLength(0);
 
-    // Pointer hover lifts outer card to top of stack (zIndex: 50)
-    act(() => {
-      outerLeftCard.props.onPointerEnter?.();
+    const images = tree!.root.findAllByType(Image);
+    expect(images).toHaveLength(1);
+    expect(images[0].props.source).toEqual({
+      uri: "https://example.com/gmail-avatar.jpg",
     });
-    const liftedStyle = Array.isArray(outerLeftCard.props.style)
-      ? Object.assign({}, ...outerLeftCard.props.style.filter(Boolean))
-      : outerLeftCard.props.style;
-    expect(liftedStyle.zIndex).toBe(50);
 
-    // Quick tap on center card triggers onEditProfile
     const touchHistory = {
       numberActiveTouches: 1,
       indexOfSingleActiveTouch: 0,
@@ -107,5 +80,18 @@ describe("HeroCardCollage", () => {
     });
 
     expect(onEditProfile).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders initial fallback when no avatar is provided", () => {
+    let tree: ReturnType<typeof create>;
+    act(() => {
+      tree = create(
+        <HeroCardCollage displayInitial="G" onEditProfile={jest.fn()} />,
+      );
+    });
+
+    const initial = tree!.root.findByType(Text);
+    expect(initial.props.children).toBe("G");
+    expect(tree!.root.findAllByType(Image)).toHaveLength(0);
   });
 });

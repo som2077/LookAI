@@ -45,7 +45,7 @@ export function CalendarPlanBanner({
             fontWeight: "700",
             color: "#E7E9EA",
             marginBottom: 10,
-            marginLeft: 25,
+            marginLeft: 10,
           }}
         >
           {title}

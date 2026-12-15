@@ -1,6 +1,10 @@
 // Font configuration for Inter (Twitter / X Chirp-style crisp sans-serif)
 
 import {
+  BricolageGrotesque_700Bold,
+  BricolageGrotesque_800ExtraBold,
+} from "@expo-google-fonts/bricolage-grotesque";
+import {
   Inter_300Light,
   Inter_300Light_Italic,
   Inter_400Regular,
@@ -37,6 +41,8 @@ export const FONTS = {
 // Font file mapping for useFonts hook
 // Legacy BricolageGrotesque / TikTokSans keys are aliased to Inter so existing screens render consistently.
 export const FONT_ASSETS = {
+  BrandBricolage_700Bold: BricolageGrotesque_700Bold,
+  BrandBricolage_800ExtraBold: BricolageGrotesque_800ExtraBold,
   Inter_300Light: Inter_300Light,
   Inter_300Light_Italic: Inter_300Light_Italic,
   Inter_400Regular: Inter_400Regular,

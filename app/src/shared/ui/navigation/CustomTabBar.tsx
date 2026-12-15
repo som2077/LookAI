@@ -15,6 +15,8 @@ import {
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import Animated, {
+  Easing,
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -77,17 +79,46 @@ export function CustomTabBar({
   const { user } = useUser();
   const [menuVisible, setMenuVisible] = useState(false);
   const isTabBarVisible = useUIStore((state) => state.isTabBarVisible);
-  const translateY = useSharedValue(0);
-  const opacity = useSharedValue(1);
+  const hideProgress = useSharedValue(isTabBarVisible ? 0 : 1);
+
+  const bottomPadding = Math.max(insets.bottom, 10);
+  const barHeight = 52 + bottomPadding;
+  const barHideDistance = barHeight + 12;
 
   useEffect(() => {
-    translateY.value = withTiming(isTabBarVisible ? 0 : 140, { duration: 220 });
-    opacity.value = withTiming(isTabBarVisible ? 1 : 0, { duration: 200 });
-  }, [isTabBarVisible, opacity, translateY]);
+    hideProgress.value = withTiming(isTabBarVisible ? 0 : 1, {
+      duration: isTabBarVisible ? 260 : 280,
+      easing: Easing.bezier(0.22, 1, 0.36, 1),
+    });
+  }, [isTabBarVisible, hideProgress]);
 
-  const animatedContainerStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-    opacity: opacity.value,
+  const animatedBarStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: interpolate(
+          hideProgress.value,
+          [0, 1],
+          [0, barHideDistance],
+        ),
+      },
+    ],
+    opacity: interpolate(hideProgress.value, [0, 0.75, 1], [1, 0.25, 0]),
+  }));
+
+  const animatedFabStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: interpolate(
+          hideProgress.value,
+          [0, 1],
+          [0, barHideDistance],
+        ),
+      },
+      {
+        scale: interpolate(hideProgress.value, [0, 1], [1, 0.85]),
+      },
+    ],
+    opacity: interpolate(hideProgress.value, [0, 0.65, 1], [1, 0.2, 0]),
   }));
 
   const handleNavigate = useCallback(
@@ -96,9 +127,6 @@ export function CustomTabBar({
     },
     [router],
   );
-
-  const bottomPadding = Math.max(insets.bottom, 10);
-  const barHeight = 52 + bottomPadding;
 
   const renderRouteTab = (
     route: (typeof state.routes)[number],
@@ -263,28 +291,42 @@ export function CustomTabBar({
   const showAddFab = activeRouteName === "index";
 
   return (
-    <Animated.View
+    <View
       pointerEvents={isTabBarVisible ? "box-none" : "none"}
-      style={[styles.wrapper, animatedContainerStyle]}
+      style={styles.wrapper}
     >
       {/* Floating Twitter-style Blue (+) FAB — hidden on wardrobe, explore, and profile */}
       {showAddFab && (
-        <TouchableOpacity
-          activeOpacity={0.85}
-          accessibilityRole="button"
-          accessibilityLabel="Add"
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            setMenuVisible(true);
-          }}
-          style={[styles.fabButton, { bottom: barHeight + 16 }]}
+        <Animated.View
+          style={[
+            styles.fabButtonWrapper,
+            { bottom: barHeight + 16 },
+            animatedFabStyle,
+          ]}
         >
-          <IconPlus size={26} color="#FFFFFF" strokeWidth={2.2} />
-        </TouchableOpacity>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="Add"
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setMenuVisible(true);
+            }}
+            style={styles.fabButton}
+          >
+            <IconPlus size={26} color="#FFFFFF" strokeWidth={2.2} />
+          </TouchableOpacity>
+        </Animated.View>
       )}
 
       {/* Twitter / X Full-Width Frosted Glass Bottom Bar */}
-      <View style={[styles.barContainer, { paddingBottom: bottomPadding }]}>
+      <Animated.View
+        style={[
+          styles.barContainer,
+          { paddingBottom: bottomPadding },
+          animatedBarStyle,
+        ]}
+      >
         <BlurView
           intensity={Platform.OS === "ios" ? 80 : 20}
           tint={Platform.OS === "ios" ? "systemUltraThinMaterialDark" : "dark"}
@@ -303,14 +345,14 @@ export function CustomTabBar({
         <View style={styles.tabRow}>
           {state.routes.map((route, i) => renderRouteTab(route, i))}
         </View>
-      </View>
+      </Animated.View>
 
       <AddActionMenu
         visible={menuVisible}
         onClose={() => setMenuVisible(false)}
         onNavigate={handleNavigate}
       />
-    </Animated.View>
+    </View>
   );
 }
 
@@ -322,10 +364,12 @@ const styles = StyleSheet.create({
     right: 0,
     backgroundColor: "transparent",
   },
-  fabButton: {
+  fabButtonWrapper: {
     position: "absolute",
     right: 16,
     zIndex: 10,
+  },
+  fabButton: {
     width: 56,
     height: 56,
     borderRadius: 28,

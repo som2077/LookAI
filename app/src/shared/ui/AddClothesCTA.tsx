@@ -12,7 +12,7 @@ export function AddClothesCTA() {
   if (hasActivity || plannedOutfit) return null;
 
   return (
-    <View className=" p-5 items-center   relative  mx-6 ">
+    <View className="p-5 items-center relative mx-[20px]">
       <Text
         style={{
           fontSize: 17,

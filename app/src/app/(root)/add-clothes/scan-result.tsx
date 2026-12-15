@@ -15,6 +15,7 @@ import {
 } from "@tabler/icons-react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useAuth } from "@/shared/auth";
+import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import { usePremiumLimits } from "@/features/payments/model/usePremiumLimits";
 import { useOutfitAnalysisStore } from "@/features/ai-styling/model/outfit-analysis-store";
 import * as Haptics from "expo-haptics";
@@ -388,7 +389,7 @@ export default function ScanResultScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: "#0F0E15", alignItems: "center", justifyContent: "center" }}>
         <StatusBar style="light" />
-        <ActivityIndicator size="large" color="#7C6AFF" />
+        <InstagramLoader size={42} />
         <Text style={{ color: "#AAA", marginTop: 16, fontSize: 16, fontWeight: "600" }}>{loadingText}</Text>
       </View>
     );

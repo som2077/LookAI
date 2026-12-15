@@ -6,6 +6,7 @@ import { useScanHistoryStore } from "@/features/scanning/model/scan-history-stor
 import { useSavedStore } from "@/features/wardrobe/model/saved-store";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { useAuth } from "@/shared/auth";
+import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import {
   IconAlertTriangle,
   IconArrowLeft,
@@ -164,7 +165,7 @@ export default function LabelResultScreen() {
             alignItems: "center",
           }}
         >
-          <ActivityIndicator size="large" color="#7C6AFF" />
+          <InstagramLoader size={42} />
         </View>
       )}
       <StatusBar style="light" />

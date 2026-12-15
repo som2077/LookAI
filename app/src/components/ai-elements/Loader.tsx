@@ -3,28 +3,29 @@
  * ListFooter while the assistant is streaming (replaces the old
  * TypingIndicator).
  */
+import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { colors, font, FONT_FAMILY, space } from "./theme";
-import { Spinner } from "./Spinner";
 
 export interface LoaderProps {
   /** Optional caption (e.g. "StyleAI is thinking…"). */
   caption?: string;
-  /** Size of the dots. */
+  /** Size of the morphing shape. */
   size?: number;
-  /** Color of the dots. */
+  /** Solid fill color (omit for multicolor Google shapes). */
   color?: string;
 }
 
 export function Loader({
   caption = "StyleAI is thinking…",
-  size = 7,
-  color = colors.textMuted,
+  size = 20,
+  color,
 }: LoaderProps) {
+  const iconSize = size <= 10 ? 20 : size;
   return (
     <View style={styles.row}>
-      <Spinner size={size} color={color} gap={4} />
+      <InstagramLoader size={iconSize} color={color} />
       {caption ? (
         <Text style={[styles.caption, { fontFamily: FONT_FAMILY["500"] }]}>
           {caption}

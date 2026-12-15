@@ -42,7 +42,7 @@ const config: ExpoConfig = {
       "android.permission.WRITE_CALENDAR",
     ],
     adaptiveIcon: {
-      backgroundColor: "#000000",
+      backgroundColor: "#FFFFFF",
       foregroundImage: "./assets/android/playstore-icon-padded.png",
     },
     edgeToEdgeEnabled: true,

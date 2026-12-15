@@ -97,7 +97,7 @@ export default function BodyTypesScreen() {
 
   return (
     <View className="flex-1 px-6 pb-8">
-      <OnboardingHeader step={4} />
+      <OnboardingHeader step={3} showProgress={fromProfile !== "true"} />
 
       <View className="mt-4">
         <Text className="text-4xl font-sans font-semibold tracking-tight text-white">

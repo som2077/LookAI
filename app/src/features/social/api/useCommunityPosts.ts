@@ -15,7 +15,7 @@ import { FAKE_COMMUNITY_POSTS } from "@/shared/data/fake-data";
 export interface CommunityPost {
   id: string;
   user_id: string;
-  image_url: string;
+  image_url: string | null;
   caption: string;
   likes_count: number;
   created_at: string;
@@ -55,7 +55,7 @@ const usePostsStore = create<CommunityPostsStore>((set) => ({
 
 const removeOptimisticPosts = () => {
   usePostsStore.setState((state) => ({
-    posts: state.posts.filter((post) => !post.id.includes("0.")),
+    posts: state.posts.filter((post) => !post.id.startsWith("optimistic-")),
   }));
 };
 
@@ -108,7 +108,7 @@ export function useCommunityPosts() {
 
         const localMockPosts = usePostsStore
           .getState()
-          .posts.filter((p) => p.id.includes("0."));
+          .posts.filter((p) => p.id.startsWith("optimistic-"));
 
         if (nextPage === 0) {
           if (localMockPosts.length > 0 && backendPosts.length > 0) {
@@ -325,9 +325,9 @@ export function useCommunityPosts() {
     setUploading(true);
     const { nickname, username } = useOnboardingState.getState();
     const newPost: CommunityPost = {
-      id: Math.random().toString(),
+      id: `optimistic-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       user_id: userId || "mock_user",
-      image_url: imageUri,
+      image_url: imageUri || null,
       caption: caption,
       likes_count: 0,
       created_at: new Date().toISOString(),
@@ -346,18 +346,63 @@ export function useCommunityPosts() {
         return true;
       }
 
-      let cloudinaryUrl = null;
+      let uploadedImageUrl: string | null = null;
       if (imageUri) {
-        cloudinaryUrl = await uploadToCloudinary(imageUri);
-        if (!cloudinaryUrl) {
+        if (process.env.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim()) {
+          uploadedImageUrl = await uploadToCloudinary(
+            imageUri,
+            "community_posts",
+          );
+        }
+
+        if (!uploadedImageUrl) {
+          const rawExt = (imageUri.split(".").pop() || "jpg")
+            .split("?")[0]
+            .toLowerCase();
+          const ext = ["jpg", "jpeg", "png", "webp"].includes(rawExt)
+            ? rawExt
+            : "jpg";
+          const contentType =
+            ext === "png"
+              ? "image/png"
+              : ext === "webp"
+                ? "image/webp"
+                : "image/jpeg";
+          const fileName = `${userId}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+
+          const formData = new FormData();
+          formData.append("file", {
+            uri: imageUri,
+            name: fileName.split("/").pop()!,
+            type: contentType,
+          } as unknown as Blob);
+
+          const { error: uploadErr } = await supabase.storage
+            .from("community-posts")
+            .upload(fileName, formData, {
+              contentType,
+              upsert: false,
+            });
+
+          if (uploadErr) {
+            throw uploadErr;
+          }
+
+          const { data: publicData } = supabase.storage
+            .from("community-posts")
+            .getPublicUrl(fileName);
+          uploadedImageUrl = publicData?.publicUrl ?? null;
+        }
+
+        if (!uploadedImageUrl) {
           throw new Error("Image upload failed. Please try again.");
         }
       }
 
       const { error } = await supabase.from("community_posts").insert({
         user_id: userId,
-        image_url: cloudinaryUrl,
-        caption: caption,
+        image_url: uploadedImageUrl,
+        caption: caption || null,
       });
 
       if (error) throw error;

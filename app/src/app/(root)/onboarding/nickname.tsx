@@ -5,7 +5,7 @@ import { useSupabase } from "@/shared/supabase/use-supabase";
 import { useUser } from "@/shared/auth";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Text, TextInput, View } from "react-native";
 
 const MAX_LENGTH = 15;
@@ -15,11 +15,41 @@ export default function NicknameScreen() {
   const router = useRouter();
   const { fromProfile } = useLocalSearchParams<{ fromProfile?: string }>();
   const { user } = useUser();
-  const { supabase } = useSupabase();
-  const { nickname, setNickname, username, setUsername, completeOnboarding } =
-    useOnboardingState();
+  const { supabase, isInitializing } = useSupabase();
+  const {
+    nickname,
+    setNickname,
+    username,
+    setUsername,
+    completeOnboarding,
+    isSaving,
+    error: onboardingError,
+  } = useOnboardingState();
   const [usernameError, setUsernameError] = useState("");
   const [isChecking, setIsChecking] = useState(false);
+  const prefilledRef = useRef(false);
+
+  // Prefill nickname from Google account once so onboarding feels effortless
+  useEffect(() => {
+    if (prefilledRef.current || !user) return;
+    prefilledRef.current = true;
+    if (!nickname.trim()) {
+      const candidate = (user.firstName || user.fullName || "").trim();
+      if (candidate) setNickname(candidate.slice(0, MAX_LENGTH));
+    }
+    if (!username.trim()) {
+      const rawHandle =
+        user.username ||
+        user.email?.split("@")[0] ||
+        user.firstName ||
+        "";
+      const cleanHandle = rawHandle
+        .toLowerCase()
+        .replace(/[^a-z0-9_]/g, "")
+        .slice(0, MAX_LENGTH);
+      if (cleanHandle) setUsername(cleanHandle);
+    }
+  }, [user, nickname, username, setNickname, setUsername]);
 
   const handleContinue = async () => {
     mixpanelAnalytics.captureEvent("onboarding_step_completed", { step: "nickname" });
@@ -67,8 +97,21 @@ export default function NicknameScreen() {
       if (fromProfile === "true") {
         if (user) await completeOnboarding(user.id, supabase);
         router.back();
-      } else {
-        router.push("/(root)/onboarding/comparison" as any);
+        return;
+      }
+
+      if (isInitializing || !user?.id) {
+        setUsernameError("Session is still loading. Please try again.");
+        return;
+      }
+
+      const success = await completeOnboarding(user.id, supabase, user.imageUrl);
+      if (success) {
+        mixpanelAnalytics.captureEvent("onboarding_completed", {
+          photo_count: 0,
+          total_steps: 5,
+        });
+        router.replace("/(root)/(tabs)" as never);
       }
     } catch (e) {
       console.error(e);
@@ -78,9 +121,11 @@ export default function NicknameScreen() {
     }
   };
 
+  const displayError = usernameError || onboardingError || "";
+
   return (
     <View className="flex-1 px-6 pb-8">
-      <OnboardingHeader step={7} />
+      <OnboardingHeader step={5} showProgress={fromProfile !== "true"} />
 
       <View className="mt-4">
         <Text className="text-4xl font-sans font-semibold tracking-tight text-white">
@@ -128,7 +173,7 @@ export default function NicknameScreen() {
           maxLength={MAX_LENGTH}
           autoCapitalize="none"
           className={`rounded-xl border bg-[#16181C] px-5 py-5 text-base font-sans font-medium text-white ${
-            usernameError ? "border-red-500" : "border-[#2F3336]"
+            displayError ? "border-red-500" : "border-[#2F3336]"
           }`}
         />
         <View className="flex-row justify-between items-start mt-2">
@@ -136,9 +181,9 @@ export default function NicknameScreen() {
             <Text className="text-xs font-sans text-[#71767B]">
               Only letters, numbers, and underscores
             </Text>
-            {!!usernameError && (
+            {!!displayError && (
               <Text className="text-sm font-sans font-medium text-red-500 mt-1">
-                {usernameError}
+                {displayError}
               </Text>
             )}
           </View>
@@ -151,7 +196,9 @@ export default function NicknameScreen() {
       <View className="mt-auto">
         <ContinueButton
           onPress={handleContinue}
-          disabled={!nickname.trim() || !username.trim() || isChecking}
+          disabled={!nickname.trim() || !username.trim()}
+          loading={isChecking || isSaving}
+          label={fromProfile === "true" ? "Save" : "Finish"}
         />
       </View>
     </View>

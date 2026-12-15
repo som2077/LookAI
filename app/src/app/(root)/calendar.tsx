@@ -10,6 +10,7 @@ import {
   getOccasionIcon,
 } from "@/shared/constants/occasions";
 import { CalendarPlanBanner } from "@/shared/ui/CalendarPlanBanner";
+import { GlassBottomSheet } from "@/shared/ui/GlassBottomSheet";
 import { useFocusEffect } from "@react-navigation/native";
 import { ResizeMode, Video } from "expo-av";
 import { Image as ExpoImage } from "expo-image";
@@ -27,9 +28,7 @@ import {
   Animated,
   Dimensions,
   InteractionManager,
-  KeyboardAvoidingView,
   Modal,
-  PanResponder,
   Pressable,
   ScrollView,
   Text,
@@ -89,114 +88,31 @@ const isSameDay = (d1: Date, d2: Date) =>
   d1.getMonth() === d2.getMonth() &&
   d1.getDate() === d2.getDate();
 
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
-
 // Reusable Bottom Sheet
 function BottomSheet({
   visible,
   onClose,
   children,
-  backgroundColor = "#16181C",
 }: {
   visible: boolean;
   onClose: () => void;
   children: React.ReactNode;
   backgroundColor?: string;
 }) {
-  const slideAnim = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
-
-  useEffect(() => {
-    Animated.timing(slideAnim, {
-      toValue: visible ? 0 : SCREEN_HEIGHT,
-      duration: 250,
-      useNativeDriver: true,
-    }).start();
-  }, [visible, slideAnim]);
-
-  const dismiss = (dy: number, vy: number) => {
-    if (dy > 80 || vy > 0.5) {
-      Animated.timing(slideAnim, {
-        toValue: SCREEN_HEIGHT,
-        duration: 200,
-        useNativeDriver: true,
-      }).start(() => onClose());
-    } else {
-      Animated.spring(slideAnim, {
-        toValue: 0,
-        useNativeDriver: true,
-      }).start();
-    }
-  };
-
-  // Drag handle pan — always works regardless of scroll position
-  const handlePan = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: (_: any, g: any) =>
-        Math.abs(g.dy) > Math.abs(g.dx),
-      onPanResponderMove: (_: any, g: any) => {
-        if (g.dy > 0) slideAnim.setValue(g.dy);
-      },
-      onPanResponderRelease: (_: any, g: any) => dismiss(g.dy, g.vy),
-    }),
-  ).current;
-
   return (
-    <Modal
+    <GlassBottomSheet
       visible={visible}
-      transparent
-      animationType="none"
-      onRequestClose={onClose}
+      onClose={onClose}
+      showCloseButton={false}
+      keyboardAvoiding
     >
-      <KeyboardAvoidingView
-        behavior={"height"}
-        style={{ flex: 1 }}
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <Pressable
-          style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.72)" }}
-          onPress={onClose}
-        />
-        <Animated.View
-          style={{
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-            maxHeight: "85%",
-            backgroundColor,
-            borderTopWidth: 1,
-            borderTopColor: "rgba(255,255,255,0.12)",
-            borderTopLeftRadius: 32,
-            borderTopRightRadius: 32,
-            paddingBottom: 40,
-            transform: [{ translateY: slideAnim }],
-          }}
-        >
-          {/* Drag handle — pan here to dismiss */}
-          <View
-            {...handlePan.panHandlers}
-            style={{ paddingBottom: 8, paddingTop: 14, alignItems: "center" }}
-          >
-            <View
-              style={{
-                width: 40,
-                height: 4,
-                borderRadius: 2,
-                backgroundColor: "#2F3336",
-              }}
-            />
-          </View>
-
-          {/* Scrollable content — no pan interference */}
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            {children}
-          </ScrollView>
-        </Animated.View>
-      </KeyboardAvoidingView>
-    </Modal>
+        {children}
+      </ScrollView>
+    </GlassBottomSheet>
   );
 }
 

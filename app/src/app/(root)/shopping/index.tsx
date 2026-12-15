@@ -19,6 +19,7 @@ import {
 import { COLORS } from "@/shared/theme/tokens";
 import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
 import { GlassSurface } from "@/shared/ui/GlassSurface";
+import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import {
   IconArrowLeft,
   IconBell,
@@ -657,7 +658,7 @@ export default function ShoppingHubScreen() {
 
             {loading ? (
               <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-                <ActivityIndicator color={COLORS.accentViolet} size="large" />
+                <InstagramLoader size={42} />
               </View>
             ) : (
               <FlatList

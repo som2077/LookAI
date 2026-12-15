@@ -42,13 +42,13 @@ export default function GenderScreen() {
       if (user) await completeOnboarding(user.id, supabase);
       router.back();
     } else {
-      router.push("/(root)/onboarding/age");
+      router.push("/(root)/onboarding/height");
     }
   }, [gender, fromProfile, user, supabase, completeOnboarding]);
 
   return (
     <View className="flex-1 px-6 pb-8">
-      <OnboardingHeader step={1} />
+      <OnboardingHeader step={1} showProgress={fromProfile !== "true"} />
 
       <View className="mt-4">
         <Text className="text-4xl font-sans font-semibold tracking-tight text-white">

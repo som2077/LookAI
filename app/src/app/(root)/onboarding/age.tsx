@@ -20,7 +20,7 @@ export default function AgeScreen() {
     <View className="flex-1 mx-auto pb-8 ">
       {/* Header */}
       <View className="px-6">
-        <OnboardingHeader step={2} />
+        <OnboardingHeader step={2} showProgress={fromProfile !== "true"} />
       </View>
 
       {/* Title */}

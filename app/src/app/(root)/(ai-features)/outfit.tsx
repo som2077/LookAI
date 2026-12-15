@@ -2,6 +2,7 @@ import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { trackAiUsage } from "@/shared/telemetry/ai-usage";
 import { useRevenueCat } from "@/features/payments/model/useRevenueCat";
 import { BrandLogo } from "@/shared/ui/BrandLogo";
+import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import { showToast } from "@/shared/ui/toast-store";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { useProfileStore, useTryOnCacheStore } from "@/features/profile/model/phia-profile-store";
@@ -344,7 +345,7 @@ export default function OutfitScreen() {
               paddingHorizontal: 32,
             }}
           >
-            <ActivityIndicator size="large" color="#7C6AFF" />
+            <InstagramLoader size={44} />
             <Text
               style={{
                 fontSize: 18,

@@ -1,5 +1,12 @@
 import { COLORS } from "@/shared/theme/tokens";
-import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
+import {
+  GlassSheetBackground,
+  renderGlassBackdrop,
+} from "@/shared/ui/GlassBottomSheet";
+import BottomSheet, {
+  type BottomSheetBackdropProps,
+  BottomSheetScrollView,
+} from "@gorhom/bottom-sheet";
 import {
   IconAlertCircle,
   IconCamera,
@@ -105,14 +112,14 @@ export const ThriftResultsSheet = forwardRef<BottomSheet, ThriftResultsSheetProp
         snapPoints={snapPoints}
         enablePanDownToClose
         onClose={onClose}
-        backgroundStyle={{
-          backgroundColor: "#111216",
-          borderTopLeftRadius: 24,
-          borderTopRightRadius: 24,
-          borderTopWidth: 1,
-          borderColor: COLORS.borderGlass,
+        backgroundComponent={GlassSheetBackground}
+        backdropComponent={(props: BottomSheetBackdropProps) =>
+          renderGlassBackdrop(props, 0, -1)
+        }
+        handleIndicatorStyle={{
+          backgroundColor: "rgba(255, 255, 255, 0.28)",
+          width: 38,
         }}
-        handleIndicatorStyle={{ backgroundColor: COLORS.textSecondary, width: 42 }}
       >
         <BottomSheetScrollView
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 36 }}

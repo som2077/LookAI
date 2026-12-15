@@ -446,7 +446,7 @@ END $$;
 CREATE TABLE IF NOT EXISTS public.community_posts (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES public.user_profiles(user_id) ON DELETE CASCADE,
-  image_url TEXT NOT NULL,
+  image_url TEXT,
   caption TEXT,
   style_tags TEXT[] DEFAULT '{}',
   item_tags JSONB DEFAULT '[]',

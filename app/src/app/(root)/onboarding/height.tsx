@@ -16,7 +16,7 @@ export default function HeightScreen() {
   const { height, setHeight, completeOnboarding } = useOnboardingState();
   return (
     <View className="flex-1 px-6 pb-8">
-      <OnboardingHeader step={3} />
+      <OnboardingHeader step={2} showProgress={fromProfile !== "true"} />
 
       <View className="mt-4">
         <Text className="text-4xl font-sans font-semibold tracking-tight text-white">

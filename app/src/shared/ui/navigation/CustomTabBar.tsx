@@ -1,6 +1,6 @@
 import { useUser } from "@/shared/auth";
 import type { MaterialTopTabBarProps } from "@react-navigation/material-top-tabs";
-import { IconBuildingStore, IconPlus } from "@tabler/icons-react-native";
+import { IconPlus, IconShoppingBag } from "@tabler/icons-react-native";
 import { Image as ExpoImage } from "expo-image";
 import { useRouter, type Href } from "expo-router";
 import LottieView from "lottie-react-native";
@@ -214,11 +214,11 @@ export function CustomTabBar({
           testID={options?.tabBarButtonTestID}
           accessibilityLabel={label}
         >
-          <IconBuildingStore
-            size={26}
+          <IconShoppingBag
+            size={27}
             color={focused ? "#FFFFFF" : "#71767B"}
-            strokeWidth={focused ? 2.1 : 1.7}
-            style={{ opacity: focused ? 1 : 0.65 }}
+            strokeWidth={focused ? 2.15 : 1.85}
+            style={{ opacity: focused ? 1 : 0.45 }}
           />
         </AnimatedTabButton>
       );

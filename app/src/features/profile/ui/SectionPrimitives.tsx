@@ -10,8 +10,17 @@
  *   - Body text 14px, primary text near-black (#1D1D1D / #1D1A27).
  *   - Section titles 18px extra-bold, 24px top margin.
  */
+import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
-import { Pressable, Text as RNText, StyleSheet, TextProps, View } from "react-native";
+import {
+  Platform,
+  Pressable,
+  Text as RNText,
+  StyleSheet,
+  TextProps,
+  View,
+} from "react-native";
 
 // ─── Text wrapper that maps fontWeight to the Bricolage Grotesque family ────
 // Mirrors the local wrapper at the top of profile.tsx so the font
@@ -65,10 +74,10 @@ export const CardContainer = ({
   <View
     style={[
       {
-        backgroundColor: "rgba(22, 24, 28, 0.78)",
-        borderRadius: 20,
+        backgroundColor: "rgba(22, 24, 28, 0.56)",
+        borderRadius: 22,
         overflow: "hidden",
-        borderColor: "rgba(255, 255, 255, 0.12)",
+        borderColor: "rgba(255, 255, 255, 0.14)",
         borderWidth: 1,
         shadowColor: "#000000",
         shadowOpacity: 0.45,
@@ -79,6 +88,20 @@ export const CardContainer = ({
       style,
     ]}
   >
+    <BlurView
+      intensity={Platform.OS === "ios" ? 55 : 24}
+      tint={Platform.OS === "ios" ? "systemThinMaterialDark" : "dark"}
+      blurReductionFactor={Platform.OS === "android" ? 2 : 1}
+      experimentalBlurMethod="dimezisBlurView"
+      style={StyleSheet.absoluteFillObject}
+    />
+    <LinearGradient
+      colors={["rgba(255, 255, 255, 0.08)", "rgba(255, 255, 255, 0.01)"]}
+      start={{ x: 0.5, y: 0 }}
+      end={{ x: 0.5, y: 1 }}
+      pointerEvents="none"
+      style={StyleSheet.absoluteFillObject}
+    />
     {children}
   </View>
 );
@@ -103,12 +126,14 @@ export const ListItem = ({
   <>
     <Pressable
       onPress={onPress}
-      style={{
+      style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",
         paddingVertical: 14,
         paddingHorizontal: 16,
-      }}
+        backgroundColor:
+          pressed && onPress ? "rgba(255, 255, 255, 0.05)" : "transparent",
+      })}
     >
       {icon ? <View style={{ marginRight: 12 }}>{icon}</View> : null}
       <View style={{ flex: 1 }}>
@@ -135,8 +160,8 @@ export const ListItem = ({
     {hasBorder && (
       <View
         style={{
-          height: 1,
-          backgroundColor: "#2F3336",
+          height: StyleSheet.hairlineWidth,
+          backgroundColor: "rgba(255, 255, 255, 0.09)",
           marginHorizontal: 16,
         }}
       />

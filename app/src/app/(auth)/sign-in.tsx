@@ -1,12 +1,18 @@
-import { completeOAuthFromUrl } from "@/shared/auth/oauth";
+import {
+  completeOAuthFromUrl,
+  consumeLastOAuthError,
+  getOAuthRedirectUrl,
+  hasOAuthCallbackPayload,
+} from "@/shared/auth/oauth";
 import { supabase } from "@/shared/supabase/client";
 import { BrandLogo } from "@/shared/ui/BrandLogo";
 import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
+import { useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Dimensions,
@@ -46,8 +52,8 @@ const SLIDES = [
       require("@/assets/images/auth_right.jpg"),
       require("@/assets/images/mirror_selfie_girl.jpg"),
     ],
-    title: "Guidance you can trust",
-    desc: "Achieve your goals with daily missions designed with doctors and health coaches.",
+    title: "Styling you can trust",
+    desc: "Get personalized daily outfit ideas tailored to your wardrobe, weather, and occasion.",
   },
   {
     id: "2",
@@ -57,8 +63,8 @@ const SLIDES = [
       require("@/assets/images/auth_bubbles_hero.jpg"),
       require("@/assets/images/auth_center.jpg"),
     ],
-    title: "You're in control",
-    desc: "Share a Health Report with your doctor or health coach. Control what data you share with other apps.",
+    title: "Your digital closet",
+    desc: "Scan your clothes in seconds and plan effortless looks without morning guesswork.",
   },
   {
     id: "3",
@@ -110,11 +116,29 @@ export default function SignIn() {
     };
   }, []);
 
+  useFocusEffect(
+    useCallback(() => {
+      const pendingError = consumeLastOAuthError();
+      if (pendingError) {
+        setError(pendingError);
+      }
+    }, []),
+  );
+
   const onGooglePress = async () => {
     setIsLoading(true);
     setError("");
+    consumeLastOAuthError();
+
+    let capturedRedirectUrl: string | null = null;
+    const urlSub = Linking.addEventListener("url", ({ url }) => {
+      if (hasOAuthCallbackPayload(url)) {
+        capturedRedirectUrl = url;
+      }
+    });
+
     try {
-      const redirectTo = Linking.createURL("auth/callback", { scheme: "look-ai" });
+      const redirectTo = getOAuthRedirectUrl();
       const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
@@ -129,13 +153,34 @@ export default function SignIn() {
       }
 
       const authResult = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-      if (authResult.type !== "success" || !authResult.url) {
+      let callbackUrl =
+        authResult.type === "success" && authResult.url
+          ? authResult.url
+          : capturedRedirectUrl;
+
+      // On Android, AppState can return to "active" a beat before Linking delivers
+      // the redirect intent, causing openAuthSessionAsync to resolve as "dismiss".
+      if (
+        !callbackUrl &&
+        Platform.OS === "android" &&
+        authResult.type === "dismiss"
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        callbackUrl = capturedRedirectUrl;
+      }
+
+      if (!callbackUrl) {
+        const callbackError = consumeLastOAuthError();
+        if (callbackError) {
+          setError(callbackError);
+          return;
+        }
         if (authResult.type === "cancel" || authResult.type === "dismiss") return;
         setError("Google sign-in could not be completed.");
         return;
       }
 
-      const result = await completeOAuthFromUrl(authResult.url);
+      const result = await completeOAuthFromUrl(callbackUrl);
       if (!result.ok) {
         setError(result.error || "Google sign-in could not be completed.");
         return;
@@ -146,6 +191,7 @@ export default function SignIn() {
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
+      urlSub.remove();
       setIsLoading(false);
     }
   };

@@ -1,4 +1,9 @@
 import { supabase } from "@/shared/supabase/client";
+import Constants, { ExecutionEnvironment } from "expo-constants";
+import * as Linking from "expo-linking";
+import { Platform } from "react-native";
+
+export const NATIVE_OAUTH_REDIRECT_URL = "look-ai://auth/callback";
 
 export interface OAuthCallbackResult {
   ok: boolean;
@@ -7,6 +12,55 @@ export interface OAuthCallbackResult {
 
 const inFlightOAuth = new Map<string, Promise<OAuthCallbackResult>>();
 const completedOAuth = new Map<string, OAuthCallbackResult>();
+let lastOAuthError: string | null = null;
+
+/**
+ * Returns a stable OAuth redirect URI across dev-client, standalone, and web.
+ * Avoids `Linking.createURL` prepending Metro's `hostUri` on dev-client builds
+ * (which produces `look-ai://<ip>:8081auth/callback` without a path slash).
+ */
+export function getOAuthRedirectUrl(): string {
+  if (
+    Platform.OS === "web" ||
+    Constants.executionEnvironment === ExecutionEnvironment.StoreClient
+  ) {
+    return Linking.createURL("auth/callback");
+  }
+  return NATIVE_OAUTH_REDIRECT_URL;
+}
+
+export function setLastOAuthError(message: string | null | undefined) {
+  lastOAuthError = message?.trim() || null;
+}
+
+export function consumeLastOAuthError(): string | null {
+  const err = lastOAuthError;
+  lastOAuthError = null;
+  return err;
+}
+
+export function hasOAuthCallbackPayload(url: string | null | undefined): boolean {
+  if (!url || !url.includes("auth/callback")) return false;
+  return (
+    url.includes("code=") ||
+    url.includes("access_token=") ||
+    url.includes("error=") ||
+    url.includes("error_description=")
+  );
+}
+
+function normalizeOAuthError(message: string | undefined): string {
+  const raw = message?.trim() ?? "";
+  if (!raw) return "Google sign-in failed. Please try again.";
+  if (
+    raw.startsWith("<") ||
+    raw.includes("Unexpected token '<'") ||
+    raw.includes("JSON Parse error")
+  ) {
+    return "Authentication server temporarily unavailable. Please try again.";
+  }
+  return raw;
+}
 
 function safeDecode(value: string): string {
   const normalized = value.replace(/\+/g, " ");
@@ -94,7 +148,7 @@ export function completeOAuthFromUrl(url: string): Promise<OAuthCallbackResult> 
         const { error: exchangeErr } =
           await supabase.auth.exchangeCodeForSession(code);
         if (exchangeErr) {
-          return { ok: false, error: exchangeErr.message };
+          return { ok: false, error: normalizeOAuthError(exchangeErr.message) };
         }
       } else if (accessToken && refreshToken) {
         const { error: sessionErr } = await supabase.auth.setSession({
@@ -102,7 +156,7 @@ export function completeOAuthFromUrl(url: string): Promise<OAuthCallbackResult> 
           refresh_token: refreshToken,
         });
         if (sessionErr) {
-          return { ok: false, error: sessionErr.message };
+          return { ok: false, error: normalizeOAuthError(sessionErr.message) };
         }
       }
 
@@ -112,10 +166,9 @@ export function completeOAuthFromUrl(url: string): Promise<OAuthCallbackResult> 
     } catch (err) {
       return {
         ok: false,
-        error:
-          err instanceof Error && err.message
-            ? err.message
-            : "Google sign-in failed. Please try again.",
+        error: normalizeOAuthError(
+          err instanceof Error ? err.message : undefined,
+        ),
       };
     } finally {
       inFlightOAuth.delete(dedupeKey);

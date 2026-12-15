@@ -2,6 +2,8 @@ import { useCommunityPosts } from "@/features/social/api/useCommunityPosts";
 import { useNotifications } from "@/features/social/api/useNotifications";
 import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
+import { GlassBottomSheet } from "@/shared/ui/GlassBottomSheet";
+import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
 import { FlashList } from "@shopify/flash-list";
 import {
@@ -22,11 +24,8 @@ import { StatusBar } from "expo-status-bar";
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Animated,
   Keyboard,
-  KeyboardAvoidingView,
   Modal,
-  PanResponder,
   RefreshControl,
   Image as RNImage,
   Text as RNText,
@@ -37,10 +36,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 // Defer the image-zoom-viewer library until the user actually opens the
 // full-screen viewer. The library is a few hundred KB and only matters
 // for the rare "tap post to zoom" path — keep it out of the initial bundle.
@@ -130,283 +126,185 @@ function RepliesBottomSheet({
   onAddReply?: (content: string) => void;
 }) {
   const { height: SCREEN_HEIGHT } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const slideAnim = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
   const [replyText, setReplyText] = useState("");
   const [isSubmittingReply, setIsSubmittingReply] = useState(false);
 
-  React.useEffect(() => {
-    Animated.timing(slideAnim, {
-      toValue: visible ? 0 : SCREEN_HEIGHT,
-      duration: 250,
-      useNativeDriver: true,
-    }).start();
-  }, [visible, slideAnim]);
-
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: (_, gestureState) => {
-        return (
-          gestureState.dy > 0 &&
-          Math.abs(gestureState.dy) > Math.abs(gestureState.dx)
-        );
-      },
-      onPanResponderMove: (_, gestureState) => {
-        if (gestureState.dy > 0) {
-          slideAnim.setValue(gestureState.dy);
-        }
-      },
-      onPanResponderRelease: (_, gestureState) => {
-        if (gestureState.dy > 100 || gestureState.vy > 0.5) {
-          Animated.timing(slideAnim, {
-            toValue: SCREEN_HEIGHT,
-            duration: 200,
-            useNativeDriver: true,
-          }).start(() => {
-            onClose();
-          });
-        } else {
-          Animated.timing(slideAnim, {
-            toValue: 0,
-            duration: 250,
-            useNativeDriver: true,
-          }).start();
-        }
-      },
-    }),
-  ).current;
+  const replyFooter = !isMyPost ? (
+    <View
+      style={{
+        paddingHorizontal: 14,
+        flexDirection: "row",
+        alignItems: "center",
+      }}
+    >
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          flex: 1,
+          backgroundColor: "rgba(255, 255, 255, 0.07)",
+          borderRadius: 22,
+          borderWidth: 1,
+          borderColor: "rgba(255, 255, 255, 0.14)",
+          paddingHorizontal: 6,
+          paddingVertical: 4,
+          minHeight: 44,
+        }}
+      >
+        <TextInput
+          placeholder="Type your reply..."
+          placeholderTextColor="#71767B"
+          value={replyText}
+          onChangeText={setReplyText}
+          style={{
+            flex: 1,
+            fontSize: 14,
+            color: "#E7E9EA",
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+          }}
+        />
+        <TouchableOpacity
+          disabled={isSubmittingReply || !replyText.trim()}
+          onPress={async () => {
+            setIsSubmittingReply(true);
+            const success = await addComment(post.id, replyText.trim());
+            setIsSubmittingReply(false);
+            if (success) {
+              onAddReply?.(replyText.trim());
+              setReplyText("");
+            }
+          }}
+          style={{
+            backgroundColor: replyText.trim()
+              ? "#EFF3F4"
+              : "rgba(255, 255, 255, 0.12)",
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+            justifyContent: "center",
+            alignItems: "center",
+            marginLeft: 4,
+          }}
+        >
+          {isSubmittingReply ? (
+            <ActivityIndicator
+              size="small"
+              color={replyText.trim() ? "#0F1419" : "#71767B"}
+            />
+          ) : (
+            <IconArrowNarrowUp
+              strokeWidth={2.5}
+              size={16}
+              color={replyText.trim() ? "#0F1419" : "#71767B"}
+            />
+          )}
+        </TouchableOpacity>
+      </View>
+    </View>
+  ) : undefined;
 
   return (
-    <Modal
+    <GlassBottomSheet
       visible={visible}
-      transparent
-      animationType="none"
-      onRequestClose={onClose}
+      onClose={onClose}
+      title="Replies"
+      subtitle={
+        comments.length > 0
+          ? `${comments.length} ${comments.length === 1 ? "reply" : "replies"}`
+          : undefined
+      }
+      keyboardAvoiding
+      footer={replyFooter}
     >
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <View style={{ flex: 1, justifyContent: "flex-end" }}>
-          {/* Overlay Background */}
+      <ScrollView
+        style={{ paddingHorizontal: 20, maxHeight: SCREEN_HEIGHT * 0.55 }}
+        contentContainerStyle={{ paddingTop: 12, paddingBottom: 12 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {isLoading ? (
           <View
             style={{
-              position: "absolute",
-              top: 0,
-              bottom: 0,
-              left: 0,
-              right: 0,
-              backgroundColor: "rgba(0,0,0,0.72)",
+              alignItems: "center",
+              marginTop: 24,
+              marginBottom: 24,
+              gap: 8,
             }}
           >
-            <TouchableOpacity
-              style={{ flex: 1 }}
-              onPress={onClose}
-              activeOpacity={1}
-            />
+            <ActivityIndicator color="#7C6AFF" size="small" />
+            <Text
+              style={{
+                textAlign: "center",
+                color: "#71767B",
+                fontSize: 13,
+              }}
+            >
+              Loading replies...
+            </Text>
           </View>
-
-          <Animated.View
+        ) : comments.length === 0 ? (
+          <Text
             style={{
-              backgroundColor: "#16181C",
-              borderTopWidth: 1,
-              borderTopColor: "rgba(255, 255, 255, 0.12)",
-              borderTopLeftRadius: 28,
-              borderTopRightRadius: 28,
-              paddingBottom: 20,
-              maxHeight: SCREEN_HEIGHT * 0.85,
-              flexShrink: 1,
-              marginTop: insets.top + 10,
-              transform: [{ translateY: slideAnim }],
+              textAlign: "center",
+              color: "#71767B",
+              marginTop: 20,
+              marginBottom: 20,
             }}
           >
-            <View {...panResponder.panHandlers} style={{ paddingBottom: 16 }}>
+            No replies yet. Be the first!
+          </Text>
+        ) : (
+          comments.map((comment: any) => (
+            <View
+              key={comment.id}
+              style={{ flexDirection: "row", marginBottom: 10, gap: 8 }}
+            >
+              <Image
+                source={{
+                  uri:
+                    comment.user_profiles?.avatar_url ||
+                    "https://i.pravatar.cc/80?img=1",
+                }}
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 16,
+                  backgroundColor: "rgba(255, 255, 255, 0.08)",
+                }}
+                contentFit="cover"
+              />
               <View
                 style={{
-                  alignItems: "center",
-                  paddingTop: 14,
-                  paddingBottom: 6,
+                  flex: 1,
+                  backgroundColor: "rgba(255, 255, 255, 0.06)",
+                  borderWidth: 1,
+                  borderColor: "rgba(255, 255, 255, 0.10)",
+                  padding: 10,
+                  borderRadius: 14,
                 }}
               >
-                <View
+                <RNText
                   style={{
-                    width: 40,
-                    height: 4,
-                    borderRadius: 2,
-                    backgroundColor: "#2F3336",
+                    fontWeight: "600",
+                    fontSize: 13,
+                    color: "#E7E9EA",
+                    marginBottom: 2,
                   }}
-                />
+                >
+                  {comment.user_profiles?.nickname ||
+                    comment.user_profiles?.username ||
+                    "Style Explorer"}
+                </RNText>
+                <Text style={{ fontSize: 14, color: "#9AA5B1" }}>
+                  {comment.content}
+                </Text>
               </View>
             </View>
-
-            <ScrollView
-              style={{ paddingHorizontal: 20 }}
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-            >
-              {isLoading ? (
-                <View
-                  style={{
-                    alignItems: "center",
-                    marginTop: 24,
-                    marginBottom: 24,
-                    gap: 8,
-                  }}
-                >
-                  <ActivityIndicator color="#7C6AFF" size="small" />
-                  <Text
-                    style={{
-                      textAlign: "center",
-                      color: "#71767B",
-                      fontSize: 13,
-                    }}
-                  >
-                    Loading replies...
-                  </Text>
-                </View>
-              ) : comments.length === 0 ? (
-                <Text
-                  style={{
-                    textAlign: "center",
-                    color: "#71767B",
-                    marginTop: 20,
-                    marginBottom: 20,
-                  }}
-                >
-                  No replies yet. Be the first!
-                </Text>
-              ) : (
-                comments.map((comment: any) => (
-                  <View
-                    key={comment.id}
-                    style={{ flexDirection: "row", marginBottom: 10, gap: 8 }}
-                  >
-                    <Image
-                      source={{
-                        uri:
-                          comment.user_profiles?.avatar_url ||
-                          "https://i.pravatar.cc/80?img=1",
-                      }}
-                      style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 16,
-                        backgroundColor: "#202327",
-                      }}
-                      contentFit="cover"
-                    />
-                    <View
-                      style={{
-                        flex: 1,
-                        backgroundColor: "#202327",
-                        borderWidth: 1,
-                        borderColor: "#2F3336",
-                        padding: 10,
-                        borderRadius: 12,
-                      }}
-                    >
-                      <RNText
-                        style={{
-                          fontWeight: "600",
-                          fontSize: 13,
-                          color: "#E7E9EA",
-                          marginBottom: 2,
-                        }}
-                      >
-                        {comment.user_profiles?.nickname ||
-                          comment.user_profiles?.username ||
-                          "Style Explorer"}
-                      </RNText>
-                      <Text style={{ fontSize: 14, color: "#8B98A5" }}>
-                        {comment.content}
-                      </Text>
-                    </View>
-                  </View>
-                ))
-              )}
-            </ScrollView>
-
-            {!isMyPost && (
-              <View
-                style={{
-                  paddingHorizontal: 12,
-                  paddingVertical: 12,
-                  paddingBottom: 10,
-                  borderTopWidth: 1,
-                  borderTopColor: "#2F3336",
-                  flexDirection: "row",
-                  alignItems: "center",
-                }}
-              >
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    flex: 1,
-                    backgroundColor: "#202327",
-                    borderRadius: 20,
-                    borderWidth: 1,
-                    borderColor: "#2F3336",
-                    paddingHorizontal: 6,
-                    paddingVertical: 4,
-                    minHeight: 44,
-                  }}
-                >
-                  <TextInput
-                    placeholder="Type your reply..."
-                    placeholderTextColor="#71767B"
-                    value={replyText}
-                    onChangeText={setReplyText}
-                    style={{
-                      flex: 1,
-                      fontSize: 14,
-                      color: "#E7E9EA",
-                      paddingHorizontal: 10,
-                      paddingVertical: 4,
-                    }}
-                  />
-                  <TouchableOpacity
-                    disabled={isSubmittingReply || !replyText.trim()}
-                    onPress={async () => {
-                      setIsSubmittingReply(true);
-                      const success = await addComment(
-                        post.id,
-                        replyText.trim(),
-                      );
-                      setIsSubmittingReply(false);
-                      if (success) {
-                        onAddReply?.(replyText.trim());
-                        setReplyText("");
-                      }
-                    }}
-                    style={{
-                      backgroundColor: replyText.trim() ? "#EFF3F4" : "#2F3336",
-                      width: 32,
-                      height: 32,
-                      borderRadius: 16,
-                      justifyContent: "center",
-                      alignItems: "center",
-                      marginLeft: 4,
-                    }}
-                  >
-                    {isSubmittingReply ? (
-                      <ActivityIndicator
-                        size="small"
-                        color={replyText.trim() ? "#0F1419" : "#71767B"}
-                      />
-                    ) : (
-                      <IconArrowNarrowUp
-                        strokeWidth={2.5}
-                        size={16}
-                        color={replyText.trim() ? "#0F1419" : "#71767B"}
-                      />
-                    )}
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
-          </Animated.View>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+          ))
+        )}
+      </ScrollView>
+    </GlassBottomSheet>
   );
 }
 
@@ -1109,20 +1007,13 @@ function FeedTab() {
         {loading ? (
           <View
             style={{
+              flex: 1,
               alignItems: "center",
-              marginTop: 350,
               justifyContent: "center",
+              paddingBottom: 80,
             }}
           >
-            <Video
-              // className="items-center justify-center"
-              source={require("@/assets/loading_starting.webm")}
-              style={{ width: 50, height: 50 }}
-              shouldPlay
-              isLooping
-              isMuted
-              resizeMode={ResizeMode.CONTAIN}
-            />
+            <InstagramLoader size={42} />
           </View>
         ) : posts.length === 0 ? (
           <View
@@ -1172,7 +1063,7 @@ function FeedTab() {
             ListFooterComponent={
               loadingMore ? (
                 <View style={{ paddingVertical: 24, alignItems: "center" }}>
-                  <ActivityIndicator color="#7C6AFF" />
+                  <InstagramLoader size={26} />
                 </View>
               ) : hasMore ? null : (
                 <Text

@@ -1,5 +1,6 @@
 import { useOutfitAnalysisStore } from "@/features/ai-styling/model/outfit-analysis-store";
 import { useSavedStore } from "@/features/wardrobe/model/saved-store";
+import { BrandLogo } from "@/shared/ui/BrandLogo";
 import {
   IconArrowLeft,
   IconBookmark,
@@ -43,11 +44,7 @@ function AITipCard({ score }: { score: number }) {
   return (
     <View style={styles.tipCard}>
       <View style={[styles.tipHeader]}>
-        <ExpoImage
-          source={require("@/assets/images/getStartedLogo.png")}
-          style={{ width: 90, height: 34 }}
-          contentFit="contain"
-        />
+        <BrandLogo size="sm" />
         <Text style={styles.tipTitle}>Style Tip</Text>
       </View>
       <Text style={styles.tipText}>{tip}</Text>

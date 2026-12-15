@@ -57,7 +57,15 @@ export function getErrorMessage(error: unknown): string {
   }
 
   const err = error instanceof Error ? error : null;
-  const msg = (err?.message ?? String(error)).toLowerCase();
+  const rawMessage =
+    err?.message ??
+    (typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof (error as { message?: unknown }).message === "string"
+      ? (error as { message: string }).message
+      : "");
+  const msg = (rawMessage || String(error)).toLowerCase();
 
   if (msg.includes("too small") || msg.includes("invalid image")) {
     return "Image too small. Please use a clearer photo.";
@@ -79,5 +87,5 @@ export function getErrorMessage(error: unknown): string {
   if (err?.name === "AbortError") {
     return "The request timed out. Please try again.";
   }
-  return err?.message || "Something went wrong. Please try again.";
+  return rawMessage || "Something went wrong. Please try again.";
 }

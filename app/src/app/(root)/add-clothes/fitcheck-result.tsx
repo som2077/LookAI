@@ -24,6 +24,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Stop, Rect, Line } from "react-native-svg";
+import { GlassSheetBackground } from '@/shared/ui/GlassBottomSheet';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 
 type FitCheckParams = {
@@ -266,8 +267,8 @@ export default function FitCheckResultScreen() {
         ref={bottomSheetRef}
         index={0}
         snapPoints={snapPoints}
-        backgroundStyle={{ backgroundColor: '#000000', borderTopWidth: 1, borderTopColor: '#2F3336', borderRadius: 32 }}
-        handleIndicatorStyle={{ backgroundColor: '#2F3336', width: 40 }}
+        backgroundComponent={GlassSheetBackground}
+        handleIndicatorStyle={{ backgroundColor: 'rgba(255, 255, 255, 0.28)', width: 38 }}
       >
         <BottomSheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
           <View className="px-5 pt-2">

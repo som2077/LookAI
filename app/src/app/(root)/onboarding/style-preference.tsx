@@ -83,31 +83,18 @@ const StyleChip = React.memo(function StyleChip({
 const styles = [
   "Casual",
   "Streetwear",
-  "Y2k",
-  "Preppy",
-  "Scandinavian",
-  "Oversized",
-  "Glam",
   "Minimal",
   "Smart casual",
   "Business Casual",
-  "Quiet Luxury",
   "Old Money",
-  "Luxury",
-  "Vintage",
-  "Bohemian",
-  "Soft",
+  "Y2k",
+  "Oversized",
   "Athleisure",
   "Formal",
-  "Edgy",
-  "Dark",
+  "Vintage",
+  "Bohemian",
   "Party",
-  "Light",
-  "Techwear",
-  "Sporty",
-  "Grunge",
   "Vacation",
-  "Not sure",
 ];
 
 export default function StylePreferenceScreen() {
@@ -121,13 +108,13 @@ export default function StylePreferenceScreen() {
 
   const handleContinue = useCallback(async () => {
     mixpanelAnalytics.captureEvent("onboarding_step_completed", { step: "style-preference" });
-    if (stylePreferences.length !== 5) return;
+    if (stylePreferences.length === 0) return;
 
     if (fromProfile === "true") {
       if (user) await completeOnboarding(user.id, supabase);
       router.back();
     } else {
-      router.push("/(root)/onboarding/full-length-pics");
+      router.push("/(root)/onboarding/nickname" as any);
     }
   }, [
     router,
@@ -140,7 +127,7 @@ export default function StylePreferenceScreen() {
 
   return (
     <View className="flex-1 px-6 pb-8">
-      <OnboardingHeader step={5} />
+      <OnboardingHeader step={4} showProgress={fromProfile !== "true"} />
 
       <View className="mt-4">
         <Text className="text-4xl font-sans font-semibold tracking-tight text-white">
@@ -172,7 +159,7 @@ export default function StylePreferenceScreen() {
       <View className="absolute inset-x-6 bottom-8">
         <ContinueButton
           onPress={handleContinue}
-          disabled={stylePreferences.length !== 5}
+          disabled={stylePreferences.length === 0}
         />
       </View>
     </View>

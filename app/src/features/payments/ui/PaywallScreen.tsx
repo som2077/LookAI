@@ -1,5 +1,6 @@
+import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import React from "react";
-import { View, StyleSheet, ActivityIndicator } from "react-native";
+import { View, StyleSheet } from "react-native";
 import RevenueCatUI from "react-native-purchases-ui";
 import { useRouter } from "expo-router";
 import { useRevenueCat } from "../model/useRevenueCat";
@@ -11,7 +12,7 @@ export default function PaywallScreen() {
   if (!isReady) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#6366f1" />
+        <InstagramLoader size={42} />
       </View>
     );
   }

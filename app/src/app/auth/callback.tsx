@@ -1,43 +1,47 @@
 import { useAuth } from "@/shared/auth";
-import { completeOAuthFromUrl } from "@/shared/auth/oauth";
+import {
+  completeOAuthFromUrl,
+  hasOAuthCallbackPayload,
+  setLastOAuthError,
+} from "@/shared/auth/oauth";
+import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
-import { useEffect, useRef } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { useCallback, useEffect, useRef } from "react";
+import { View } from "react-native";
 
 export default function AuthCallbackScreen() {
   const { isLoaded, isSignedIn } = useAuth();
   const router = useRouter();
   const linkingUrl = Linking.useLinkingURL();
   const handledUrlRef = useRef<string | null>(null);
+  const inFlightRef = useRef(false);
 
-  const returnToSignIn = () => {
+  const returnToSignIn = useCallback(() => {
     if (router.canGoBack()) {
       router.back();
     } else {
       router.replace("/(auth)/sign-in");
     }
-  };
+  }, [router]);
 
   useEffect(() => {
     let cancelled = false;
 
     const processUrl = async (rawUrl: string | null | undefined) => {
       if (!rawUrl || handledUrlRef.current === rawUrl) return;
-      if (!rawUrl.includes("auth/callback")) return;
-
-      const hasPayload =
-        rawUrl.includes("code=") ||
-        rawUrl.includes("access_token=") ||
-        rawUrl.includes("error=") ||
-        rawUrl.includes("error_description=");
-
-      if (!hasPayload) return;
+      if (!hasOAuthCallbackPayload(rawUrl)) return;
 
       handledUrlRef.current = rawUrl;
-      const result = await completeOAuthFromUrl(rawUrl);
-      if (!cancelled && !result.ok) {
-        returnToSignIn();
+      inFlightRef.current = true;
+      try {
+        const result = await completeOAuthFromUrl(rawUrl);
+        if (!cancelled && !result.ok) {
+          setLastOAuthError(result.error);
+          returnToSignIn();
+        }
+      } finally {
+        inFlightRef.current = false;
       }
     };
 
@@ -51,26 +55,33 @@ export default function AuthCallbackScreen() {
       });
     }
 
+    const urlSub = Linking.addEventListener("url", ({ url }) => {
+      if (!cancelled) {
+        void processUrl(url);
+      }
+    });
+
     return () => {
       cancelled = true;
+      urlSub.remove();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [linkingUrl]);
+  }, [linkingUrl, returnToSignIn]);
 
   useEffect(() => {
     if (!isLoaded || isSignedIn) return;
 
     const timer = setTimeout(() => {
-      returnToSignIn();
-    }, 4000);
+      if (!inFlightRef.current) {
+        returnToSignIn();
+      }
+    }, 8000);
 
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoaded, isSignedIn]);
+  }, [isLoaded, isSignedIn, returnToSignIn]);
 
   return (
     <View className="flex-1 items-center justify-center bg-black">
-      <ActivityIndicator size="large" color="#EFF3F4" />
+      <InstagramLoader size={42} />
     </View>
   );
 }

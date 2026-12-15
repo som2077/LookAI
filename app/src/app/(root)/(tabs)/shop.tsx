@@ -15,6 +15,7 @@ import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
 import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
 import { AppleButton } from "@/shared/ui/AppleButton";
 import { PhiaDiscoverySection } from "@/features/social/ui/PhiaDiscoverySection";
+import { useProfileStore } from "@/features/profile/model/phia-profile-store";
 import { ShouldIBuySheet, type ShoppingProduct } from "@/features/shopping";
 import { useScrollToHideTabBar } from "@/shared/ui/useScrollToHideTabBar";
 import { COLORS } from "@/shared/theme/tokens";
@@ -41,6 +42,7 @@ type RecommendedItem = {
 export default function ShopScreen() {
   const router = useRouter();
   const { onScroll: hideTabBarOnScroll } = useScrollToHideTabBar();
+  const clothingSize = useProfileStore((s) => s.preferences.clothingSize);
   const [selectedProduct, setSelectedProduct] =
     useState<ShoppingProduct | null>(null);
 
@@ -56,7 +58,7 @@ export default function ShopScreen() {
   }, []);
 
   return (
-    <SwipeTabWrapper tabIndex={3}>
+    <SwipeTabWrapper tabIndex={2}>
       <StatusBar style="light" />
       <AppGradientBackground>
         <SafeAreaView
@@ -69,26 +71,29 @@ export default function ShopScreen() {
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
-              paddingHorizontal: 20,
-              paddingTop: 6,
-              paddingBottom: 10,
+              gap: 12,
+              paddingHorizontal: 16,
+              paddingTop: 8,
+              paddingBottom: 12,
             }}
           >
-            <View>
+            <View style={{ flex: 1 }}>
               <Text
                 style={{
                   fontSize: 24,
                   fontWeight: "800",
-                  color: "#FFFFFF",
+                  color: COLORS.textPure,
+                  letterSpacing: -0.3,
                 }}
               >
                 Shop
               </Text>
               <Text
+                numberOfLines={1}
                 style={{
                   fontSize: 12,
                   color: COLORS.textSecondary,
-                  marginTop: 1,
+                  marginTop: 2,
                 }}
               >
                 Phia curated looks, brands &amp; smart finds
@@ -108,7 +113,7 @@ export default function ShopScreen() {
               icon={
                 <IconShoppingBagSearch
                   size={20}
-                  color="#E7E9EA"
+                  color={COLORS.textPrimary}
                   strokeWidth={1.8}
                 />
               }
@@ -119,21 +124,26 @@ export default function ShopScreen() {
             showsVerticalScrollIndicator={false}
             onScroll={hideTabBarOnScroll}
             scrollEventThrottle={16}
-            contentContainerStyle={{ paddingBottom: 120 }}
+            contentContainerStyle={{
+              paddingTop: 8,
+              paddingBottom: 120,
+              gap: 24,
+            }}
           >
             {/* Phia Discovery Section (Trending Curated Looks + Fit REC + Product Cards) */}
             <PhiaDiscoverySection />
 
             {/* Trending Brands */}
             {brands.length > 0 && (
-              <View style={{ marginTop: 10, marginBottom: 18 }}>
+              <View>
                 <Text
                   style={{
                     fontSize: 16,
                     fontWeight: "700",
                     color: COLORS.textPrimary,
+                    letterSpacing: -0.2,
                     paddingHorizontal: 16,
-                    marginBottom: 10,
+                    marginBottom: 12,
                   }}
                 >
                   Trending Brands
@@ -146,25 +156,32 @@ export default function ShopScreen() {
                   {brands.map((brand) => (
                     <Pressable
                       key={brand.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        brand.isOnsale
+                          ? `${brand.name}, On Sale`
+                          : brand.name
+                      }
                       onPress={() => {
                         if (brand.brandUrl) {
                           Linking.openURL(brand.brandUrl).catch(() => {});
                         }
                       }}
-                      style={{
-                        width: 112,
+                      style={({ pressed }) => ({
+                        width: 116,
                         borderRadius: 18,
                         overflow: "hidden",
-                        backgroundColor: "rgba(22, 24, 28, 0.80)",
+                        backgroundColor: COLORS.glassCard,
                         borderWidth: 1,
-                        borderColor: "rgba(255, 255, 255, 0.12)",
-                      }}
+                        borderColor: COLORS.borderGlass,
+                        opacity: pressed ? 0.88 : 1,
+                      })}
                     >
                       <View
                         style={{
                           width: "100%",
-                          height: 112,
-                          backgroundColor: "#16181C",
+                          height: 116,
+                          backgroundColor: COLORS.bgElevated,
                         }}
                       >
                         {brand.imgUrl ? (
@@ -173,27 +190,35 @@ export default function ShopScreen() {
                             style={{ width: "100%", height: "100%" }}
                             contentFit="cover"
                             cachePolicy="memory-disk"
+                            transition={200}
                           />
                         ) : null}
                       </View>
-                      <View style={{ padding: 8 }}>
+                      <View
+                        style={{
+                          padding: 10,
+                          gap: 3,
+                          minHeight: 54,
+                          justifyContent: "center",
+                        }}
+                      >
                         <Text
                           numberOfLines={1}
                           style={{
                             fontSize: 12.5,
                             fontWeight: "600",
-                            color: "#E7E9EA",
+                            color: COLORS.textPrimary,
                           }}
                         >
                           {brand.name}
                         </Text>
                         {brand.isOnsale ? (
                           <Text
+                            numberOfLines={1}
                             style={{
                               fontSize: 10.5,
-                              color: "#5ECFC2",
+                              color: COLORS.accentMint,
                               fontWeight: "600",
-                              marginTop: 2,
                             }}
                           >
                             On Sale
@@ -214,6 +239,7 @@ export default function ShopScreen() {
                     fontSize: 16,
                     fontWeight: "700",
                     color: COLORS.textPrimary,
+                    letterSpacing: -0.2,
                     marginBottom: 12,
                   }}
                 >
@@ -230,6 +256,8 @@ export default function ShopScreen() {
                   {recommended.map((item) => (
                     <Pressable
                       key={item.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${item.brand ? `${item.brand} ` : ""}${item.name}`}
                       onPress={() =>
                         setSelectedProduct({
                           id: item.id,
@@ -246,26 +274,27 @@ export default function ShopScreen() {
                           onSale: false,
                           isBestDeal: false,
                           color: null,
-                          sizeDisplayName: null,
+                          sizeDisplayName: clothingSize || null,
                           category: "Clothing",
                           gender: null,
                           isAuthenticated: null,
                         })
                       }
-                      style={{
-                        width: "48.2%",
+                      style={({ pressed }) => ({
+                        width: "48.3%",
                         borderRadius: 18,
                         overflow: "hidden",
-                        backgroundColor: "rgba(22, 24, 28, 0.80)",
+                        backgroundColor: COLORS.glassCard,
                         borderWidth: 1,
-                        borderColor: "rgba(255, 255, 255, 0.12)",
-                      }}
+                        borderColor: COLORS.borderGlass,
+                        opacity: pressed ? 0.88 : 1,
+                      })}
                     >
                       <View
                         style={{
                           width: "100%",
-                          height: 170,
-                          backgroundColor: "#16181C",
+                          height: 176,
+                          backgroundColor: COLORS.bgElevated,
                         }}
                       >
                         {item.image ? (
@@ -274,10 +303,11 @@ export default function ShopScreen() {
                             style={{ width: "100%", height: "100%" }}
                             contentFit="cover"
                             cachePolicy="memory-disk"
+                            transition={200}
                           />
                         ) : null}
                       </View>
-                      <View style={{ padding: 10 }}>
+                      <View style={{ padding: 12, gap: 3 }}>
                         {item.brand ? (
                           <Text
                             numberOfLines={1}
@@ -295,8 +325,7 @@ export default function ShopScreen() {
                           style={{
                             fontSize: 13,
                             fontWeight: "600",
-                            color: "#E7E9EA",
-                            marginTop: 2,
+                            color: COLORS.textPrimary,
                           }}
                         >
                           {item.name}
@@ -304,10 +333,10 @@ export default function ShopScreen() {
                         {typeof item.price_usd === "number" ? (
                           <Text
                             style={{
-                              fontSize: 13,
+                              fontSize: 13.5,
                               fontWeight: "700",
-                              color: "#FFFFFF",
-                              marginTop: 4,
+                              color: COLORS.textPure,
+                              marginTop: 2,
                             }}
                           >
                             ${item.price_usd.toFixed(0)}
@@ -324,9 +353,19 @@ export default function ShopScreen() {
       </AppGradientBackground>
 
       <ShouldIBuySheet
-        visible={!!selectedProduct}
+        visible={Boolean(selectedProduct)}
         product={selectedProduct}
         onClose={() => setSelectedProduct(null)}
+        onTryOn={(prod) => {
+          setSelectedProduct(null);
+          if (prod.imageUrl) {
+            router.push({
+              pathname: "/(root)/(ai-features)/outfit",
+              params: { garmentUri: prod.imageUrl },
+            } as never);
+          }
+        }}
+        onSelectAlternative={(alt) => setSelectedProduct(alt)}
       />
     </SwipeTabWrapper>
   );

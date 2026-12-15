@@ -44,21 +44,22 @@ export function PhiaDiscoverySection() {
   if (outfits.length === 0) return null;
 
   return (
-    <View style={{ paddingTop: 10, paddingBottom: 14 }}>
-      {/* Header + Quick Size Selector */}
+    <View style={{ gap: 12 }}>
+      {/* Header + Quick Actions */}
       <View
         style={{
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
+          gap: 12,
           paddingHorizontal: 16,
-          marginBottom: 10,
         }}
       >
-        <View>
+        <View style={{ flex: 1 }}>
           <Text
+            numberOfLines={1}
             style={{
-              fontSize: 15,
+              fontSize: 16,
               fontWeight: "700",
               color: COLORS.textPrimary,
               letterSpacing: -0.2,
@@ -66,51 +67,60 @@ export function PhiaDiscoverySection() {
           >
             Trending Curated Looks
           </Text>
-          <Text style={{ fontSize: 11, color: COLORS.textMuted, marginTop: 1 }}>
+          <Text
+            numberOfLines={1}
+            style={{ fontSize: 11.5, color: COLORS.textMuted, marginTop: 2 }}
+          >
             Powered by Phia Signal{clothingSize ? ` · Fit REC: ${clothingSize}` : ""}
           </Text>
         </View>
-        <View style={{ flexDirection: "row", gap: 6 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Thrift Scan"
             onPress={() =>
               router.push({
                 pathname: "/(root)/add-clothes/camera",
                 params: { initialMode: "thrift-shop" },
               } as never)
             }
-            style={{
+            style={({ pressed }) => ({
               flexDirection: "row",
               alignItems: "center",
-              gap: 4,
+              gap: 5,
               backgroundColor: COLORS.accentVioletSoft,
               borderWidth: 1,
               borderColor: COLORS.borderActive,
               borderRadius: 999,
-              paddingHorizontal: 10,
-              paddingVertical: 6,
-            }}
+              paddingHorizontal: 11,
+              paddingVertical: 7,
+              opacity: pressed ? 0.82 : 1,
+            })}
           >
-            <IconCamera size={13} color={COLORS.accentViolet} />
-            <Text style={{ fontSize: 11, fontWeight: "700", color: COLORS.accentViolet }}>
+            <IconCamera size={14} color={COLORS.accentViolet} strokeWidth={2} />
+            <Text style={{ fontSize: 11.5, fontWeight: "700", color: COLORS.accentViolet }}>
               Thrift
             </Text>
           </Pressable>
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open Phia Shop and Deals"
             onPress={() => router.push("/(root)/shopping" as never)}
-            style={{
+            style={({ pressed }) => ({
               flexDirection: "row",
               alignItems: "center",
-              gap: 4,
+              gap: 5,
               backgroundColor: COLORS.bgElevated,
               borderWidth: 1,
               borderColor: COLORS.borderHairline,
               borderRadius: 999,
-              paddingHorizontal: 10,
-              paddingVertical: 6,
-            }}
+              paddingHorizontal: 11,
+              paddingVertical: 7,
+              opacity: pressed ? 0.82 : 1,
+            })}
           >
-            <IconShoppingBagSearch size={13} color={COLORS.textPrimary} />
-            <Text style={{ fontSize: 11, fontWeight: "700", color: COLORS.textPrimary }}>
+            <IconShoppingBagSearch size={14} color={COLORS.textPrimary} strokeWidth={2} />
+            <Text style={{ fontSize: 11.5, fontWeight: "700", color: COLORS.textPrimary }}>
               Shop
             </Text>
           </Pressable>
@@ -121,21 +131,24 @@ export function PhiaDiscoverySection() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 16, gap: 6, marginBottom: 12 }}
+        contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
       >
         {CLOTHING_SIZES.map((sz) => {
           const isRec = clothingSize === sz;
           return (
             <TouchableOpacity
               key={sz}
+              accessibilityRole="button"
+              accessibilityLabel={`Size ${sz}`}
+              accessibilityState={{ selected: isRec }}
               onPress={() => savePreferences({ clothingSize: sz })}
               activeOpacity={0.8}
               style={{
                 flexDirection: "row",
                 alignItems: "center",
                 gap: 5,
-                paddingHorizontal: 11,
-                paddingVertical: 6,
+                paddingHorizontal: 12,
+                paddingVertical: 7,
                 borderRadius: 999,
                 borderWidth: 1,
                 backgroundColor: isRec
@@ -166,7 +179,7 @@ export function PhiaDiscoverySection() {
                     style={{
                       fontSize: 9,
                       fontWeight: "800",
-                      color: "#000000",
+                      color: COLORS.textInverse,
                     }}
                   >
                     REC
@@ -212,72 +225,86 @@ export function PhiaDiscoverySection() {
             });
           };
           return (
-            <Pressable key={outfit.outfitId} onPress={handleOpenOutfitProduct}>
+            <Pressable
+              key={outfit.outfitId}
+              accessibilityRole="button"
+              accessibilityLabel={`${outfit.title}${firstProduct?.brand ? ` by ${firstProduct.brand}` : ""}`}
+              onPress={handleOpenOutfitProduct}
+              style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1 })}
+            >
               <GlassSurface
                 variant="card"
                 intensity={22}
                 borderRadius={18}
-                style={{ width: 200, overflow: "hidden" }}
+                style={{ width: 200 }}
               >
-              {imageUri ? (
-                <View style={{ width: "100%", height: 180, position: "relative" }}>
-                  <Image
-                    source={{ uri: imageUri }}
-                    style={{ width: "100%", height: "100%" }}
-                    contentFit="cover"
-                  />
-                  {clothingSize ? (
-                    <View
-                      style={{
-                        position: "absolute",
-                        top: 10,
-                        right: 10,
-                        backgroundColor: "rgba(0,0,0,0.75)",
-                        borderWidth: 1,
-                        borderColor: "rgba(52, 211, 153, 0.6)",
-                        borderRadius: 999,
-                        paddingHorizontal: 8,
-                        paddingVertical: 3,
-                      }}
-                    >
-                      <Text
+                {imageUri ? (
+                  <View
+                    style={{
+                      width: "100%",
+                      height: 184,
+                      position: "relative",
+                      backgroundColor: COLORS.bgElevated,
+                    }}
+                  >
+                    <Image
+                      source={{ uri: imageUri }}
+                      style={{ width: "100%", height: "100%" }}
+                      contentFit="cover"
+                      cachePolicy="memory-disk"
+                      transition={200}
+                    />
+                    {clothingSize ? (
+                      <View
                         style={{
-                          fontSize: 10,
-                          fontWeight: "700",
-                          color: "#34D399",
+                          position: "absolute",
+                          top: 10,
+                          right: 10,
+                          backgroundColor: "rgba(0,0,0,0.75)",
+                          borderWidth: 1,
+                          borderColor: "rgba(52, 211, 153, 0.6)",
+                          borderRadius: 999,
+                          paddingHorizontal: 8,
+                          paddingVertical: 3,
                         }}
                       >
-                        REC · {clothingSize}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-              ) : null}
-              <View style={{ padding: 12 }}>
-                <Text
-                  numberOfLines={1}
-                  style={{
-                    fontSize: 14,
-                    fontWeight: "700",
-                    color: COLORS.textPrimary,
-                  }}
-                >
-                  {outfit.title}
-                </Text>
-                {firstProduct?.brand ? (
+                        <Text
+                          style={{
+                            fontSize: 10,
+                            fontWeight: "700",
+                            color: "#34D399",
+                          }}
+                        >
+                          REC · {clothingSize}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+                ) : null}
+                <View style={{ padding: 12, gap: 3, minHeight: 58, justifyContent: "center" }}>
                   <Text
                     numberOfLines={1}
                     style={{
-                      fontSize: 11,
-                      color: COLORS.textMuted,
-                      marginTop: 2,
+                      fontSize: 14,
+                      fontWeight: "700",
+                      color: COLORS.textPrimary,
                     }}
                   >
-                    {firstProduct.brand}
-                    {firstProduct.parsedPrice ? ` · $${firstProduct.parsedPrice}` : ""}
+                    {outfit.title}
                   </Text>
-                ) : null}
-              </View>
+                  {firstProduct?.brand ? (
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        fontSize: 11.5,
+                        color: COLORS.textMuted,
+                      }}
+                    >
+                      {firstProduct.brand}
+                      {firstProduct.parsedPrice ? ` · $${firstProduct.parsedPrice}` : ""}
+                    </Text>
+                  ) : null}
+                </View>
               </GlassSurface>
             </Pressable>
           );

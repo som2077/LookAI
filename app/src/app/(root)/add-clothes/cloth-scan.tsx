@@ -6,6 +6,7 @@ import {
 import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-store";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { useAuth } from "@/shared/auth";
+import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
@@ -204,7 +205,7 @@ export default function ClothScanScreen() {
         </View>
         {isLoading && (
           <View className="absolute inset-0 bg-black/70 items-center justify-center">
-            <ActivityIndicator size="large" color="#1D9E75" />
+            <InstagramLoader size={42} />
             <Text className="text-white mt-4 font-semibold">
               {progressText}
             </Text>
@@ -218,7 +219,7 @@ export default function ClothScanScreen() {
     <View className="flex-1 bg-[#0A0A0B]">
       {isLoading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#1D9E75" />
+          <InstagramLoader size={42} />
           <Text className="text-white mt-4 font-semibold">{progressText}</Text>
           <View className="mt-8 bg-gray-900 p-4 rounded-xl max-w-[80%]">
             <Text className="text-gray-400 text-center">

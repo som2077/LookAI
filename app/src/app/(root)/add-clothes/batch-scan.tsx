@@ -26,6 +26,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { usePremiumLimits } from "@/features/payments/model/usePremiumLimits";
 import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-store";
 import { useAuth } from "@/shared/auth";
+import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 
 import {
   BatchItem,
@@ -409,7 +410,7 @@ const SimpleViewSlide = React.memo(function SimpleViewSlide({
 
         {item.status === "loading" ? (
           <View style={{ marginTop: 40, alignItems: "center" }}>
-            <ActivityIndicator size="large" color="#7C6AFF" />
+            <InstagramLoader size={40} />
             <Text style={{ color: "#8B98A5", marginTop: 16 }}>
               Analyzing...
             </Text>

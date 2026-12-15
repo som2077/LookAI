@@ -532,7 +532,7 @@ export interface Database {
         Row: {
           id: string;
           user_id: string;
-          image_url: string;
+          image_url: string | null;
           caption: string | null;
           style_tag: string | null;
           occasion: string | null;
@@ -542,7 +542,7 @@ export interface Database {
         Insert: {
           id?: string;
           user_id: string;
-          image_url: string;
+          image_url?: string | null;
           caption?: string | null;
           style_tag?: string | null;
           occasion?: string | null;
@@ -552,7 +552,7 @@ export interface Database {
         Update: {
           id?: string;
           user_id?: string;
-          image_url?: string;
+          image_url?: string | null;
           caption?: string | null;
           style_tag?: string | null;
           occasion?: string | null;

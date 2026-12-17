@@ -9,7 +9,7 @@
  * with the streaming caret already on the last assistant message.
  */
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import {
   IconChevronLeft,
   IconRefresh,
@@ -24,6 +24,8 @@ export interface ChatHeaderProps {
   /** When true, the dot pulses — the assistant is streaming. */
   streaming?: boolean;
   onBack: () => void;
+  /** Hide back arrow when rendered directly inside a bottom tab. */
+  showBack?: boolean;
   /** Optional handler for the right-side action (e.g. "new chat"). */
   onRefresh?: () => void;
 }
@@ -32,19 +34,22 @@ export function ChatHeader({
   title,
   streaming = false,
   onBack,
+  showBack = true,
   onRefresh,
 }: ChatHeaderProps) {
   return (
     <View style={[styles.bar, { paddingTop: space.xs }]}>
       <View style={styles.leftGroup}>
-        <AppleButton
-          variant="circle"
-          size={40}
-          badgeDot
-          onPress={onBack}
-          accessibilityLabel="Back"
-          icon={<IconChevronLeft size={20} color={colors.text} strokeWidth={2.1} />}
-        />
+        {showBack ? (
+          <AppleButton
+            variant="circle"
+            size={40}
+            badgeDot
+            onPress={onBack}
+            accessibilityLabel="Back"
+            icon={<IconChevronLeft size={20} color={colors.text} strokeWidth={2.1} />}
+          />
+        ) : null}
 
         <AppleButton
           variant="glass"

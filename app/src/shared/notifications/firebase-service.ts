@@ -59,6 +59,15 @@ export async function getFCMToken() {
   }
 }
 
+export async function getExpoPushToken(): Promise<string | null> {
+  try {
+    const res = await Notifications.getExpoPushTokenAsync();
+    return typeof res?.data === "string" ? res.data : null;
+  } catch {
+    return null;
+  }
+}
+
 export function setupNotificationListeners() {
   if (!messaging) return () => { };
   try {

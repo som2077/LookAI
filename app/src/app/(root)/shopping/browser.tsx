@@ -9,6 +9,7 @@ import { COLORS } from "@/shared/theme/tokens";
 import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
 import {
   IconArrowLeft,
+  IconChevronLeft,
   IconRefresh,
   IconSparkles,
   IconWorld,
@@ -50,6 +51,7 @@ export default function PhiaShoppingBrowserScreen() {
   const [currentUrl, setCurrentUrl] = useState(initialUrl);
   const [urlInput, setUrlInput] = useState(initialUrl);
   const [loadingPage, setLoadingPage] = useState(true);
+  const [canWebGoBack, setCanWebGoBack] = useState(false);
   const [extracting, setExtracting] = useState(false);
   const [inspectedProduct, setInspectedProduct] =
     useState<ShoppingProduct | null>(null);
@@ -146,10 +148,12 @@ export default function PhiaShoppingBrowserScreen() {
           }}
         >
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close browser"
             onPress={() =>
               router.canGoBack()
                 ? router.back()
-                : router.replace("/(root)/shopping" as never)
+                : router.replace("/(root)/(tabs)/shop" as never)
             }
             style={{
               width: 36,
@@ -162,6 +166,24 @@ export default function PhiaShoppingBrowserScreen() {
           >
             <IconArrowLeft size={18} color={COLORS.textPrimary} />
           </Pressable>
+
+          {canWebGoBack ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Previous webpage"
+              onPress={() => webViewRef.current?.goBack()}
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 17,
+                backgroundColor: COLORS.bgElevated,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <IconChevronLeft size={18} color={COLORS.textPrimary} />
+            </Pressable>
+          ) : null}
 
           <View
             style={{
@@ -270,6 +292,7 @@ export default function PhiaShoppingBrowserScreen() {
                 setCurrentUrl(nav.url);
                 setUrlInput(nav.url);
               }
+              setCanWebGoBack(Boolean(nav.canGoBack));
               setLoadingPage(Boolean(nav.loading));
             }}
             onMessage={handleWebViewMessage}
@@ -313,7 +336,7 @@ export default function PhiaShoppingBrowserScreen() {
                 fontWeight: "800",
               }}
             >
-              {extracting ? "Scanning Page..." : "Should I Buy This?"}
+              {extracting ? "Reading Page..." : "Check Price & Deals"}
             </Text>
           </Pressable>
         </View>
@@ -327,7 +350,13 @@ export default function PhiaShoppingBrowserScreen() {
             if (prod.imageUrl) {
               router.push({
                 pathname: "/(root)/(ai-features)/outfit",
-                params: { garmentUri: prod.imageUrl },
+                params: {
+                  garmentUri: prod.imageUrl,
+                  productTitle: prod.name,
+                  productBrand: prod.brand,
+                  productPrice: prod.priceUsd !== null ? String(prod.priceUsd) : "",
+                  productUrl: prod.productUrl,
+                },
               } as never);
             }
           }}

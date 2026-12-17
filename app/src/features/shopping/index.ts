@@ -14,6 +14,7 @@ export {
 } from "./api/receipt-import";
 export {
   analyzeShouldIBuy,
+  buildComparedStoreOffers,
   checkPriceDropsForUser,
   deleteCollectionFromSupabase,
   deleteSavedProductFromSupabase,
@@ -29,6 +30,7 @@ export {
   syncCollectionToSupabase,
   syncSavedProductToSupabase,
   WEBVIEW_PRODUCT_SCRAPER_JS,
+  type ComparedStoreOffer,
   type ShoppingSearchFilters,
 } from "./api/shopping-api";
 export {
@@ -36,6 +38,8 @@ export {
   buildPhiaSearchUrl,
   getPhiaCatalogProducts,
   isSecondhandSource,
+  looksLikeProductUrl,
+  normalizeProductUrl,
   parseProductUrlMetadata,
 } from "./lib/phia-search";
 export { useShoppingStore } from "./model/shopping-store";
@@ -58,6 +62,8 @@ export {
 } from "./model/thrift-schema";
 export { useThriftIdentification } from "./model/useThriftIdentification";
 export { ReceiptImportModal } from "./ui/ReceiptImportModal";
+export { RewardsSheet, REWARD_GIFT_CARDS } from "./ui/RewardsSheet";
 export { SavedWishlistSheet } from "./ui/SavedWishlistSheet";
 export { ShouldIBuySheet } from "./ui/ShouldIBuySheet";
+export { StoreProductCard } from "./ui/StoreProductCard";
 export { ThriftResultsSheet } from "./ui/ThriftResultsSheet";

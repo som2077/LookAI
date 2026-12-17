@@ -19,10 +19,68 @@ import {
 
 export interface ShoppingSearchFilters {
   query?: string;
+  imageUrl?: string;
   category?: string;
   condition?: "all" | "new" | "secondhand";
   maxPriceUsd?: number | null;
   sortBy?: "best-match" | "price-asc" | "price-desc" | "styled-for-you";
+}
+
+export interface ComparedStoreOffer {
+  id: string;
+  store: string;
+  name: string;
+  brand: string;
+  priceUsd: number;
+  originalPriceUsd: number | null;
+  isSecondhand: boolean;
+  productUrl: string;
+  imageUrl: string | null;
+  isBestPrice: boolean;
+  savingsUsd: number;
+}
+
+/**
+ * Builds a lowest-price-first comparison list across distinct stores for a product
+ * and its search matches so users can see the AI Best Price Pick immediately.
+ */
+export function buildComparedStoreOffers(
+  primary: ShoppingProduct,
+  matches: ShoppingProduct[],
+): ComparedStoreOffer[] {
+  const candidates = [primary, ...matches].filter(
+    (p): p is ShoppingProduct & { priceUsd: number } =>
+      typeof p.priceUsd === "number" && Number.isFinite(p.priceUsd) && p.priceUsd > 0,
+  );
+  if (candidates.length === 0) return [];
+
+  const sorted = [...candidates].sort((a, b) => a.priceUsd - b.priceUsd);
+  const highestPrice = sorted[sorted.length - 1].priceUsd;
+  const bestPrice = sorted[0].priceUsd;
+
+  const seenStores = new Set<string>();
+  const offers: ComparedStoreOffer[] = [];
+  for (const item of sorted) {
+    const storeKey = `${item.sourceDisplayName.toLowerCase()}-${Math.round(item.priceUsd)}`;
+    if (seenStores.has(storeKey)) continue;
+    seenStores.add(storeKey);
+    offers.push({
+      id: item.id,
+      store: item.sourceDisplayName || item.brand || "Store",
+      name: item.name,
+      brand: item.brand,
+      priceUsd: item.priceUsd,
+      originalPriceUsd: item.originalPriceUsd,
+      isSecondhand: item.isSecondhand,
+      productUrl: item.productUrl,
+      imageUrl: item.imageUrl,
+      isBestPrice: item.priceUsd === bestPrice,
+      savingsUsd: Math.max(0, Math.round(highestPrice - item.priceUsd)),
+    });
+    if (offers.length >= 6) break;
+  }
+
+  return offers;
 }
 
 function scorePersonalization(product: ShoppingProduct): number {
@@ -105,15 +163,19 @@ export async function searchShoppingProducts(
 ): Promise<{ items: ShoppingProduct[]; phiaSearchUrl: string | null }> {
   const catalog = getPhiaCatalogProducts();
   const query = filters.query?.trim() ?? "";
+  const imageUrl =
+    filters.imageUrl && /^https?:\/\//i.test(filters.imageUrl)
+      ? filters.imageUrl
+      : undefined;
   let liveItems: ShoppingProduct[] = [];
   let phiaSearchUrl: string | null = query
     ? `https://phia.com/search/${encodeURIComponent(query)}`
     : null;
 
-  if (query.length >= 2) {
+  if (query.length >= 2 || imageUrl) {
     try {
       const { data, error } = await supabase.functions.invoke("shopping-search", {
-        body: { query },
+        body: { query, imageUrl },
       });
       if (!error && Array.isArray(data?.items)) {
         liveItems = data.items;
@@ -248,6 +310,12 @@ function buildWardrobeComparisonSummary(
   };
 }
 
+export interface ComparedOfferInput {
+  store: string;
+  priceUsd: number;
+  isSecondhand?: boolean;
+}
+
 function buildFallbackVerdict(input: {
   title: string;
   brand?: string | null;
@@ -255,15 +323,24 @@ function buildFallbackVerdict(input: {
   originalPriceUsd?: number | null;
   isSecondhand?: boolean;
   wardrobeInsight: string;
+  comparedOffers?: ComparedOfferInput[];
 }): ShouldIBuyVerdict {
   const catalogMatches = filterAndSortProducts(getPhiaCatalogProducts(), {
     query: `${input.brand ?? ""} ${input.title}`.trim(),
   });
-  const prices = catalogMatches
-    .map((m) => m.priceUsd)
-    .filter((p): p is number => typeof p === "number" && p > 0);
+  const sortedOffers = [...(input.comparedOffers ?? [])]
+    .filter((o) => typeof o.priceUsd === "number" && o.priceUsd > 0)
+    .sort((a, b) => a.priceUsd - b.priceUsd);
+  const bestOffer = sortedOffers[0] ?? null;
 
-  const listed = input.priceUsd ?? (prices[0] ?? 120);
+  const prices = [
+    ...sortedOffers.map((o) => o.priceUsd),
+    ...catalogMatches
+      .map((m) => m.priceUsd)
+      .filter((p): p is number => typeof p === "number" && p > 0),
+  ];
+
+  const listed = input.priceUsd ?? bestOffer?.priceUsd ?? prices[0] ?? 120;
   const marketNew =
     input.originalPriceUsd && input.originalPriceUsd > listed
       ? input.originalPriceUsd
@@ -276,23 +353,37 @@ function buildFallbackVerdict(input: {
   );
 
   let verdict: ShouldIBuyVerdict["verdict"] = "typical";
-  if (input.isSecondhand || (input.originalPriceUsd && listed <= input.originalPriceUsd * 0.7)) {
+  if (
+    input.isSecondhand ||
+    (input.originalPriceUsd && listed <= input.originalPriceUsd * 0.7) ||
+    (bestOffer && input.priceUsd && bestOffer.priceUsd <= input.priceUsd * 0.75)
+  ) {
     verdict = "steal";
-  } else if (listed < marketNew * 0.9) {
+  } else if (listed < marketNew * 0.9 || (bestOffer && bestOffer.priceUsd < listed)) {
     verdict = "fair";
   } else if (listed > marketNew * 1.15) {
     verdict = "overpriced";
   }
 
+  const savingsVsListed =
+    bestOffer && input.priceUsd && input.priceUsd > bestOffer.priceUsd
+      ? Math.round(input.priceUsd - bestOffer.priceUsd)
+      : 0;
+
   return {
     verdict,
-    headline:
-      verdict === "steal"
+    headline: bestOffer
+      ? `Best price: $${Math.round(bestOffer.priceUsd)} on ${bestOffer.store}`
+      : verdict === "steal"
         ? `$${Math.round(listed)} is a great deal`
         : verdict === "overpriced"
           ? `$${Math.round(listed)} is above typical resale`
           : `$${Math.round(listed)} is typical`,
-    summary: `Similar items cost between $${resaleMin} secondhand and $${marketNew} new.`,
+    summary: bestOffer
+      ? savingsVsListed > 0
+        ? `Lowest across ${sortedOffers.length} store(s) — saves $${savingsVsListed} compared to $${Math.round(listed)}.`
+        : `Lowest price across ${sortedOffers.length} store(s) (range $${resaleMin}–$${marketNew}).`
+      : `Similar items cost between $${resaleMin} secondhand and $${marketNew} new.`,
     estimatedNewUsd: marketNew,
     resaleMinUsd: resaleMin,
     resaleMaxUsd: resaleMax,
@@ -325,8 +416,9 @@ function buildFallbackVerdict(input: {
           },
         ],
     wardrobeInsight: input.wardrobeInsight,
-    recommendation:
-      verdict === "steal"
+    recommendation: bestOffer
+      ? `AI Best Pick: Buy from ${bestOffer.store} at $${Math.round(bestOffer.priceUsd)} for the best price.`
+      : verdict === "steal"
         ? "Strong value compared to new retail — worth grabbing before it sells."
         : "Check secondhand matches below or set a price-drop alert before buying full price.",
   };
@@ -334,7 +426,7 @@ function buildFallbackVerdict(input: {
 
 /**
  * Evaluates whether an item is fairly priced, checks secondhand resale range,
- * and checks LookAI wardrobe overlap + Style DNA fit.
+ * compares live multi-store offers, and checks LookAI wardrobe overlap + Style DNA fit.
  */
 export async function analyzeShouldIBuy(input: {
   title: string;
@@ -345,6 +437,7 @@ export async function analyzeShouldIBuy(input: {
   category?: string | null;
   color?: string | null;
   isSecondhand?: boolean;
+  comparedOffers?: ComparedOfferInput[];
 }): Promise<ShouldIBuyVerdict> {
   const { summary: wardrobeSummary, insight: wardrobeInsight } =
     buildWardrobeComparisonSummary(input.title, input.category, input.color);
@@ -609,6 +702,10 @@ export async function checkPriceDropsForUser(): Promise<{
           content: {
             title: "Price Drop Alert",
             body: `${first.title} dropped to $${first.priceUsd} (target $${first.targetPriceUsd})!`,
+            data: {
+              type: "price_drop",
+              productId: first.productId,
+            },
           },
           trigger: null,
         });

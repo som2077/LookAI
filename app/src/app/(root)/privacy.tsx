@@ -1,27 +1,11 @@
-import { IconArrowLeft } from "@tabler/icons-react-native";
-import { useRouter } from "expo-router";
+import { ScreenHeader } from "@/shared/ui/ScreenHeader";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text as RNText, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import Markdown from "react-native-markdown-display";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const Text = (props: any) => {
-  const { style, ...rest } = props;
-  const flatStyle = StyleSheet.flatten(style || {});
-  let fontFamily = flatStyle.fontFamily || "BricolageGrotesque_400Regular";
-  
-  if (flatStyle.fontWeight === "500") fontFamily = "BricolageGrotesque_500Medium";
-  else if (flatStyle.fontWeight === "600") fontFamily = "BricolageGrotesque_600SemiBold";
-  else if (flatStyle.fontWeight === "700" || flatStyle.fontWeight === "bold") fontFamily = "BricolageGrotesque_700Bold";
-  else if (flatStyle.fontWeight === "800") fontFamily = "BricolageGrotesque_800ExtraBold";
-
-  const { fontWeight, ...cleanStyle } = flatStyle;
-  return <RNText style={[cleanStyle, { fontFamily }]} {...rest} />;
-};
-
 export default function PrivacyScreen() {
-  const router = useRouter();
   const [content, setContent] = useState("Loading privacy policy...");
 
   useEffect(() => {
@@ -40,13 +24,7 @@ export default function PrivacyScreen() {
     <View style={styles.container}>
       <StatusBar style="light" />
       <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.backBtn}>
-            <IconArrowLeft size={24} color="#E7E9EA" />
-          </Pressable>
-          <Text style={styles.headerTitle}>Privacy Policy</Text>
-          <View style={{ width: 40 }} />
-        </View>
+        <ScreenHeader title="Privacy Policy" />
 
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <Markdown
@@ -81,19 +59,7 @@ export default function PrivacyScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#000000" },
   safeArea: { flex: 1 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "#2F3336",
-    backgroundColor: "rgba(10, 10, 12, 0.85)",
-  },
-  backBtn: { padding: 8, marginLeft: -8 },
-  headerTitle: { fontSize: 18, fontWeight: "600", color: "#FFFFFF" },
-  scrollContent: { padding: 20 },
+  scrollContent: { padding: 16 },
   dateText: {
     fontSize: 14,
     color: "#71767B",

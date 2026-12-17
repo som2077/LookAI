@@ -1,52 +1,47 @@
+import { useProfileStore } from "@/features/profile/model/phia-profile-store";
+import {
+  checkPriceDropsForUser,
+  hydrateShoppingFromSupabase,
+  looksLikeProductUrl,
+  normalizeProductUrl,
+  resolveProductFromUrl,
+  SavedWishlistSheet,
+  searchShoppingProducts,
+  ShouldIBuySheet,
+  StoreProductCard,
+  useShoppingStore,
+  type ShoppingProduct,
+  type ShoppingSearchFilters,
+} from "@/features/shopping";
+import recommendedData from "@/fixtures/catalog/recommended.json";
+import { COLORS } from "@/shared/theme/tokens";
+import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
+import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
+import { useScrollToHideTabBar } from "@/shared/ui/useScrollToHideTabBar";
+import {
+  IconArrowsSort,
+  IconBookmark,
+  IconCamera,
+  IconClipboard,
+  IconLink,
+  IconSearch,
+  IconX,
+} from "@tabler/icons-react-native";
+import * as Clipboard from "expo-clipboard";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Keyboard,
   Linking,
-  Pressable,
   ScrollView,
   Text,
   TextInput,
+  TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
-import { Image } from "expo-image";
-import { useRouter } from "expo-router";
-import {
-  IconBookmark,
-  IconCamera,
-  IconLink,
-  IconSearch,
-  IconSparkles,
-  IconWorld,
-  IconX,
-} from "@tabler/icons-react-native";
-import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
-import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
-import { AppleButton } from "@/shared/ui/AppleButton";
-import { PhiaDiscoverySection } from "@/features/social/ui/PhiaDiscoverySection";
-import { useProfileStore } from "@/features/profile/model/phia-profile-store";
-import {
-  resolveProductFromUrl,
-  SavedWishlistSheet,
-  searchShoppingProducts,
-  ShouldIBuySheet,
-  useShoppingStore,
-  type ShoppingProduct,
-} from "@/features/shopping";
-import { useScrollToHideTabBar } from "@/shared/ui/useScrollToHideTabBar";
-import { COLORS } from "@/shared/theme/tokens";
-import brandsData from "@/fixtures/catalog/brands.json";
-import recommendedData from "@/fixtures/catalog/recommended.json";
-
-type TrendingBrand = {
-  id: string;
-  name: string;
-  imgUrl?: string;
-  brandUrl?: string;
-  isOnsale?: boolean;
-};
 
 type RecommendedItem = {
   id: string;
@@ -60,12 +55,6 @@ type RecommendedItem = {
 type ConditionFilter = "all" | "new" | "secondhand";
 type SortOption = "styled-for-you" | "price-asc" | "best-match";
 
-const CONDITION_PILLS: readonly { id: ConditionFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "new", label: "New Retail" },
-  { id: "secondhand", label: "Secondhand" },
-];
-
 const CATEGORY_PILLS = [
   "All",
   "Clothing",
@@ -74,20 +63,18 @@ const CATEGORY_PILLS = [
   "Accessories",
 ] as const;
 
-function looksLikeProductUrl(value: string): boolean {
-  const trimmed = value.trim();
-  if (!trimmed || /\s/.test(trimmed)) return false;
-  if (/^https?:\/\//i.test(trimmed)) return true;
-  return /^[a-z0-9-]+(\.[a-z0-9-]+)+\/.+/i.test(trimmed);
-}
-
-function normalizeUrlInput(value: string): string {
-  const trimmed = value.trim();
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-}
+const SORT_LABELS: Record<SortOption, string> = {
+  "styled-for-you": "Best for You",
+  "price-asc": "Lowest Price",
+  "best-match": "Best Match",
+};
 
 export default function ShopScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{
+    inspectProductId?: string;
+    openSaved?: string;
+  }>();
   const { onScroll: hideTabBarOnScroll } = useScrollToHideTabBar();
   const clothingSize = useProfileStore((s) => s.preferences.clothingSize);
   const savedCount = useShoppingStore((s) => s.savedProducts.length);
@@ -112,11 +99,34 @@ export default function ShopScreen() {
   const isFilteredView =
     activeQuery.length > 0 || condition !== "all" || category !== "All";
 
-  const brands = useMemo<TrendingBrand[]>(() => {
-    const raw = (brandsData as { data?: { trendingBrands?: TrendingBrand[] } })
-      ?.data?.trendingBrands;
-    return Array.isArray(raw) ? raw.slice(0, 12) : [];
+  useEffect(() => {
+    void hydrateShoppingFromSupabase();
+
+    const sixHoursMs = 6 * 60 * 60 * 1000;
+    const store = useShoppingStore.getState();
+    const hasTracked = store.savedProducts.some(
+      (p) => p.targetPriceUsd !== null,
+    );
+    if (hasTracked && Date.now() - store.lastAutoPriceCheckAt > sixHoursMs) {
+      store.setLastAutoPriceCheckAt(Date.now());
+      void checkPriceDropsForUser();
+    }
   }, []);
+
+  useEffect(() => {
+    if (params.inspectProductId) {
+      const match = useShoppingStore
+        .getState()
+        .savedProducts.find((p) => p.id === params.inspectProductId);
+      if (match) {
+        setSelectedProduct(match);
+        return;
+      }
+    }
+    if (params.openSaved === "1") {
+      setWishlistOpen(true);
+    }
+  }, [params.inspectProductId, params.openSaved]);
 
   const recommended = useMemo<RecommendedItem[]>(() => {
     const raw = (recommendedData as { items?: RecommendedItem[] })?.items;
@@ -124,15 +134,21 @@ export default function ShopScreen() {
   }, []);
 
   const runSearch = useCallback(
-    async (nextQuery: string, nextCond: ConditionFilter, nextCat: string, nextSort: SortOption) => {
+    async (
+      nextQuery: string,
+      nextCond: ConditionFilter,
+      nextCat: string,
+      nextSort: SortOption,
+    ) => {
       setSearching(true);
       try {
-        const res = await searchShoppingProducts({
+        const filters: ShoppingSearchFilters = {
           query: nextQuery.trim() || undefined,
           condition: nextCond,
           category: nextCat === "All" ? undefined : nextCat,
           sortBy: nextSort,
-        });
+        };
+        const res = await searchShoppingProducts(filters);
         setSearchResults(res.items);
         setPhiaSearchUrl(res.phiaSearchUrl);
       } finally {
@@ -151,6 +167,23 @@ export default function ShopScreen() {
     void runSearch(activeQuery, condition, category, sortBy);
   }, [activeQuery, condition, category, sortBy, isFilteredView, runSearch]);
 
+  const resolveAndInspectUrl = async (rawUrl: string) => {
+    setResolvingUrl(true);
+    setUrlError(null);
+    try {
+      const resolved = await resolveProductFromUrl(normalizeProductUrl(rawUrl));
+      if (resolved) {
+        setSelectedProduct(resolved);
+      } else {
+        setUrlError(
+          "Could not read that link — paste a full product URL (https://...).",
+        );
+      }
+    } finally {
+      setResolvingUrl(false);
+    }
+  };
+
   const handleSubmitBar = async () => {
     Keyboard.dismiss();
     setUrlError(null);
@@ -161,21 +194,27 @@ export default function ShopScreen() {
     }
 
     if (looksLikeProductUrl(trimmed)) {
-      setResolvingUrl(true);
-      try {
-        const resolved = await resolveProductFromUrl(normalizeUrlInput(trimmed));
-        if (resolved) {
-          setSelectedProduct(resolved);
-        } else {
-          setUrlError("Could not parse that link — try pasting a full product URL.");
-        }
-      } finally {
-        setResolvingUrl(false);
-      }
+      await resolveAndInspectUrl(trimmed);
       return;
     }
 
     setActiveQuery(trimmed);
+  };
+
+  const handlePasteFromClipboard = async () => {
+    Keyboard.dismiss();
+    setUrlError(null);
+    const clip = (await Clipboard.getStringAsync()).trim();
+    if (!clip) {
+      setUrlError("Clipboard is empty — copy a product link first.");
+      return;
+    }
+    setInputText(clip);
+    if (looksLikeProductUrl(clip)) {
+      await resolveAndInspectUrl(clip);
+    } else {
+      setActiveQuery(clip);
+    }
   };
 
   const handleClearSearch = () => {
@@ -186,135 +225,25 @@ export default function ShopScreen() {
     setUrlError(null);
   };
 
-  const renderProductCard = (item: ShoppingProduct) => (
-    <Pressable
-      key={item.id}
-      accessibilityRole="button"
-      accessibilityLabel={`${item.brand} ${item.name}`}
-      onPress={() => setSelectedProduct(item)}
-      style={({ pressed }) => ({
-        width: "48.3%",
-        borderRadius: 18,
-        overflow: "hidden",
-        backgroundColor: COLORS.glassCard,
-        borderWidth: 1,
-        borderColor: COLORS.borderGlass,
-        opacity: pressed ? 0.88 : 1,
-      })}
-    >
-      <View
-        style={{
-          width: "100%",
-          height: 176,
-          backgroundColor: COLORS.bgElevated,
-          position: "relative",
-        }}
-      >
-        {item.imageUrl ? (
-          <Image
-            source={{ uri: item.imageUrl }}
-            style={{ width: "100%", height: "100%" }}
-            contentFit="cover"
-            cachePolicy="memory-disk"
-            transition={200}
-          />
-        ) : null}
-
-        {item.isSecondhand || item.onSale ? (
-          <View
-            style={{
-              position: "absolute",
-              top: 8,
-              left: 8,
-              paddingHorizontal: 8,
-              paddingVertical: 3,
-              borderRadius: 999,
-              backgroundColor: item.isSecondhand
-                ? "rgba(52, 211, 153, 0.9)"
-                : "rgba(139, 92, 246, 0.9)",
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 10,
-                fontWeight: "800",
-                color: item.isSecondhand ? COLORS.textInverse : COLORS.textPure,
-              }}
-            >
-              {item.isSecondhand ? "Resale" : "Sale"}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-
-      <View style={{ padding: 12, gap: 3 }}>
-        <Text
-          numberOfLines={1}
-          style={{
-            fontSize: 11,
-            color: COLORS.textSecondary,
-            fontWeight: "600",
-          }}
-        >
-          {item.brand} · {item.sourceDisplayName}
-        </Text>
-        <Text
-          numberOfLines={2}
-          style={{
-            fontSize: 13,
-            fontWeight: "600",
-            color: COLORS.textPrimary,
-            lineHeight: 17,
-          }}
-        >
-          {item.name}
-        </Text>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 6,
-            marginTop: 2,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 13.5,
-              fontWeight: "800",
-              color: COLORS.textPure,
-            }}
-          >
-            {typeof item.priceUsd === "number"
-              ? `$${item.priceUsd.toFixed(0)}`
-              : "Check store"}
-          </Text>
-          {typeof item.originalPriceUsd === "number" &&
-          typeof item.priceUsd === "number" &&
-          item.originalPriceUsd > item.priceUsd ? (
-            <Text
-              style={{
-                fontSize: 11.5,
-                color: COLORS.textMuted,
-                textDecorationLine: "line-through",
-              }}
-            >
-              ${item.originalPriceUsd.toFixed(0)}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-    </Pressable>
-  );
+  const cycleSort = () => {
+    setSortBy((prev) =>
+      prev === "styled-for-you"
+        ? "price-asc"
+        : prev === "price-asc"
+          ? "best-match"
+          : "styled-for-you",
+    );
+  };
 
   return (
-    <SwipeTabWrapper tabIndex={2}>
+    <SwipeTabWrapper tabIndex={3}>
       <StatusBar style="light" />
       <AppGradientBackground>
         <SafeAreaView
           style={{ flex: 1, backgroundColor: "transparent" }}
           edges={["top"]}
         >
-          {/* Header */}
+          {/* Header + Feature 2: Saved & Price Drop Alerts */}
           <View
             style={{
               flexDirection: "row",
@@ -345,90 +274,45 @@ export default function ShopScreen() {
                   marginTop: 2,
                 }}
               >
-                Compare retail &amp; resale deals or paste any link
+                Compare prices, scan tags &amp; track drops
               </Text>
             </View>
 
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-              <View style={{ position: "relative" }}>
-                <AppleButton
-                  variant="circle"
-                  size={40}
-                  accessibilityLabel="Saved wishlist and price alerts"
-                  onPress={() => setWishlistOpen(true)}
-                  icon={
-                    <IconBookmark
-                      size={19}
-                      color={COLORS.textPrimary}
-                      strokeWidth={1.9}
-                    />
-                  }
-                />
-                {savedCount > 0 ? (
-                  <View
-                    pointerEvents="none"
-                    style={{
-                      position: "absolute",
-                      top: -2,
-                      right: -2,
-                      minWidth: 17,
-                      height: 17,
-                      borderRadius: 9,
-                      paddingHorizontal: 4,
-                      backgroundColor: COLORS.accentViolet,
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 10,
-                        fontWeight: "800",
-                        color: COLORS.textPure,
-                      }}
-                    >
-                      {savedCount > 99 ? "99+" : savedCount}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-
-              <AppleButton
-                variant="circle"
-                size={40}
-                accessibilityLabel="Browse shopping sites"
-                onPress={() => router.push("/(root)/shopping/browser" as never)}
-                icon={
-                  <IconWorld
-                    size={19}
-                    color={COLORS.textPrimary}
-                    strokeWidth={1.9}
-                  />
-                }
+            <TouchableOpacity
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Saved items and price alerts"
+              onPress={() => setWishlistOpen(true)}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 6,
+                height: 38,
+                paddingHorizontal: 14,
+                borderRadius: 999,
+                backgroundColor: COLORS.glassCard,
+                borderWidth: 1,
+                borderColor: COLORS.borderGlass,
+              }}
+            >
+              <IconBookmark
+                size={16}
+                color={savedCount > 0 ? COLORS.accentViolet : COLORS.textPrimary}
+                strokeWidth={2}
               />
-
-              <AppleButton
-                variant="circle"
-                size={40}
-                accessibilityLabel="Thrift Camera Scan"
-                onPress={() =>
-                  router.push({
-                    pathname: "/(root)/add-clothes/camera",
-                    params: { initialMode: "thrift-shop" },
-                  } as never)
-                }
-                icon={
-                  <IconCamera
-                    size={20}
-                    color={COLORS.textPrimary}
-                    strokeWidth={1.9}
-                  />
-                }
-              />
-            </View>
+              <Text
+                style={{
+                  fontSize: 13,
+                  fontWeight: "700",
+                  color: COLORS.textPrimary,
+                }}
+              >
+                Saved{savedCount > 0 ? ` (${savedCount})` : ""}
+              </Text>
+            </TouchableOpacity>
           </View>
 
-          {/* Unified Search + Paste Product Link Bar */}
+          {/* Feature 1: Search & Paste Link Price Check */}
           <View style={{ paddingHorizontal: 20, marginBottom: 10 }}>
             <View
               style={{
@@ -441,7 +325,9 @@ export default function ShopScreen() {
                 paddingRight: 8,
                 backgroundColor: COLORS.glassCard,
                 borderWidth: 1,
-                borderColor: isUrlMode ? COLORS.accentViolet : COLORS.borderGlass,
+                borderColor: isUrlMode
+                  ? COLORS.accentViolet
+                  : COLORS.borderGlass,
               }}
             >
               {isUrlMode ? (
@@ -458,7 +344,7 @@ export default function ShopScreen() {
                   if (!val.trim()) setActiveQuery("");
                 }}
                 onSubmitEditing={() => void handleSubmitBar()}
-                placeholder="Search items or paste product link..."
+                placeholder="Search items or paste link..."
                 placeholderTextColor={COLORS.textMuted}
                 returnKeyType={isUrlMode ? "go" : "search"}
                 autoCapitalize="none"
@@ -472,58 +358,101 @@ export default function ShopScreen() {
               />
 
               {inputText.length > 0 ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Clear search"
-                  onPress={handleClearSearch}
-                  hitSlop={8}
-                  style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: 14,
-                    backgroundColor: COLORS.bgElevated,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <IconX size={14} color={COLORS.textSecondary} />
-                </Pressable>
-              ) : null}
-
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={isUrlMode ? "Check price for URL" : "Search store"}
-                onPress={() => void handleSubmitBar()}
-                disabled={resolvingUrl}
-                style={({ pressed }) => ({
-                  height: 32,
-                  paddingHorizontal: 12,
-                  borderRadius: 12,
-                  backgroundColor: isUrlMode
-                    ? COLORS.textPure
-                    : COLORS.bgElevated,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  opacity: pressed ? 0.84 : 1,
-                })}
-              >
-                {resolvingUrl ? (
-                  <ActivityIndicator
-                    size="small"
-                    color={isUrlMode ? COLORS.textInverse : COLORS.textPure}
-                  />
-                ) : (
-                  <Text
+                <>
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Clear search"
+                    onPress={handleClearSearch}
+                    hitSlop={8}
                     style={{
-                      fontSize: 12,
-                      fontWeight: "800",
-                      color: isUrlMode ? COLORS.textInverse : COLORS.textPrimary,
+                      width: 28,
+                      height: 28,
+                      borderRadius: 14,
+                      backgroundColor: COLORS.bgElevated,
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}
                   >
-                    {isUrlMode ? "Check Price" : "Search"}
-                  </Text>
-                )}
-              </Pressable>
+                    <IconX size={14} color={COLORS.textSecondary} />
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      isUrlMode ? "Check price for URL" : "Search store"
+                    }
+                    onPress={() => void handleSubmitBar()}
+                    disabled={resolvingUrl}
+                    style={{
+                      height: 32,
+                      paddingHorizontal: 12,
+                      borderRadius: 11,
+                      backgroundColor: isUrlMode
+                        ? COLORS.textPure
+                        : COLORS.accentViolet,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {resolvingUrl ? (
+                      <ActivityIndicator
+                        size="small"
+                        color={isUrlMode ? COLORS.textInverse : COLORS.textPure}
+                      />
+                    ) : (
+                      <Text
+                        style={{
+                          fontSize: 12,
+                          fontWeight: "800",
+                          color: isUrlMode
+                            ? COLORS.textInverse
+                            : COLORS.textPure,
+                        }}
+                      >
+                        {isUrlMode ? "Check" : "Search"}
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Paste product link from clipboard"
+                  onPress={() => void handlePasteFromClipboard()}
+                  disabled={resolvingUrl}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 5,
+                    height: 32,
+                    paddingHorizontal: 10,
+                    borderRadius: 11,
+                    backgroundColor: COLORS.bgElevated,
+                    borderWidth: 1,
+                    borderColor: COLORS.borderHairline,
+                  }}
+                >
+                  {resolvingUrl ? (
+                    <ActivityIndicator size="small" color={COLORS.textPure} />
+                  ) : (
+                    <>
+                      <IconClipboard size={13} color={COLORS.accentViolet} />
+                      <Text
+                        style={{
+                          fontSize: 12,
+                          fontWeight: "700",
+                          color: COLORS.textPrimary,
+                        }}
+                      >
+                        Paste Link
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              )}
             </View>
 
             {urlError ? (
@@ -539,21 +468,125 @@ export default function ShopScreen() {
             ) : null}
           </View>
 
-          {/* Condition & Category Filter Pills */}
-          <View style={{ gap: 8, marginBottom: 6 }}>
+          {/* Feature 3: Scan Tag / Camera Price Check */}
+          <View style={{ paddingHorizontal: 20, marginBottom: 12 }}>
+            <TouchableOpacity
+              activeOpacity={0.82}
+              accessibilityRole="button"
+              accessibilityLabel="Scan clothing tag or item to compare prices"
+              onPress={() =>
+                router.push({
+                  pathname: "/(root)/add-clothes/camera",
+                  params: { initialMode: "thrift-shop" },
+                } as never)
+              }
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+                paddingHorizontal: 14,
+                paddingVertical: 11,
+                borderRadius: 16,
+                backgroundColor: COLORS.glassCard,
+                borderWidth: 1,
+                borderColor: COLORS.borderGlass,
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 10,
+                  flex: 1,
+                }}
+              >
+                <View
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 11,
+                    backgroundColor: COLORS.accentVioletSoft,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <IconCamera
+                    size={18}
+                    color={COLORS.accentViolet}
+                    strokeWidth={2}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text
+                    style={{
+                      fontSize: 13.5,
+                      fontWeight: "700",
+                      color: COLORS.textPure,
+                    }}
+                  >
+                    Scan Tag / Price Check
+                  </Text>
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      fontSize: 11.5,
+                      color: COLORS.textSecondary,
+                      marginTop: 1,
+                    }}
+                  >
+                    Point camera at any item to find better deals
+                  </Text>
+                </View>
+              </View>
+
+              <View
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
+                  borderRadius: 999,
+                  backgroundColor: COLORS.accentViolet,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 12,
+                    fontWeight: "800",
+                    color: COLORS.textPure,
+                  }}
+                >
+                  Scan
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+
+          {/* Clean Filter Pills */}
+          <View style={{ marginBottom: 8 }}>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
             >
-              {CONDITION_PILLS.map((pill) => {
-                const active = condition === pill.id;
+              {CATEGORY_PILLS.map((cat) => {
+                const active =
+                  cat === "All"
+                    ? category === "All" && condition === "all"
+                    : category === cat;
                 return (
-                  <Pressable
-                    key={pill.id}
+                  <TouchableOpacity
+                    key={cat}
+                    activeOpacity={0.8}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
-                    onPress={() => setCondition(pill.id)}
+                    onPress={() => {
+                      if (cat === "All") {
+                        setCategory("All");
+                        setCondition("all");
+                      } else {
+                        setCategory(category === cat ? "All" : cat);
+                      }
+                    }}
                     style={{
                       paddingHorizontal: 14,
                       paddingVertical: 7,
@@ -576,45 +609,85 @@ export default function ShopScreen() {
                           : COLORS.textSecondary,
                       }}
                     >
-                      {pill.label}
+                      {cat}
                     </Text>
-                  </Pressable>
+                  </TouchableOpacity>
                 );
               })}
 
-              {CATEGORY_PILLS.filter((c) => c !== "All").map((cat) => {
-                const active = category === cat;
-                return (
-                  <Pressable
-                    key={cat}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    onPress={() => setCategory(active ? "All" : cat)}
-                    style={{
-                      paddingHorizontal: 13,
-                      paddingVertical: 7,
-                      borderRadius: 999,
-                      backgroundColor: active
-                        ? "rgba(139, 92, 246, 0.2)"
-                        : COLORS.bgElevated,
-                      borderWidth: 1,
-                      borderColor: active
-                        ? COLORS.accentViolet
-                        : COLORS.borderHairline,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 12.5,
-                        fontWeight: "600",
-                        color: active ? COLORS.textPure : COLORS.textSecondary,
-                      }}
-                    >
-                      {cat}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+              <TouchableOpacity
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityState={{ selected: condition === "secondhand" }}
+                onPress={() =>
+                  setCondition((prev) =>
+                    prev === "secondhand" ? "all" : "secondhand",
+                  )
+                }
+                style={{
+                  paddingHorizontal: 13,
+                  paddingVertical: 7,
+                  borderRadius: 999,
+                  backgroundColor:
+                    condition === "secondhand"
+                      ? COLORS.successBg
+                      : COLORS.bgElevated,
+                  borderWidth: 1,
+                  borderColor:
+                    condition === "secondhand"
+                      ? COLORS.success
+                      : COLORS.borderHairline,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: "700",
+                    color:
+                      condition === "secondhand"
+                        ? COLORS.success
+                        : COLORS.textSecondary,
+                  }}
+                >
+                  Secondhand
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityState={{ selected: condition === "new" }}
+                onPress={() =>
+                  setCondition((prev) => (prev === "new" ? "all" : "new"))
+                }
+                style={{
+                  paddingHorizontal: 13,
+                  paddingVertical: 7,
+                  borderRadius: 999,
+                  backgroundColor:
+                    condition === "new"
+                      ? COLORS.accentBlueSoft
+                      : COLORS.bgElevated,
+                  borderWidth: 1,
+                  borderColor:
+                    condition === "new"
+                      ? COLORS.accentBlue
+                      : COLORS.borderHairline,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: "700",
+                    color:
+                      condition === "new"
+                        ? COLORS.accentBlue
+                        : COLORS.textSecondary,
+                  }}
+                >
+                  New Only
+                </Text>
+              </TouchableOpacity>
             </ScrollView>
           </View>
 
@@ -625,12 +698,11 @@ export default function ShopScreen() {
             contentContainerStyle={{
               paddingTop: 10,
               paddingBottom: 120,
-              gap: 24,
+              gap: 20,
             }}
           >
             {isFilteredView ? (
               <View style={{ paddingHorizontal: 20, gap: 14 }}>
-                {/* Results Header + Sort */}
                 <View
                   style={{
                     flexDirection: "row",
@@ -640,7 +712,9 @@ export default function ShopScreen() {
                   }}
                 >
                   <Text
+                    numberOfLines={1}
                     style={{
+                      flex: 1,
                       fontSize: 15,
                       fontWeight: "700",
                       color: COLORS.textPrimary,
@@ -653,29 +727,30 @@ export default function ShopScreen() {
                         }`}
                   </Text>
 
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <Pressable
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 6,
+                    }}
+                  >
+                    <TouchableOpacity
+                      activeOpacity={0.8}
                       accessibilityRole="button"
-                      onPress={() =>
-                        setSortBy((prev) =>
-                          prev === "styled-for-you"
-                            ? "price-asc"
-                            : prev === "price-asc"
-                              ? "best-match"
-                              : "styled-for-you",
-                        )
-                      }
+                      onPress={cycleSort}
                       style={{
                         flexDirection: "row",
                         alignItems: "center",
                         gap: 4,
                         paddingHorizontal: 10,
-                        paddingVertical: 5,
+                        paddingVertical: 6,
                         borderRadius: 999,
                         backgroundColor: COLORS.bgElevated,
+                        borderWidth: 1,
+                        borderColor: COLORS.borderHairline,
                       }}
                     >
-                      <IconSparkles size={13} color={COLORS.accentViolet} />
+                      <IconArrowsSort size={13} color={COLORS.accentViolet} />
                       <Text
                         style={{
                           fontSize: 11.5,
@@ -683,20 +758,17 @@ export default function ShopScreen() {
                           color: COLORS.textPrimary,
                         }}
                       >
-                        {sortBy === "styled-for-you"
-                          ? "Styled For You"
-                          : sortBy === "price-asc"
-                            ? "Lowest Price"
-                            : "Best Match"}
+                        {SORT_LABELS[sortBy]}
                       </Text>
-                    </Pressable>
+                    </TouchableOpacity>
 
-                    <Pressable
+                    <TouchableOpacity
+                      activeOpacity={0.8}
                       accessibilityRole="button"
                       onPress={handleClearSearch}
                       style={{
                         paddingHorizontal: 10,
-                        paddingVertical: 5,
+                        paddingVertical: 6,
                         borderRadius: 999,
                         backgroundColor: COLORS.glassCard,
                       }}
@@ -710,7 +782,7 @@ export default function ShopScreen() {
                       >
                         Reset
                       </Text>
-                    </Pressable>
+                    </TouchableOpacity>
                   </View>
                 </View>
 
@@ -737,7 +809,7 @@ export default function ShopScreen() {
                         color: COLORS.textPrimary,
                       }}
                     >
-                      No exact local matches found
+                      No exact matches found
                     </Text>
                     <Text
                       style={{
@@ -746,31 +818,57 @@ export default function ShopScreen() {
                         textAlign: "center",
                       }}
                     >
-                      Try clearing filters, scanning a tag with Thrift Scan, or
-                      searching directly on Phia.
+                      Try clearing filters, scanning a tag, or searching
+                      directly on Phia.
                     </Text>
-                    {phiaSearchUrl ? (
-                      <Pressable
-                        onPress={() => Linking.openURL(phiaSearchUrl).catch(() => {})}
+                    <View style={{ flexDirection: "row", gap: 10, marginTop: 4 }}>
+                      <TouchableOpacity
+                        activeOpacity={0.8}
+                        onPress={handleClearSearch}
                         style={{
-                          marginTop: 4,
                           paddingHorizontal: 16,
                           paddingVertical: 9,
                           borderRadius: 999,
-                          backgroundColor: COLORS.textPure,
+                          backgroundColor: COLORS.bgElevated,
+                          borderWidth: 1,
+                          borderColor: COLORS.borderHairline,
                         }}
                       >
                         <Text
                           style={{
                             fontSize: 13,
-                            fontWeight: "800",
-                            color: COLORS.textInverse,
+                            fontWeight: "700",
+                            color: COLORS.textPrimary,
                           }}
                         >
-                          Search on Phia.com
+                          Clear Filters
                         </Text>
-                      </Pressable>
-                    ) : null}
+                      </TouchableOpacity>
+                      {phiaSearchUrl ? (
+                        <TouchableOpacity
+                          activeOpacity={0.8}
+                          onPress={() =>
+                            Linking.openURL(phiaSearchUrl).catch(() => {})
+                          }
+                          style={{
+                            paddingHorizontal: 16,
+                            paddingVertical: 9,
+                            borderRadius: 999,
+                            backgroundColor: COLORS.textPure,
+                          }}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 13,
+                              fontWeight: "800",
+                              color: COLORS.textInverse,
+                            }}
+                          >
+                            Search on Phia
+                          </Text>
+                        </TouchableOpacity>
+                      ) : null}
+                    </View>
                   </View>
                 ) : (
                   <View
@@ -781,136 +879,42 @@ export default function ShopScreen() {
                       rowGap: 12,
                     }}
                   >
-                    {searchResults.map(renderProductCard)}
+                    {searchResults.map((item) => (
+                      <StoreProductCard
+                        key={item.id}
+                        item={item}
+                        onPress={setSelectedProduct}
+                      />
+                    ))}
                   </View>
                 )}
               </View>
             ) : (
-              <>
-                {/* Phia Discovery Section (Trending Curated Looks + Fit REC) */}
-                <PhiaDiscoverySection />
-
-                {/* Trending Brands */}
-                {brands.length > 0 && (
-                  <View>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "700",
-                        color: COLORS.textPrimary,
-                        letterSpacing: -0.2,
-                        paddingHorizontal: 20,
-                        marginBottom: 12,
-                      }}
-                    >
-                      Trending Brands
-                    </Text>
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
-                      contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
-                    >
-                      {brands.map((brand) => (
-                        <Pressable
-                          key={brand.id}
-                          accessibilityRole="button"
-                          accessibilityLabel={
-                            brand.isOnsale
-                              ? `${brand.name}, On Sale`
-                              : brand.name
-                          }
-                          onPress={() => {
-                            setInputText(brand.name);
-                            setActiveQuery(brand.name);
-                          }}
-                          style={({ pressed }) => ({
-                            width: 116,
-                            borderRadius: 18,
-                            overflow: "hidden",
-                            backgroundColor: COLORS.glassCard,
-                            borderWidth: 1,
-                            borderColor: COLORS.borderGlass,
-                            opacity: pressed ? 0.88 : 1,
-                          })}
-                        >
-                          <View
-                            style={{
-                              width: "100%",
-                              height: 116,
-                              backgroundColor: COLORS.bgElevated,
-                            }}
-                          >
-                            {brand.imgUrl ? (
-                              <Image
-                                source={{ uri: brand.imgUrl }}
-                                style={{ width: "100%", height: "100%" }}
-                                contentFit="cover"
-                                cachePolicy="memory-disk"
-                                transition={200}
-                              />
-                            ) : null}
-                          </View>
-                          <View
-                            style={{
-                              padding: 10,
-                              gap: 3,
-                              minHeight: 54,
-                              justifyContent: "center",
-                            }}
-                          >
-                            <Text
-                              numberOfLines={1}
-                              style={{
-                                fontSize: 12.5,
-                                fontWeight: "600",
-                                color: COLORS.textPrimary,
-                              }}
-                            >
-                              {brand.name}
-                            </Text>
-                            {brand.isOnsale ? (
-                              <Text
-                                numberOfLines={1}
-                                style={{
-                                  fontSize: 10.5,
-                                  color: COLORS.accentMint,
-                                  fontWeight: "600",
-                                }}
-                              >
-                                On Sale
-                              </Text>
-                            ) : null}
-                          </View>
-                        </Pressable>
-                      ))}
-                    </ScrollView>
-                  </View>
-                )}
-
-                {/* Recommended Finds */}
-                {recommended.length > 0 && (
-                  <View style={{ paddingHorizontal: 20 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "700",
-                        color: COLORS.textPrimary,
-                        letterSpacing: -0.2,
-                        marginBottom: 12,
-                      }}
-                    >
-                      Recommended For You
-                    </Text>
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        flexWrap: "wrap",
-                        justifyContent: "space-between",
-                        rowGap: 12,
-                      }}
-                    >
-                      {recommended.map((item) =>
-                        renderProductCard({
+              recommended.length > 0 && (
+                <View style={{ paddingHorizontal: 20 }}>
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      fontWeight: "700",
+                      color: COLORS.textPrimary,
+                      letterSpacing: -0.2,
+                      marginBottom: 12,
+                    }}
+                  >
+                    Recommended For You
+                  </Text>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      flexWrap: "wrap",
+                      justifyContent: "space-between",
+                      rowGap: 12,
+                    }}
+                  >
+                    {recommended.map((item) => (
+                      <StoreProductCard
+                        key={item.id}
+                        item={{
                           id: item.id,
                           name: item.name,
                           brand: item.brand || "Phia",
@@ -929,12 +933,13 @@ export default function ShopScreen() {
                           category: "Clothing",
                           gender: null,
                           isAuthenticated: null,
-                        }),
-                      )}
-                    </View>
+                        }}
+                        onPress={setSelectedProduct}
+                      />
+                    ))}
                   </View>
-                )}
-              </>
+                </View>
+              )
             )}
           </ScrollView>
         </SafeAreaView>
@@ -949,7 +954,13 @@ export default function ShopScreen() {
           if (prod.imageUrl) {
             router.push({
               pathname: "/(root)/(ai-features)/outfit",
-              params: { garmentUri: prod.imageUrl },
+              params: {
+                garmentUri: prod.imageUrl,
+                productTitle: prod.name,
+                productBrand: prod.brand,
+                productPrice: prod.priceUsd !== null ? String(prod.priceUsd) : "",
+                productUrl: prod.productUrl,
+              },
             } as never);
           }
         }}

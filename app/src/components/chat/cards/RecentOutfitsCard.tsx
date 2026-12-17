@@ -18,6 +18,7 @@
 // their last few looks, tap one to view it on the outfits tab (TODO: wire
 // router push). For now, tap is a no-op with a soft feedback.
 
+import { IconHanger } from "@tabler/icons-react-native";
 import React from "react";
 import {
   Image,
@@ -66,7 +67,7 @@ export function RecentOutfitsCard({ data }: { data: RecentOutfitsCardData }) {
               <Image source={{ uri: o.image_url }} style={styles.image} />
             ) : (
               <View style={[styles.image, styles.imageFallback]}>
-                <Text style={styles.imageFallbackText}>👗</Text>
+                <IconHanger size={36} color="#536471" strokeWidth={1.5} />
               </View>
             )}
             <View style={styles.cardBody}>

@@ -1,10 +1,13 @@
 import {
   analyzeShouldIBuy,
+  buildComparedStoreOffers,
   buildPhiaSearchUrl,
   checkPriceDropsForUser,
   filterAndSortProducts,
   getPhiaCatalogProducts,
   identificationResponseSchema,
+  looksLikeProductUrl,
+  normalizeProductUrl,
   parseOrderReceipt,
   parseProductUrlMetadata,
   parseScrapedPagePayload,
@@ -344,5 +347,81 @@ describe("Phia Shopping & Thrift features", () => {
       "https://www.depop.com/products/vintage-leather-moto-jacket",
     );
     expect(await resolveProductFromUrl("not a url")).toBeNull();
+  });
+
+  it("detects and normalizes product URLs vs plain search queries", () => {
+    expect(looksLikeProductUrl("https://www.zara.com/us/en/jacket-p123.html")).toBe(true);
+    expect(looksLikeProductUrl("depop.com/products/vintage-tee")).toBe(true);
+    expect(looksLikeProductUrl("linen blazer")).toBe(false);
+    expect(looksLikeProductUrl("   ")).toBe(false);
+
+    expect(normalizeProductUrl("depop.com/products/vintage-tee")).toBe(
+      "https://depop.com/products/vintage-tee",
+    );
+    expect(normalizeProductUrl("https://zara.com/item")).toBe(
+      "https://zara.com/item",
+    );
+  });
+
+  it("builds lowest-first multi-site store offers and uses best offer in AI verdict", async () => {
+    const primary = {
+      id: "zara-1",
+      name: "Linen Blazer",
+      brand: "Zara",
+      priceUsd: 110,
+      originalPriceUsd: null,
+      imageUrl: null,
+      productUrl: "https://www.zara.com/linen-blazer",
+      sourceDisplayName: "Zara",
+      isSecondhand: false,
+      onSale: false,
+      isBestDeal: false,
+      color: "Beige",
+      sizeDisplayName: "M",
+      category: "Clothing",
+      gender: null,
+      isAuthenticated: null,
+    };
+
+    const matches = [
+      {
+        ...primary,
+        id: "depop-1",
+        priceUsd: 45,
+        sourceDisplayName: "Depop",
+        productUrl: "https://www.depop.com/products/zara-linen-blazer",
+        isSecondhand: true,
+      },
+      {
+        ...primary,
+        id: "posh-1",
+        priceUsd: 68,
+        sourceDisplayName: "Poshmark",
+        productUrl: "https://poshmark.com/listing/zara-linen-blazer",
+        isSecondhand: true,
+      },
+    ];
+
+    const offers = buildComparedStoreOffers(primary, matches);
+    expect(offers).toHaveLength(3);
+    expect(offers[0].store).toBe("Depop");
+    expect(offers[0].priceUsd).toBe(45);
+    expect(offers[0].isBestPrice).toBe(true);
+    expect(offers[0].savingsUsd).toBe(65);
+    expect(offers[1].isBestPrice).toBe(false);
+
+    const verdict = await analyzeShouldIBuy({
+      title: primary.name,
+      brand: primary.brand,
+      priceUsd: primary.priceUsd,
+      comparedOffers: offers.map((o) => ({
+        store: o.store,
+        priceUsd: o.priceUsd,
+        isSecondhand: o.isSecondhand,
+      })),
+    });
+    expect(verdict.headline).toContain("$45");
+    expect(verdict.headline).toContain("Depop");
+    expect(verdict.verdict).toBe("steal");
   });
 });

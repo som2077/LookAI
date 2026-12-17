@@ -712,12 +712,26 @@ export default function AddClothesCameraScreen() {
           resetThrift();
           setThriftImageUri(null);
         }}
-        onCompareInApp={(query) => {
+        onCompareInApp={(query, res) => {
           thriftSheetRef.current?.close();
-          router.push({
-            pathname: "/(root)/shopping",
-            params: { q: query },
-          } as never);
+          setShouldIBuyProduct({
+            id: `thrift-${res.timestamp}`,
+            name: res.productName || `${res.color} ${res.subcategory}`.trim(),
+            brand: res.brand || "Unknown",
+            priceUsd: null,
+            originalPriceUsd: null,
+            imageUrl: thriftImageUri,
+            productUrl: `https://phia.com/search/${encodeURIComponent(query)}`,
+            sourceDisplayName: "Photo Scan",
+            isSecondhand: true,
+            onSale: false,
+            isBestDeal: false,
+            color: res.color,
+            sizeDisplayName: null,
+            category: res.category,
+            gender: null,
+            isAuthenticated: null,
+          });
         }}
         onShouldIBuy={(res: IdentificationResult) => {
           const query = buildPhiaQueryString(res);
@@ -781,7 +795,13 @@ export default function AddClothesCameraScreen() {
           if (prod.imageUrl) {
             router.push({
               pathname: "/(root)/(ai-features)/outfit",
-              params: { garmentUri: prod.imageUrl },
+              params: {
+                garmentUri: prod.imageUrl,
+                productTitle: prod.name,
+                productBrand: prod.brand,
+                productPrice: prod.priceUsd !== null ? String(prod.priceUsd) : "",
+                productUrl: prod.productUrl,
+              },
             } as never);
           }
         }}

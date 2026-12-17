@@ -1,6 +1,12 @@
 import { useWeatherStore } from "@/features/weather/model/weather-store";
 import { useUser } from "@/shared/auth";
-import { Ionicons } from "@expo/vector-icons";
+import {
+  IconCheck,
+  IconChevronLeft,
+  IconChevronRight,
+  IconSparkles,
+  IconSun,
+} from "@tabler/icons-react-native";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useState } from "react";
@@ -131,7 +137,7 @@ export default function OutfitSuggestionScreen() {
               justifyContent: "center",
             }}
           >
-            <Ionicons name="chevron-back" size={20} color={INK} />
+            <IconChevronLeft size={20} color={INK} strokeWidth={2} />
           </Pressable>
           <View style={{ flex: 1 }}>
             <Text
@@ -192,7 +198,7 @@ export default function OutfitSuggestionScreen() {
               Feels like {feelsLike}° · Humidity {humidity}% · {condition}
             </Text>
           </View>
-          <Ionicons name="sunny-outline" size={44} color="#F59E0B" />
+          <IconSun size={44} color="#F59E0B" strokeWidth={1.7} />
         </View>
 
         {/* ── 3. Occasion chips ── */}
@@ -373,7 +379,7 @@ export default function OutfitSuggestionScreen() {
                     {item.name}
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color="#536471" />
+                <IconChevronRight size={16} color="#536471" strokeWidth={2} />
               </View>
             ))}
           </View>
@@ -393,7 +399,7 @@ export default function OutfitSuggestionScreen() {
             gap: 10,
           }}
         >
-          <Ionicons name="sparkles" size={18} color={GREEN} />
+          <IconSparkles size={18} color={GREEN} strokeWidth={1.9} />
           <Text
             style={{
               flex: 1,
@@ -438,9 +444,15 @@ export default function OutfitSuggestionScreen() {
               borderRadius: 100,
               backgroundColor: "#EFF3F4",
               paddingVertical: 15,
+              flexDirection: "row",
+              gap: 6,
+              justifyContent: "center",
               alignItems: "center",
             }}
           >
+            {saved ? (
+              <IconCheck size={16} color="#0F1419" strokeWidth={2.5} />
+            ) : null}
             <Text
               style={{
                 fontSize: 14,
@@ -448,7 +460,7 @@ export default function OutfitSuggestionScreen() {
                 fontFamily: "TikTokSans16pt-SemiBold",
               }}
             >
-              {saved ? "Saved ✓" : "Save outfit"}
+              {saved ? "Saved" : "Save outfit"}
             </Text>
           </Pressable>
         </View>

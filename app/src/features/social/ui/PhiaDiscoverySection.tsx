@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
+import { IconChevronDown } from "@tabler/icons-react-native";
 import trendingData from "@/fixtures/catalog/trending.json";
 import { useProfileStore } from "@/features/profile/model/phia-profile-store";
 import { ShouldIBuySheet, type ShoppingProduct } from "@/features/shopping";
@@ -33,6 +34,7 @@ export function PhiaDiscoverySection() {
   const savePreferences = useProfileStore((s) => s.savePreferences);
   const [selectedProduct, setSelectedProduct] =
     useState<ShoppingProduct | null>(null);
+  const [sizePickerOpen, setSizePickerOpen] = useState(false);
 
   const outfits = useMemo<TrendingOutfit[]>(() => {
     const raw = (trendingData as { data?: { outfits?: TrendingOutfit[] } })?.data
@@ -64,80 +66,116 @@ export function PhiaDiscoverySection() {
               letterSpacing: -0.2,
             }}
           >
-            Trending Curated Looks
+            Curated Looks
           </Text>
           <Text
             numberOfLines={1}
             style={{ fontSize: 11.5, color: COLORS.textMuted, marginTop: 2 }}
           >
-            Curated outfits{clothingSize ? ` · Fit REC: ${clothingSize}` : ""}
+            Outfits matched to your style
           </Text>
         </View>
+
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Select clothing size"
+          onPress={() => setSizePickerOpen((v) => !v)}
+          activeOpacity={0.8}
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 4,
+            paddingHorizontal: 11,
+            paddingVertical: 6,
+            borderRadius: 999,
+            backgroundColor: COLORS.bgElevated,
+            borderWidth: 1,
+            borderColor: sizePickerOpen
+              ? COLORS.accentViolet
+              : COLORS.borderHairline,
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 12,
+              fontWeight: "700",
+              color: COLORS.textPrimary,
+            }}
+          >
+            {clothingSize ? `Size: ${clothingSize}` : "Pick Size"}
+          </Text>
+          <IconChevronDown size={14} color={COLORS.textSecondary} />
+        </TouchableOpacity>
       </View>
 
-      {/* Size Selector Pills with REC badge */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
-      >
-        {CLOTHING_SIZES.map((sz) => {
-          const isRec = clothingSize === sz;
-          return (
-            <TouchableOpacity
-              key={sz}
-              accessibilityRole="button"
-              accessibilityLabel={`Size ${sz}`}
-              accessibilityState={{ selected: isRec }}
-              onPress={() => savePreferences({ clothingSize: sz })}
-              activeOpacity={0.8}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 5,
-                paddingHorizontal: 12,
-                paddingVertical: 7,
-                borderRadius: 999,
-                borderWidth: 1,
-                backgroundColor: isRec
-                  ? "rgba(239, 243, 244, 0.14)"
-                  : COLORS.bgElevated,
-                borderColor: isRec ? COLORS.textPrimary : COLORS.borderHairline,
-              }}
-            >
-              <Text
+      {/* Expandable Size Selector Pills */}
+      {sizePickerOpen ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
+        >
+          {CLOTHING_SIZES.map((sz) => {
+            const isRec = clothingSize === sz;
+            return (
+              <TouchableOpacity
+                key={sz}
+                accessibilityRole="button"
+                accessibilityLabel={`Size ${sz}`}
+                accessibilityState={{ selected: isRec }}
+                onPress={() => {
+                  savePreferences({ clothingSize: sz });
+                  setSizePickerOpen(false);
+                }}
+                activeOpacity={0.8}
                 style={{
-                  fontSize: 12,
-                  fontWeight: "700",
-                  color: isRec ? COLORS.textPrimary : COLORS.textSecondary,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 5,
+                  paddingHorizontal: 12,
+                  paddingVertical: 7,
+                  borderRadius: 999,
+                  borderWidth: 1,
+                  backgroundColor: isRec
+                    ? "rgba(239, 243, 244, 0.14)"
+                    : COLORS.bgElevated,
+                  borderColor: isRec ? COLORS.textPrimary : COLORS.borderHairline,
                 }}
               >
-                {sz}
-              </Text>
-              {isRec ? (
-                <View
+                <Text
                   style={{
-                    backgroundColor: "#34D399",
-                    borderRadius: 4,
-                    paddingHorizontal: 4,
-                    paddingVertical: 1,
+                    fontSize: 12,
+                    fontWeight: "700",
+                    color: isRec ? COLORS.textPrimary : COLORS.textSecondary,
                   }}
                 >
-                  <Text
+                  {sz}
+                </Text>
+                {isRec ? (
+                  <View
                     style={{
-                      fontSize: 9,
-                      fontWeight: "800",
-                      color: COLORS.textInverse,
+                      backgroundColor: "#34D399",
+                      borderRadius: 4,
+                      paddingHorizontal: 4,
+                      paddingVertical: 1,
                     }}
                   >
-                    REC
-                  </Text>
-                </View>
-              ) : null}
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+                    <Text
+                      style={{
+                        fontSize: 9,
+                        fontWeight: "800",
+                        color: COLORS.textInverse,
+                      }}
+                    >
+                      REC
+                    </Text>
+                  </View>
+                ) : null}
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      ) : null}
 
       {/* Horizontal Trending Outfit Cards */}
       <ScrollView

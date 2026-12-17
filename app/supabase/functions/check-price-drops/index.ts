@@ -10,11 +10,45 @@ declare const Deno: any;
 
 function extractPriceFromHtml(html: string): number | null {
   const metaMatch =
-    html.match(/property="product:price:amount"\s+content="([0-9.]+)"/i) ||
-    html.match(/"price"\s*:\s*"?([0-9]+(?:\.[0-9]{1,2})?)"?/i);
+    html.match(/property=["']product:price:amount["'][^>]+content=["']([0-9.,]+)["']/i) ||
+    html.match(/content=["']([0-9.,]+)["'][^>]+property=["']product:price:amount["']/i) ||
+    html.match(/property=["']og:price:amount["'][^>]+content=["']([0-9.,]+)["']/i) ||
+    html.match(/itemprop=["']price["'][^>]+content=["']([0-9.,]+)["']/i) ||
+    html.match(/"price"\s*:\s*"?([0-9.,]+)"?/i);
   if (!metaMatch) return null;
-  const val = Number.parseFloat(metaMatch[1]);
+  const val = Number.parseFloat(metaMatch[1].replace(/,/g, ""));
   return Number.isFinite(val) && val > 0 ? val : null;
+}
+
+async function sendExpoPushNotification(
+  pushToken: string,
+  title: string,
+  body: string,
+  data: Record<string, unknown>,
+) {
+  if (!/^Expo(nent)?PushToken\[.+\]$/.test(pushToken)) return;
+  try {
+    await fetchWithTimeout(
+      "https://exp.host/--/api/v2/push/send",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          to: pushToken,
+          sound: "default",
+          title,
+          body,
+          data,
+        }),
+      },
+      { timeoutMs: 4000, retries: 0 },
+    );
+  } catch {
+    // Non-fatal push delivery failure
+  }
 }
 
 function getJwtRole(authHeader: string): string | null {
@@ -137,6 +171,25 @@ serve(async (req) => {
             .from("saved_products")
             .update({ last_price_alert_at: new Date().toISOString() })
             .eq("id", row.id);
+
+          const { data: profile } = await supabase
+            .from("user_profiles")
+            .select("expo_push_token, notifications_enabled")
+            .eq("user_id", row.user_id)
+            .maybeSingle();
+
+          if (profile?.notifications_enabled && typeof profile.expo_push_token === "string") {
+            await sendExpoPushNotification(
+              profile.expo_push_token,
+              "Price Drop Alert",
+              `${String(row.title)} dropped to $${latestPrice} (target $${target})!`,
+              {
+                type: "price_drop",
+                productId: String(row.external_product_id),
+                productUrl: String(row.product_url ?? ""),
+              },
+            );
+          }
         }
       }
     }

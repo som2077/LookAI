@@ -4,14 +4,20 @@ import { useScanHistoryStore } from "@/features/scanning/model/scan-history-stor
 import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-store";
 import {
   IconArrowLeft,
+  IconBox,
   IconCheck,
-  IconSparkles,
-  IconPhoto,
   IconCut,
+  IconHanger,
+  IconJacket,
+  IconPhoto,
   IconPlus,
-  IconX,
+  IconShirt,
+  IconShoe,
+  IconShoppingBag,
+  IconSparkles,
   IconStar,
   IconStarFilled,
+  IconX,
 } from "@tabler/icons-react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useAuth } from "@/shared/auth";
@@ -56,13 +62,13 @@ const DEFAULT_RESULT: FullClothingAnalysis = {
 };
 
 const MACRO_CATEGORIES = [
-  { id: "Top", label: "👕 Top" },
-  { id: "Bottom", label: "👖 Bottom" },
-  { id: "One-Piece", label: "👗 One-Piece" },
-  { id: "Outerwear", label: "🧥 Outerwear" },
-  { id: "Footwear", label: "👟 Footwear" },
-  { id: "Accessories", label: "👜 Accessories" },
-  { id: "Other", label: "📦 Other" },
+  { id: "Top", label: "Top", Icon: IconShirt },
+  { id: "Bottom", label: "Bottom", Icon: IconHanger },
+  { id: "One-Piece", label: "One-Piece", Icon: IconSparkles },
+  { id: "Outerwear", label: "Outerwear", Icon: IconJacket },
+  { id: "Footwear", label: "Footwear", Icon: IconShoe },
+  { id: "Accessories", label: "Accessories", Icon: IconShoppingBag },
+  { id: "Other", label: "Other", Icon: IconBox },
 ];
 
 const SUBCATEGORY_MAP: Record<string, string[]> = {
@@ -387,7 +393,7 @@ export default function ScanResultScreen() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, backgroundColor: "#0F0E15", alignItems: "center", justifyContent: "center" }}>
+      <View style={{ flex: 1, backgroundColor: "#000000", alignItems: "center", justifyContent: "center" }}>
         <StatusBar style="light" />
         <InstagramLoader size={42} />
         <Text style={{ color: "#AAA", marginTop: 16, fontSize: 16, fontWeight: "600" }}>{loadingText}</Text>
@@ -398,7 +404,7 @@ export default function ScanResultScreen() {
   const activeDisplayImage = showOriginal && originalUrl ? originalUrl : (cloudinaryUrl || params.photoUri);
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#0F0E15" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         {/* Header */}
@@ -417,7 +423,9 @@ export default function ScanResultScreen() {
               width: 40,
               height: 40,
               borderRadius: 20,
-              backgroundColor: "#1A1827",
+              backgroundColor: "#16181C",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               alignItems: "center",
               justifyContent: "center",
             }}
@@ -456,7 +464,7 @@ export default function ScanResultScreen() {
 
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
           {/* Photo with Cutout vs Original Toggle */}
-          <View style={{ marginHorizontal: 20, marginBottom: 16 }}>
+          <View style={{ marginHorizontal: 16, marginBottom: 16 }}>
             {activeDisplayImage ? (
               <View style={{ position: "relative" }}>
                 <Image
@@ -551,12 +559,14 @@ export default function ScanResultScreen() {
             style={{
               marginHorizontal: 16,
               marginBottom: 14,
-              backgroundColor: "#161422",
+              backgroundColor: "#16181C",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               borderRadius: 20,
               padding: 16,
             }}
           >
-            <Text style={{ color: "#AAA", fontSize: 12, fontWeight: "600", marginBottom: 6 }}>
+            <Text style={{ color: "#9CA3AF", fontSize: 12, fontWeight: "600", marginBottom: 6 }}>
               Item Name (1-Tap Edit)
             </Text>
             <TextInput
@@ -566,13 +576,15 @@ export default function ScanResultScreen() {
                 color: "#FFFFFF",
                 fontSize: 17,
                 fontWeight: "800",
-                backgroundColor: "#2A2840",
+                backgroundColor: "#202327",
+                borderWidth: 1,
+                borderColor: "#2F3336",
                 borderRadius: 12,
                 paddingHorizontal: 14,
                 paddingVertical: 10,
               }}
               placeholder="e.g. Graphic Hoodie, Chelsea Boots"
-              placeholderTextColor="#666"
+              placeholderTextColor="#71767B"
             />
           </View>
 
@@ -581,12 +593,14 @@ export default function ScanResultScreen() {
             style={{
               marginHorizontal: 16,
               marginBottom: 14,
-              backgroundColor: "#161422",
+              backgroundColor: "#16181C",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               borderRadius: 20,
               padding: 16,
             }}
           >
-            <Text style={{ color: "#AAA", fontSize: 12, fontWeight: "600", marginBottom: 10 }}>
+            <Text style={{ color: "#9CA3AF", fontSize: 12, fontWeight: "600", marginBottom: 10 }}>
               My Rating
             </Text>
             <View style={{ flexDirection: "row", gap: 8 }}>
@@ -614,17 +628,20 @@ export default function ScanResultScreen() {
             style={{
               marginHorizontal: 16,
               marginBottom: 14,
-              backgroundColor: "#161422",
+              backgroundColor: "#16181C",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               borderRadius: 20,
               padding: 16,
             }}
           >
-            <Text style={{ color: "#AAA", fontSize: 12, fontWeight: "600", marginBottom: 10 }}>
+            <Text style={{ color: "#9CA3AF", fontSize: 12, fontWeight: "600", marginBottom: 10 }}>
               Category
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {MACRO_CATEGORIES.map((cat) => {
                 const isSelected = category.toLowerCase() === cat.id.toLowerCase();
+                const CatIcon = cat.Icon;
                 return (
                   <Pressable
                     key={cat.id}
@@ -635,14 +652,22 @@ export default function ScanResultScreen() {
                       setSubCategory(newSubCats[0]);
                     }}
                     style={{
-                      backgroundColor: isSelected ? "#7C6AFF" : "#2A2840",
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 6,
+                      backgroundColor: isSelected ? "#7C6AFF" : "#202327",
                       borderRadius: 12,
                       paddingHorizontal: 14,
                       paddingVertical: 8,
                       borderWidth: 1,
-                      borderColor: isSelected ? "#9A8CFF" : "#2A2840",
+                      borderColor: isSelected ? "#9A8CFF" : "#2F3336",
                     }}
                   >
+                    <CatIcon
+                      size={14}
+                      color={isSelected ? "#FFFFFF" : "#CCC"}
+                      strokeWidth={1.8}
+                    />
                     <Text
                       style={{
                         color: isSelected ? "#FFFFFF" : "#CCC",
@@ -673,7 +698,7 @@ export default function ScanResultScreen() {
                         setSubCategory(subCat);
                       }}
                       style={{
-                        backgroundColor: isSelected ? "#7C6AFF" : "#2A2840",
+                        backgroundColor: isSelected ? "#7C6AFF" : "#202327",
                         borderRadius: 12,
                         paddingHorizontal: 16,
                         paddingVertical: 10,
@@ -694,12 +719,14 @@ export default function ScanResultScreen() {
             style={{
               marginHorizontal: 16,
               marginBottom: 14,
-              backgroundColor: "#161422",
+              backgroundColor: "#16181C",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               borderRadius: 20,
               padding: 16,
             }}
           >
-            <Text style={{ color: "#AAA", fontSize: 12, fontWeight: "600", marginBottom: 8 }}>
+            <Text style={{ color: "#9CA3AF", fontSize: 12, fontWeight: "600", marginBottom: 8 }}>
               Color & Tone
             </Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -727,13 +754,15 @@ export default function ScanResultScreen() {
                   color: "#FFFFFF",
                   fontSize: 15,
                   fontWeight: "700",
-                  backgroundColor: "#2A2840",
+                  backgroundColor: "#202327",
+                  borderWidth: 1,
+                  borderColor: "#2F3336",
                   borderRadius: 12,
                   paddingHorizontal: 14,
                   paddingVertical: 10,
                 }}
                 placeholder="Color Name (e.g. Navy Blue)"
-                placeholderTextColor="#666"
+                placeholderTextColor="#71767B"
               />
             </View>
           </View>
@@ -743,13 +772,15 @@ export default function ScanResultScreen() {
             style={{
               marginHorizontal: 16,
               marginBottom: 14,
-              backgroundColor: "#161422",
+              backgroundColor: "#16181C",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               borderRadius: 20,
               padding: 16,
             }}
           >
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-              <Text style={{ color: "#AAA", fontSize: 12, fontWeight: "600" }}>
+              <Text style={{ color: "#9CA3AF", fontSize: 12, fontWeight: "600" }}>
                 Occasion (Multi-Select)
               </Text>
             </View>
@@ -761,12 +792,12 @@ export default function ScanResultScreen() {
                     key={occ}
                     onPress={() => toggleOccasion(occ)}
                     style={{
-                      backgroundColor: isSelected ? "#7C6AFF" : "#2A2840",
+                      backgroundColor: isSelected ? "#7C6AFF" : "#202327",
                       borderRadius: 12,
                       paddingHorizontal: 13,
                       paddingVertical: 7,
                       borderWidth: 1,
-                      borderColor: isSelected ? "#9A8CFF" : "#2A2840",
+                      borderColor: isSelected ? "#9A8CFF" : "#2F3336",
                     }}
                   >
                     <Text
@@ -789,12 +820,14 @@ export default function ScanResultScreen() {
             style={{
               marginHorizontal: 16,
               marginBottom: 14,
-              backgroundColor: "#161422",
+              backgroundColor: "#16181C",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               borderRadius: 20,
               padding: 16,
             }}
           >
-            <Text style={{ color: "#AAA", fontSize: 12, fontWeight: "600", marginBottom: 6 }}>
+            <Text style={{ color: "#9CA3AF", fontSize: 12, fontWeight: "600", marginBottom: 6 }}>
               Brand / Design
             </Text>
             <TextInput
@@ -804,13 +837,15 @@ export default function ScanResultScreen() {
                 color: "#FFFFFF",
                 fontSize: 16,
                 fontWeight: "600",
-                backgroundColor: "#2A2840",
+                backgroundColor: "#202327",
+                borderWidth: 1,
+                borderColor: "#2F3336",
                 borderRadius: 12,
                 paddingHorizontal: 14,
                 paddingVertical: 10,
               }}
               placeholder="e.g. Nike, Zara, Graphic Tee"
-              placeholderTextColor="#666"
+              placeholderTextColor="#71767B"
             />
           </View>
 
@@ -819,12 +854,14 @@ export default function ScanResultScreen() {
             style={{
               marginHorizontal: 16,
               marginBottom: 14,
-              backgroundColor: "#161422",
+              backgroundColor: "#16181C",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               borderRadius: 20,
               padding: 16,
             }}
           >
-            <Text style={{ color: "#AAA", fontSize: 12, fontWeight: "600", marginBottom: 10 }}>
+            <Text style={{ color: "#9CA3AF", fontSize: 12, fontWeight: "600", marginBottom: 10 }}>
               Season (Multi-Select)
             </Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -835,12 +872,12 @@ export default function ScanResultScreen() {
                     key={s}
                     onPress={() => toggleSeason(s)}
                     style={{
-                      backgroundColor: isSelected ? "#7C6AFF" : "#2A2840",
+                      backgroundColor: isSelected ? "#7C6AFF" : "#202327",
                       borderRadius: 12,
                       paddingHorizontal: 13,
                       paddingVertical: 7,
                       borderWidth: 1,
-                      borderColor: isSelected ? "#9A8CFF" : "#2A2840",
+                      borderColor: isSelected ? "#9A8CFF" : "#2F3336",
                     }}
                   >
                     <Text
@@ -863,12 +900,14 @@ export default function ScanResultScreen() {
             style={{
               marginHorizontal: 16,
               marginBottom: 14,
-              backgroundColor: "#161422",
+              backgroundColor: "#16181C",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               borderRadius: 20,
               padding: 16,
             }}
           >
-            <Text style={{ color: "#AAA", fontSize: 12, fontWeight: "600", marginBottom: 6 }}>
+            <Text style={{ color: "#9CA3AF", fontSize: 12, fontWeight: "600", marginBottom: 6 }}>
               Care Instructions
             </Text>
             <TextInput
@@ -878,13 +917,15 @@ export default function ScanResultScreen() {
                 color: "#FFFFFF",
                 fontSize: 14,
                 fontWeight: "500",
-                backgroundColor: "#2A2840",
-                borderRadius: 10,
+                backgroundColor: "#202327",
+                borderWidth: 1,
+                borderColor: "#2F3336",
+                borderRadius: 12,
                 paddingHorizontal: 12,
-                paddingVertical: 8,
+                paddingVertical: 10,
               }}
               placeholder="e.g. Machine wash cold, dry flat"
-              placeholderTextColor="#666"
+              placeholderTextColor="#71767B"
             />
           </View>
 
@@ -893,12 +934,14 @@ export default function ScanResultScreen() {
             style={{
               marginHorizontal: 16,
               marginBottom: 20,
-              backgroundColor: "#161422",
+              backgroundColor: "#16181C",
+              borderWidth: 1,
+              borderColor: "#2F3336",
               borderRadius: 20,
               padding: 16,
             }}
           >
-            <Text style={{ color: "#AAA", fontSize: 12, fontWeight: "600", marginBottom: 6 }}>
+            <Text style={{ color: "#9CA3AF", fontSize: 12, fontWeight: "600", marginBottom: 6 }}>
               Notes
             </Text>
             <TextInput
@@ -908,13 +951,15 @@ export default function ScanResultScreen() {
                 color: "#FFFFFF",
                 fontSize: 14,
                 fontWeight: "500",
-                backgroundColor: "#2A2840",
-                borderRadius: 10,
+                backgroundColor: "#202327",
+                borderWidth: 1,
+                borderColor: "#2F3336",
+                borderRadius: 12,
                 paddingHorizontal: 12,
-                paddingVertical: 8,
+                paddingVertical: 10,
               }}
               placeholder="e.g. Comfortable everyday staple"
-              placeholderTextColor="#666"
+              placeholderTextColor="#71767B"
             />
           </View>
 
@@ -925,8 +970,8 @@ export default function ScanResultScreen() {
               onPress={handleSave}
               disabled={saved || alreadyInWardrobe || saving}
               style={{
-                backgroundColor: saved || alreadyInWardrobe ? "#1A1827" : "#7C6AFF",
-                borderRadius: 16,
+                backgroundColor: saved || alreadyInWardrobe ? "#202327" : "#EFF3F4",
+                borderRadius: 9999,
                 paddingVertical: 16,
                 alignItems: "center",
                 flexDirection: "row",
@@ -936,11 +981,17 @@ export default function ScanResultScreen() {
               }}
             >
               {saving ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
+                <ActivityIndicator color="#0F1419" size="small" />
               ) : (
                 <>
-                  {(saved || alreadyInWardrobe) && <IconCheck size={16} color="#FFFFFF" />}
-                  <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>
+                  {(saved || alreadyInWardrobe) && <IconCheck size={16} color="#E7E9EA" />}
+                  <Text
+                    style={{
+                      color: saved || alreadyInWardrobe ? "#E7E9EA" : "#0F1419",
+                      fontSize: 15,
+                      fontWeight: "700",
+                    }}
+                  >
                     {alreadyInWardrobe
                       ? "Already Saved"
                       : saved
@@ -954,13 +1005,15 @@ export default function ScanResultScreen() {
             <Pressable
               onPress={() => router.back()}
               style={{
-                backgroundColor: "#2A2840",
-                borderRadius: 16,
+                backgroundColor: "#16181C",
+                borderWidth: 1,
+                borderColor: "#2F3336",
+                borderRadius: 9999,
                 paddingVertical: 14,
                 alignItems: "center",
               }}
             >
-              <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>
+              <Text style={{ color: "#E7E9EA", fontSize: 15, fontWeight: "700" }}>
                 Scan Another Item
               </Text>
             </Pressable>
@@ -976,17 +1029,17 @@ export default function ScanResultScreen() {
         onRequestClose={() => setShowCustomOccasionModal(false)}
       >
         <Pressable
-          style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "center", alignItems: "center", padding: 20 }}
+          style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.75)", justifyContent: "center", alignItems: "center", padding: 24 }}
           onPress={() => setShowCustomOccasionModal(false)}
         >
           <Pressable
-            style={{ width: "100%", maxWidth: 340, backgroundColor: "#1A1827", borderRadius: 20, padding: 20, borderWidth: 1, borderColor: "#2A2840" }}
+            style={{ width: "100%", maxWidth: 340, backgroundColor: "#16181C", borderRadius: 24, padding: 20, borderWidth: 1, borderColor: "#2F3336" }}
             onPress={(e) => e.stopPropagation()}
           >
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
               <Text style={{ color: "#FFFFFF", fontSize: 17, fontWeight: "700" }}>Add Custom Occasion</Text>
               <Pressable onPress={() => setShowCustomOccasionModal(false)}>
-                <IconX size={20} color="#AAA" />
+                <IconX size={20} color="#8B98A5" />
               </Pressable>
             </View>
             <TextInput
@@ -995,26 +1048,28 @@ export default function ScanResultScreen() {
               style={{
                 color: "#FFFFFF",
                 fontSize: 15,
-                backgroundColor: "#2A2840",
+                backgroundColor: "#202327",
+                borderWidth: 1,
+                borderColor: "#2F3336",
                 borderRadius: 12,
                 paddingHorizontal: 14,
                 paddingVertical: 10,
                 marginBottom: 16,
               }}
               placeholder="e.g. Goa Trip, College Fest, Brunch"
-              placeholderTextColor="#666"
+              placeholderTextColor="#71767B"
               autoFocus
             />
             <Pressable
               onPress={handleAddCustomOccasion}
               style={{
-                backgroundColor: "#7C6AFF",
-                borderRadius: 12,
-                paddingVertical: 12,
+                backgroundColor: "#EFF3F4",
+                borderRadius: 9999,
+                paddingVertical: 14,
                 alignItems: "center",
               }}
             >
-              <Text style={{ color: "#FFFFFF", fontSize: 14, fontWeight: "700" }}>Add Occasion</Text>
+              <Text style={{ color: "#0F1419", fontSize: 14, fontWeight: "700" }}>Add Occasion</Text>
             </Pressable>
           </Pressable>
         </Pressable>

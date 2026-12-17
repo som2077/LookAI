@@ -37,7 +37,9 @@ export function ScanResultSheet({
   return (
     <View
       style={{
-        backgroundColor: "#161422",
+        backgroundColor: "#16181C",
+        borderWidth: 1,
+        borderColor: "#2F3336",
         borderRadius: 24,
         padding: 20,
         marginHorizontal: 16,
@@ -77,7 +79,7 @@ export function ScanResultSheet({
       </Text>
 
       {!!subtitle && (
-        <Text style={{ color: "#888", fontSize: 13, marginBottom: 14 }}>
+        <Text style={{ color: "#8B98A5", fontSize: 13, marginBottom: 14 }}>
           {subtitle}
         </Text>
       )}
@@ -103,7 +105,7 @@ export function ScanResultSheet({
                 borderColor: (chip.color ?? "#7C6AFF") + "66",
               }}
             >
-              <Text style={{ color: "#AAA", fontSize: 11, fontWeight: "600" }}>
+              <Text style={{ color: "#9CA3AF", fontSize: 11, fontWeight: "600" }}>
                 {chip.label}
               </Text>
               <Text
@@ -131,19 +133,27 @@ export function ScanResultSheet({
               disabled={action.disabled}
               style={{
                 backgroundColor: action.disabled
-                  ? "#1A1827"
+                  ? "#202327"
                   : action.primary
-                    ? "#7C6AFF"
+                    ? "#EFF3F4"
                     : action.danger
-                      ? "#FF4444"
-                      : "#2A2840",
+                      ? "#F4212E"
+                      : "#202327",
+                borderWidth: action.primary || action.danger ? 0 : 1,
+                borderColor: "#2F3336",
                 borderRadius: 16,
                 paddingVertical: 14,
                 alignItems: "center",
-                opacity: action.disabled ? 0.5 : 1,
+                opacity: action.disabled ? 0.42 : 1,
               }}
             >
-              <Text style={{ color: "#FFFFFF", fontSize: 15, fontWeight: "700" }}>
+              <Text
+                style={{
+                  color: action.primary && !action.disabled ? "#0F1419" : "#FFFFFF",
+                  fontSize: 15,
+                  fontWeight: "700",
+                }}
+              >
                 {action.label}
               </Text>
             </Pressable>

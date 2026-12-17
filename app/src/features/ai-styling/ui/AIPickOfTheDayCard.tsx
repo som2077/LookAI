@@ -134,11 +134,10 @@ export const AIPickOfTheDayCard = React.memo(function AIPickOfTheDayCard({
 
         {/* Title + tags */}
         <View style={styles.titleBlock}>
-          <Text style={styles.outfitTitle}>
-            {data.outfitTitle}
-            {"  "}
-            <Text style={styles.titleStar}>✦</Text>
-          </Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.outfitTitle}>{data.outfitTitle}</Text>
+            <IconSparkles size={20} color="#7C6AFF" strokeWidth={2} />
+          </View>
           <View style={styles.tagsRow}>
             {data.tags.map((tag) => (
               <View key={tag} style={styles.tagChip}>
@@ -286,6 +285,7 @@ const styles = StyleSheet.create({
 
   // ── Title block
   titleBlock: { marginTop: 10, gap: 8 },
+  titleRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   outfitTitle: {
     fontSize: 24,
     fontFamily: "TikTokSans16pt-Black",
@@ -293,7 +293,6 @@ const styles = StyleSheet.create({
     lineHeight: 30,
     letterSpacing: -0.5,
   },
-  titleStar: { fontSize: 20, color: "#7C6AFF" },
   tagsRow: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
   tagChip: {
     backgroundColor: "rgba(255, 255, 255, 0.08)",

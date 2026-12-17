@@ -1,3 +1,4 @@
+import { IconCheck } from '@tabler/icons-react-native';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
@@ -14,7 +15,10 @@ export function CalendarDateCard({ data }: { data: any }) {
         <View style={styles.infoBox}>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.time}>{day_label}, {time || date}</Text>
-          <Text style={styles.savedBadge}>✓ Saved to calendar</Text>
+          <View style={styles.savedRow}>
+            <IconCheck size={14} color="#00BA7C" strokeWidth={2.5} />
+            <Text style={styles.savedBadge}>Saved to calendar</Text>
+          </View>
         </View>
       </View>
     </View>
@@ -52,5 +56,6 @@ const styles = StyleSheet.create({
   infoBox: { flex: 1 },
   title: { fontSize: 18, fontWeight: 'bold', color: '#E7E9EA', marginBottom: 4 },
   time: { fontSize: 14, color: '#8B98A5', marginBottom: 8 },
+  savedRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   savedBadge: { fontSize: 12, color: '#00BA7C', fontWeight: '600' },
 });

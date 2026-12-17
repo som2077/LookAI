@@ -5,13 +5,16 @@ import {
   deleteSavedProductFromSupabase,
   hydrateRewardsFromSupabase,
   hydrateShoppingFromSupabase,
-  parseProductUrlMetadata,
+  looksLikeProductUrl,
+  normalizeProductUrl,
   ReceiptImportModal,
   redeemRewardInSupabase,
+  resolveProductFromUrl,
+  REWARD_GIFT_CARDS,
   searchShoppingProducts,
   ShouldIBuySheet,
+  StoreProductCard,
   syncCollectionToSupabase,
-  syncSavedProductToSupabase,
   useShoppingStore,
   type ShoppingProduct,
   type ShoppingSearchFilters,
@@ -22,10 +25,10 @@ import { GlassSurface } from "@/shared/ui/GlassSurface";
 import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import {
   IconArrowLeft,
+  IconArrowsSort,
   IconBell,
-  IconBookmark,
-  IconBookmarkFilled,
   IconCamera,
+  IconClipboard,
   IconCoins,
   IconGift,
   IconLink,
@@ -38,6 +41,7 @@ import {
   IconWorld,
   IconX,
 } from "@tabler/icons-react-native";
+import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -46,6 +50,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Keyboard,
   Pressable,
   ScrollView,
   Text,
@@ -63,25 +68,15 @@ const CATEGORIES = [
   "Accessories",
 ] as const;
 
-const CONDITIONS: Array<{ id: ShoppingSearchFilters["condition"]; label: string }> = [
-  { id: "all", label: "All" },
-  { id: "new", label: "New" },
-  { id: "secondhand", label: "Secondhand" },
-];
-
-const SORTS: Array<{ id: ShoppingSearchFilters["sortBy"]; label: string }> = [
-  { id: "styled-for-you", label: "Styled For You" },
-  { id: "best-match", label: "Best Match" },
-  { id: "price-asc", label: "Price ↑" },
-  { id: "price-desc", label: "Price ↓" },
-];
-
-const REWARD_GIFT_CARDS = [
-  { brand: "Sephora", pointsSpent: 500, giftCardValueUsd: 5 },
-  { brand: "Nike", pointsSpent: 500, giftCardValueUsd: 5 },
-  { brand: "H&M", pointsSpent: 500, giftCardValueUsd: 5 },
-  { brand: "Nordstrom", pointsSpent: 1000, giftCardValueUsd: 10 },
-];
+const SORT_LABELS: Record<
+  NonNullable<ShoppingSearchFilters["sortBy"]>,
+  string
+> = {
+  "styled-for-you": "Best for You",
+  "best-match": "Best Match",
+  "price-asc": "Price ↑",
+  "price-desc": "Price ↓",
+};
 
 export default function ShoppingHubScreen() {
   const router = useRouter();
@@ -102,20 +97,20 @@ export default function ShoppingHubScreen() {
   const [sortBy, setSortBy] =
     useState<ShoppingSearchFilters["sortBy"]>("styled-for-you");
   const [loading, setLoading] = useState(false);
+  const [resolvingUrl, setResolvingUrl] = useState(false);
   const [products, setProducts] = useState<ShoppingProduct[]>([]);
   const [selectedProduct, setSelectedProduct] =
     useState<ShoppingProduct | null>(null);
 
-  // Collections state
   const collections = useShoppingStore((s) => s.collections);
   const savedProducts = useShoppingStore((s) => s.savedProducts);
   const rewardPoints = useShoppingStore((s) => s.rewardPoints);
   const rewardsHistory = useShoppingStore((s) => s.rewardsHistory);
   const redemptions = useShoppingStore((s) => s.redemptions);
-  const saveProduct = useShoppingStore((s) => s.saveProduct);
   const removeSavedProduct = useShoppingStore((s) => s.removeSavedProduct);
   const createCollection = useShoppingStore((s) => s.createCollection);
   const deleteCollection = useShoppingStore((s) => s.deleteCollection);
+
   const priceDropAlerts = useMemo(
     () =>
       savedProducts.filter(
@@ -134,41 +129,43 @@ export default function ShoppingHubScreen() {
   const [showReceiptImport, setShowReceiptImport] = useState(false);
   const [checkingDrops, setCheckingDrops] = useState(false);
 
+  const isUrlMode = useMemo(() => looksLikeProductUrl(query), [query]);
+
   useEffect(() => {
     void hydrateShoppingFromSupabase();
     void hydrateRewardsFromSupabase();
 
     const sixHoursMs = 6 * 60 * 60 * 1000;
     const store = useShoppingStore.getState();
-    const hasTracked = store.savedProducts.some((p) => p.targetPriceUsd !== null);
+    const hasTracked = store.savedProducts.some(
+      (p) => p.targetPriceUsd !== null,
+    );
     if (hasTracked && Date.now() - store.lastAutoPriceCheckAt > sixHoursMs) {
       store.setLastAutoPriceCheckAt(Date.now());
       void checkPriceDropsForUser();
     }
   }, []);
 
+  const resolveUrlAndInspect = async (rawUrl: string) => {
+    setResolvingUrl(true);
+    try {
+      const resolved = await resolveProductFromUrl(normalizeProductUrl(rawUrl));
+      if (resolved) {
+        setSelectedProduct(resolved);
+      }
+    } finally {
+      setResolvingUrl(false);
+    }
+  };
+
+  const queryRef = React.useRef(query);
+  queryRef.current = query;
+
   const runSearch = useCallback(async () => {
+    Keyboard.dismiss();
     const trimmed = query.trim();
-    const urlMeta = parseProductUrlMetadata(trimmed);
-    if (urlMeta) {
-      setSelectedProduct({
-        id: `url-${Date.now()}`,
-        name: urlMeta.title,
-        brand: urlMeta.brand,
-        priceUsd: null,
-        originalPriceUsd: null,
-        imageUrl: null,
-        productUrl: urlMeta.productUrl,
-        sourceDisplayName: urlMeta.sourceDisplayName,
-        isSecondhand: urlMeta.isSecondhand,
-        onSale: false,
-        isBestDeal: false,
-        color: null,
-        sizeDisplayName: null,
-        category: null,
-        gender: null,
-        isAuthenticated: null,
-      });
+    if (looksLikeProductUrl(trimmed)) {
+      await resolveUrlAndInspect(trimmed);
       return;
     }
 
@@ -187,7 +184,25 @@ export default function ShoppingHubScreen() {
   }, [query, category, condition, sortBy]);
 
   useEffect(() => {
-    void runSearch();
+    const trimmed = queryRef.current.trim();
+    if (looksLikeProductUrl(trimmed)) return;
+    let active = true;
+    setLoading(true);
+    void searchShoppingProducts({
+      query: trimmed,
+      category,
+      condition,
+      sortBy,
+    })
+      .then((res) => {
+        if (active) setProducts(res.items);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [category, condition, sortBy]);
 
   useEffect(() => {
@@ -196,27 +211,33 @@ export default function ShoppingHubScreen() {
     }
   }, [params.q]);
 
+  const handlePasteFromClipboard = async () => {
+    Keyboard.dismiss();
+    const clip = (await Clipboard.getStringAsync()).trim();
+    if (!clip) return;
+    setQuery(clip);
+    if (looksLikeProductUrl(clip)) {
+      await resolveUrlAndInspect(clip);
+    } else {
+      setLoading(true);
+      try {
+        const res = await searchShoppingProducts({
+          query: clip,
+          category,
+          condition,
+          sortBy,
+        });
+        setProducts(res.items);
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
   const filteredSaved = useMemo(() => {
     if (selectedCollectionId === "all") return savedProducts;
     return savedProducts.filter((p) => p.collectionId === selectedCollectionId);
   }, [savedProducts, selectedCollectionId]);
-
-  const handleToggleSave = (item: ShoppingProduct) => {
-    const exists = savedProducts.some((p) => p.id === item.id);
-    if (exists) {
-      removeSavedProduct(item.id);
-      void deleteSavedProductFromSupabase(item.id);
-    } else {
-      saveProduct(item, { collectionId: "wishlist" });
-      void syncSavedProductToSupabase({
-        ...item,
-        savedAt: new Date().toISOString(),
-        collectionId: "wishlist",
-        targetPriceUsd: null,
-        lastCheckedPriceUsd: item.priceUsd,
-      });
-    }
-  };
 
   const handleCreateCollection = async () => {
     if (!newCollectionName.trim()) return;
@@ -238,7 +259,10 @@ export default function ShoppingHubScreen() {
         Alert.alert(
           "Price Drops Found!",
           res.drops
-            .map((d) => `${d.title}: $${d.priceUsd} (target $${d.targetPriceUsd})`)
+            .map(
+              (d) =>
+                `${d.title}: $${d.priceUsd} (target $${d.targetPriceUsd})`,
+            )
             .join("\n"),
         );
       } else {
@@ -250,6 +274,18 @@ export default function ShoppingHubScreen() {
     } finally {
       setCheckingDrops(false);
     }
+  };
+
+  const cycleSort = () => {
+    setSortBy((prev) =>
+      prev === "styled-for-you"
+        ? "price-asc"
+        : prev === "price-asc"
+          ? "price-desc"
+          : prev === "price-desc"
+            ? "best-match"
+            : "styled-for-you",
+    );
   };
 
   return (
@@ -269,7 +305,11 @@ export default function ShoppingHubScreen() {
         >
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <Pressable
-              onPress={() => (router.canGoBack() ? router.back() : router.replace("/(root)/(tabs)" as never))}
+              onPress={() =>
+                router.canGoBack()
+                  ? router.back()
+                  : router.replace("/(root)/(tabs)/shop" as never)
+              }
               style={{
                 width: 38,
                 height: 38,
@@ -291,16 +331,17 @@ export default function ShoppingHubScreen() {
                   fontWeight: "800",
                 }}
               >
-                Phia Shop &amp; Deals
+                Store &amp; Deals
               </Text>
               <Text style={{ color: COLORS.textSecondary, fontSize: 11 }}>
-                New &amp; secondhand compare{clothingSize ? ` · Fit: ${clothingSize}` : ""}
+                Compare prices{clothingSize ? ` · Size ${clothingSize}` : ""}
               </Text>
             </View>
           </View>
 
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <Pressable
+              accessibilityLabel="Browse websites"
               onPress={() => router.push("/(root)/shopping/browser" as never)}
               style={{
                 width: 36,
@@ -316,6 +357,7 @@ export default function ShoppingHubScreen() {
               <IconWorld size={17} color={COLORS.accentBlue} />
             </Pressable>
             <Pressable
+              accessibilityLabel="Import order receipt"
               onPress={() => setShowReceiptImport(true)}
               style={{
                 width: 36,
@@ -340,14 +382,14 @@ export default function ShoppingHubScreen() {
               style={{
                 flexDirection: "row",
                 alignItems: "center",
-                gap: 6,
+                gap: 5,
                 backgroundColor: COLORS.accentViolet,
                 borderRadius: 999,
                 paddingHorizontal: 12,
                 paddingVertical: 8,
               }}
             >
-              <IconCamera size={16} color={COLORS.textPure} />
+              <IconCamera size={15} color={COLORS.textPure} />
               <Text
                 style={{
                   color: COLORS.textPure,
@@ -355,7 +397,7 @@ export default function ShoppingHubScreen() {
                   fontWeight: "700",
                 }}
               >
-                Thrift Scan
+                Scan
               </Text>
             </Pressable>
           </View>
@@ -370,12 +412,14 @@ export default function ShoppingHubScreen() {
               backgroundColor: COLORS.bgElevated,
               borderRadius: 16,
               borderWidth: 1,
-              borderColor: COLORS.borderGlass,
+              borderColor: isUrlMode
+                ? COLORS.accentViolet
+                : COLORS.borderGlass,
               paddingHorizontal: 12,
               gap: 8,
             }}
           >
-            {/^https?:\/\//i.test(query.trim()) ? (
+            {isUrlMode ? (
               <IconLink size={18} color={COLORS.accentMint} />
             ) : (
               <IconSearch size={18} color={COLORS.textSecondary} />
@@ -383,10 +427,12 @@ export default function ShoppingHubScreen() {
             <TextInput
               value={query}
               onChangeText={setQuery}
-              onSubmitEditing={runSearch}
+              onSubmitEditing={() => void runSearch()}
               returnKeyType="search"
-              placeholder="Search items, brands, or paste product URL..."
+              placeholder="Search items, brands, or paste link..."
               placeholderTextColor={COLORS.textMuted}
+              autoCapitalize="none"
+              autoCorrect={false}
               style={{
                 flex: 1,
                 color: COLORS.textPure,
@@ -395,43 +441,77 @@ export default function ShoppingHubScreen() {
               }}
             />
             {query.length > 0 ? (
+              <>
+                <Pressable
+                  onPress={() => {
+                    setQuery("");
+                    void searchShoppingProducts({
+                      query: "",
+                      category,
+                      condition,
+                      sortBy,
+                    }).then((r) => setProducts(r.items));
+                  }}
+                >
+                  <IconX size={16} color={COLORS.textSecondary} />
+                </Pressable>
+                <Pressable
+                  onPress={() => void runSearch()}
+                  disabled={resolvingUrl}
+                  style={{
+                    backgroundColor: COLORS.ctaWhite,
+                    borderRadius: 10,
+                    paddingHorizontal: 10,
+                    paddingVertical: 6,
+                  }}
+                >
+                  {resolvingUrl ? (
+                    <ActivityIndicator
+                      size="small"
+                      color={COLORS.ctaWhiteText}
+                    />
+                  ) : (
+                    <Text
+                      style={{
+                        color: COLORS.ctaWhiteText,
+                        fontSize: 12,
+                        fontWeight: "700",
+                      }}
+                    >
+                      {isUrlMode ? "Check" : "Go"}
+                    </Text>
+                  )}
+                </Pressable>
+              </>
+            ) : (
               <Pressable
-                onPress={() => {
-                  setQuery("");
-                  void searchShoppingProducts({
-                    query: "",
-                    category,
-                    condition,
-                    sortBy,
-                  }).then((r) => setProducts(r.items));
-                }}
-              >
-                <IconX size={16} color={COLORS.textSecondary} />
-              </Pressable>
-            ) : null}
-            <Pressable
-              onPress={runSearch}
-              style={{
-                backgroundColor: COLORS.ctaWhite,
-                borderRadius: 10,
-                paddingHorizontal: 10,
-                paddingVertical: 6,
-              }}
-            >
-              <Text
+                onPress={() => void handlePasteFromClipboard()}
                 style={{
-                  color: COLORS.ctaWhiteText,
-                  fontSize: 12,
-                  fontWeight: "700",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 4,
+                  backgroundColor: COLORS.bgSubtle,
+                  borderRadius: 10,
+                  paddingHorizontal: 9,
+                  paddingVertical: 6,
                 }}
               >
-                {/^https?:\/\//i.test(query.trim()) ? "Check" : "Go"}
-              </Text>
-            </Pressable>
+                <IconClipboard size={13} color={COLORS.accentViolet} />
+                <Text
+                  style={{
+                    color: COLORS.textPrimary,
+                    fontSize: 11.5,
+                    fontWeight: "700",
+                  }}
+                >
+                  Paste
+                </Text>
+              </Pressable>
+            )}
           </View>
         </View>
 
-        {/* Top Tabs: Shop & Compare | Saved & Alerts */}
+        {/* Top Tabs */}
         <View
           style={{
             flexDirection: "row",
@@ -468,7 +548,7 @@ export default function ShoppingHubScreen() {
                 fontWeight: "700",
               }}
             >
-              Shop
+              Deals
             </Text>
           </Pressable>
 
@@ -489,13 +569,17 @@ export default function ShoppingHubScreen() {
             <IconBell
               size={14}
               color={
-                activeTab === "saved" ? COLORS.ctaWhiteText : COLORS.textSecondary
+                activeTab === "saved"
+                  ? COLORS.ctaWhiteText
+                  : COLORS.textSecondary
               }
             />
             <Text
               style={{
                 color:
-                  activeTab === "saved" ? COLORS.ctaWhiteText : COLORS.textPrimary,
+                  activeTab === "saved"
+                    ? COLORS.ctaWhiteText
+                    : COLORS.textPrimary,
                 fontSize: 12,
                 fontWeight: "700",
               }}
@@ -542,19 +626,29 @@ export default function ShoppingHubScreen() {
 
         {activeTab === "shop" ? (
           <>
-            {/* Category Pills */}
-            <View style={{ marginBottom: 8 }}>
+            {/* Compact Filter Row */}
+            <View style={{ marginBottom: 10 }}>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
               >
                 {CATEGORIES.map((cat) => {
-                  const active = category === cat;
+                  const active =
+                    cat === "All"
+                      ? category === "All" && condition === "all"
+                      : category === cat;
                   return (
                     <Pressable
                       key={cat}
-                      onPress={() => setCategory(cat)}
+                      onPress={() => {
+                        if (cat === "All") {
+                          setCategory("All");
+                          setCondition("all");
+                        } else {
+                          setCategory(category === cat ? "All" : cat);
+                        }
+                      }}
                       style={{
                         paddingHorizontal: 13,
                         paddingVertical: 6,
@@ -570,7 +664,9 @@ export default function ShoppingHubScreen() {
                     >
                       <Text
                         style={{
-                          color: active ? COLORS.accentViolet : COLORS.textPrimary,
+                          color: active
+                            ? COLORS.textPure
+                            : COLORS.textSecondary,
                           fontSize: 12,
                           fontWeight: "700",
                         }}
@@ -580,84 +676,111 @@ export default function ShoppingHubScreen() {
                     </Pressable>
                   );
                 })}
-              </ScrollView>
-            </View>
 
-            {/* Condition + Sort row */}
-            <View style={{ marginBottom: 10 }}>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
-              >
-                {CONDITIONS.map((c) => {
-                  const active = condition === c.id;
-                  return (
-                    <Pressable
-                      key={c.id}
-                      onPress={() => setCondition(c.id)}
-                      style={{
-                        paddingHorizontal: 11,
-                        paddingVertical: 5,
-                        borderRadius: 999,
-                        backgroundColor: active
-                          ? "rgba(0, 186, 124, 0.16)"
-                          : COLORS.bgSubtle,
-                        borderWidth: 1,
-                        borderColor: active
+                <Pressable
+                  onPress={() =>
+                    setCondition((prev) =>
+                      prev === "secondhand" ? "all" : "secondhand",
+                    )
+                  }
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 6,
+                    borderRadius: 999,
+                    backgroundColor:
+                      condition === "secondhand"
+                        ? COLORS.successBg
+                        : COLORS.bgSubtle,
+                    borderWidth: 1,
+                    borderColor:
+                      condition === "secondhand"
+                        ? COLORS.success
+                        : COLORS.borderHairline,
+                  }}
+                >
+                  <Text
+                    style={{
+                      color:
+                        condition === "secondhand"
                           ? COLORS.success
-                          : COLORS.borderHairline,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: active ? COLORS.success : COLORS.textSecondary,
-                          fontSize: 11,
-                          fontWeight: "700",
-                        }}
-                      >
-                        {c.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                          : COLORS.textSecondary,
+                      fontSize: 12,
+                      fontWeight: "700",
+                    }}
+                  >
+                    Secondhand
+                  </Text>
+                </Pressable>
 
-                {SORTS.map((s) => {
-                  const active = sortBy === s.id;
-                  return (
-                    <Pressable
-                      key={s.id}
-                      onPress={() => setSortBy(s.id)}
-                      style={{
-                        paddingHorizontal: 11,
-                        paddingVertical: 5,
-                        borderRadius: 999,
-                        backgroundColor: active
-                          ? COLORS.accentBlueSoft
-                          : COLORS.bgSubtle,
-                        borderWidth: 1,
-                        borderColor: active
+                <Pressable
+                  onPress={() =>
+                    setCondition((prev) => (prev === "new" ? "all" : "new"))
+                  }
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 6,
+                    borderRadius: 999,
+                    backgroundColor:
+                      condition === "new"
+                        ? COLORS.accentBlueSoft
+                        : COLORS.bgSubtle,
+                    borderWidth: 1,
+                    borderColor:
+                      condition === "new"
+                        ? COLORS.accentBlue
+                        : COLORS.borderHairline,
+                  }}
+                >
+                  <Text
+                    style={{
+                      color:
+                        condition === "new"
                           ? COLORS.accentBlue
-                          : COLORS.borderHairline,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: active ? COLORS.accentBlue : COLORS.textSecondary,
-                          fontSize: 11,
-                          fontWeight: "700",
-                        }}
-                      >
-                        {s.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                          : COLORS.textSecondary,
+                      fontSize: 12,
+                      fontWeight: "700",
+                    }}
+                  >
+                    New Only
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={cycleSort}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 4,
+                    paddingHorizontal: 12,
+                    paddingVertical: 6,
+                    borderRadius: 999,
+                    backgroundColor: COLORS.bgSubtle,
+                    borderWidth: 1,
+                    borderColor: COLORS.borderHairline,
+                  }}
+                >
+                  <IconArrowsSort size={12} color={COLORS.accentViolet} />
+                  <Text
+                    style={{
+                      color: COLORS.textPrimary,
+                      fontSize: 12,
+                      fontWeight: "700",
+                    }}
+                  >
+                    {SORT_LABELS[sortBy ?? "styled-for-you"]}
+                  </Text>
+                </Pressable>
               </ScrollView>
             </View>
 
             {loading ? (
-              <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+              <View
+                style={{
+                  flex: 1,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
                 <InstagramLoader size={42} />
               </View>
             ) : (
@@ -665,149 +788,26 @@ export default function ShoppingHubScreen() {
                 data={products}
                 keyExtractor={(item) => item.id}
                 numColumns={2}
-                columnWrapperStyle={{ gap: 12, paddingHorizontal: 16 }}
-                contentContainerStyle={{ gap: 12, paddingBottom: 40 }}
-                renderItem={({ item }) => {
-                  const saved = savedProducts.some((p) => p.id === item.id);
-                  return (
-                    <Pressable
-                      onPress={() => setSelectedProduct(item)}
-                      style={{
-                        flex: 1,
-                        backgroundColor: COLORS.bgElevated,
-                        borderRadius: 16,
-                        borderWidth: 1,
-                        borderColor: COLORS.borderHairline,
-                        overflow: "hidden",
-                      }}
-                    >
-                      <View style={{ height: 170, backgroundColor: COLORS.bgSubtle }}>
-                        {item.imageUrl ? (
-                          <Image
-                            source={{ uri: item.imageUrl }}
-                            style={{ width: "100%", height: "100%" }}
-                            contentFit="cover"
-                          />
-                        ) : null}
-                        <Pressable
-                          onPress={() => handleToggleSave(item)}
-                          style={{
-                            position: "absolute",
-                            top: 8,
-                            right: 8,
-                            width: 30,
-                            height: 30,
-                            borderRadius: 15,
-                            backgroundColor: "rgba(0,0,0,0.65)",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
-                        >
-                          {saved ? (
-                            <IconBookmarkFilled
-                              size={16}
-                              color={COLORS.accentViolet}
-                            />
-                          ) : (
-                            <IconBookmark size={16} color={COLORS.textPure} />
-                          )}
-                        </Pressable>
-
-                        {item.isSecondhand || item.isBestDeal || item.onSale ? (
-                          <View
-                            style={{
-                              position: "absolute",
-                              bottom: 8,
-                              left: 8,
-                              backgroundColor: item.isSecondhand
-                                ? "rgba(0, 186, 124, 0.9)"
-                                : "rgba(124, 106, 255, 0.9)",
-                              borderRadius: 999,
-                              paddingHorizontal: 8,
-                              paddingVertical: 2,
-                            }}
-                          >
-                            <Text
-                              style={{
-                                color: COLORS.textPure,
-                                fontSize: 10,
-                                fontWeight: "800",
-                              }}
-                            >
-                              {item.isSecondhand
-                                ? "Secondhand"
-                                : item.isBestDeal
-                                  ? "Best Deal"
-                                  : "Sale"}
-                            </Text>
-                          </View>
-                        ) : null}
-                      </View>
-
-                      <View style={{ padding: 10, gap: 3 }}>
-                        <Text
-                          numberOfLines={1}
-                          style={{
-                            color: COLORS.textSecondary,
-                            fontSize: 10,
-                            fontWeight: "700",
-                          }}
-                        >
-                          {item.brand}
-                        </Text>
-                        <Text
-                          numberOfLines={2}
-                          style={{
-                            color: COLORS.textPrimary,
-                            fontSize: 13,
-                            fontWeight: "600",
-                            minHeight: 34,
-                          }}
-                        >
-                          {item.name}
-                        </Text>
-                        <View
-                          style={{
-                            flexDirection: "row",
-                            alignItems: "center",
-                            gap: 6,
-                            marginTop: 2,
-                          }}
-                        >
-                          <Text
-                            style={{
-                              color: COLORS.textPure,
-                              fontSize: 14,
-                              fontWeight: "800",
-                            }}
-                          >
-                            {item.priceUsd !== null ? `$${item.priceUsd}` : "Check"}
-                          </Text>
-                          {item.originalPriceUsd &&
-                          item.priceUsd &&
-                          item.originalPriceUsd > item.priceUsd ? (
-                            <Text
-                              style={{
-                                color: COLORS.textMuted,
-                                fontSize: 11,
-                                textDecorationLine: "line-through",
-                              }}
-                            >
-                              ${item.originalPriceUsd}
-                            </Text>
-                          ) : null}
-                        </View>
-                      </View>
-                    </Pressable>
-                  );
+                columnWrapperStyle={{
+                  justifyContent: "space-between",
+                  paddingHorizontal: 16,
                 }}
+                contentContainerStyle={{ gap: 12, paddingBottom: 40 }}
+                renderItem={({ item }) => (
+                  <StoreProductCard
+                    item={item}
+                    onPress={setSelectedProduct}
+                  />
+                )}
                 ListEmptyComponent={
                   <View style={{ padding: 36, alignItems: "center", gap: 8 }}>
-                    <Text style={{ color: COLORS.textPrimary, fontWeight: "700" }}>
+                    <Text
+                      style={{ color: COLORS.textPrimary, fontWeight: "700" }}
+                    >
                       No matching products found
                     </Text>
                     <Text style={{ color: COLORS.textSecondary, fontSize: 12 }}>
-                      Try clearing filters or paste a product URL to analyze it.
+                      Try clearing filters or paste a product URL to check it.
                     </Text>
                   </View>
                 }
@@ -816,7 +816,6 @@ export default function ShoppingHubScreen() {
           </>
         ) : activeTab === "saved" ? (
           <View style={{ flex: 1 }}>
-            {/* Collections Bar */}
             <View style={{ marginBottom: 10 }}>
               <ScrollView
                 horizontal
@@ -897,7 +896,9 @@ export default function ShoppingHubScreen() {
                     >
                       <Text
                         style={{
-                          color: active ? COLORS.accentViolet : COLORS.textPrimary,
+                          color: active
+                            ? COLORS.accentViolet
+                            : COLORS.textPrimary,
                           fontSize: 12,
                           fontWeight: "700",
                         }}
@@ -1069,12 +1070,16 @@ export default function ShoppingHubScreen() {
                               fontWeight: "800",
                             }}
                           >
-                            {item.priceUsd !== null ? `$${item.priceUsd}` : "Check"}
+                            {item.priceUsd !== null
+                              ? `$${item.priceUsd}`
+                              : "Check"}
                           </Text>
                           {item.targetPriceUsd !== null ? (
                             <Text
                               style={{
-                                color: isDropped ? COLORS.success : COLORS.accentBlue,
+                                color: isDropped
+                                  ? COLORS.success
+                                  : COLORS.accentBlue,
                                 fontSize: 11,
                                 fontWeight: "700",
                               }}
@@ -1144,7 +1149,7 @@ export default function ShoppingHubScreen() {
                 </Text>
               </View>
               <Text style={{ color: COLORS.textSecondary, fontSize: 12 }}>
-                Earn +25 pts every time you tap Shop Now on a deal or from the
+                Earn +25 pts every time you tap Buy Now on a deal or from the
                 In-App Browser. Redeem points for partner gift cards below.
               </Text>
             </GlassSurface>
@@ -1175,7 +1180,13 @@ export default function ShoppingHubScreen() {
                       padding: 14,
                     }}
                   >
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 10,
+                      }}
+                    >
                       <View
                         style={{
                           width: 38,
@@ -1198,7 +1209,9 @@ export default function ShoppingHubScreen() {
                         >
                           {card.brand} ${card.giftCardValueUsd} Card
                         </Text>
-                        <Text style={{ color: COLORS.textSecondary, fontSize: 12 }}>
+                        <Text
+                          style={{ color: COLORS.textSecondary, fontSize: 12 }}
+                        >
                           {card.pointsSpent} points
                         </Text>
                       </View>
@@ -1269,10 +1282,22 @@ export default function ShoppingHubScreen() {
                       padding: 12,
                     }}
                   >
-                    <Text style={{ color: COLORS.textPrimary, fontSize: 13, fontWeight: "600" }}>
+                    <Text
+                      style={{
+                        color: COLORS.textPrimary,
+                        fontSize: 13,
+                        fontWeight: "600",
+                      }}
+                    >
                       {r.partnerBrand} ${r.giftCardValueUsd}
                     </Text>
-                    <Text style={{ color: COLORS.accentMint, fontSize: 12, fontWeight: "700" }}>
+                    <Text
+                      style={{
+                        color: COLORS.accentMint,
+                        fontSize: 12,
+                        fontWeight: "700",
+                      }}
+                    >
                       -{r.pointsSpent} pts · {r.status}
                     </Text>
                   </View>
@@ -1305,7 +1330,13 @@ export default function ShoppingHubScreen() {
                     <Text style={{ color: COLORS.textPrimary, fontSize: 13 }}>
                       {entry.merchant}
                     </Text>
-                    <Text style={{ color: COLORS.success, fontSize: 12, fontWeight: "700" }}>
+                    <Text
+                      style={{
+                        color: COLORS.success,
+                        fontSize: 12,
+                        fontWeight: "700",
+                      }}
+                    >
                       +{entry.points} pts · {entry.status}
                     </Text>
                   </View>

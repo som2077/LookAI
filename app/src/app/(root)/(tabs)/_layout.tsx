@@ -18,6 +18,7 @@ export default function TabLayout() {
       >
         <MaterialTopTabs.Screen name="index" options={{ title: "Home" }} />
         <MaterialTopTabs.Screen name="explore" options={{ title: "Explore" }} />
+        <MaterialTopTabs.Screen name="style-chat" options={{ title: "Style Chat" }} />
         <MaterialTopTabs.Screen name="shop" options={{ title: "Shop" }} />
         <MaterialTopTabs.Screen name="profile" options={{ title: "Profile" }} />
       </MaterialTopTabs>

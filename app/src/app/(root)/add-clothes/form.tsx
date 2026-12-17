@@ -5,6 +5,7 @@ import { usePremiumLimits } from "@/features/payments/model/usePremiumLimits";
 import { useAuth } from "@/shared/auth";
 import {
   IconArrowLeft,
+  IconCheck,
   IconChevronDown,
   IconDotsVertical,
   IconInfoCircle,
@@ -952,11 +953,17 @@ export default function AddClothesFormScreen() {
               backgroundColor: "#EFF3F4",
               borderRadius: 999,
               paddingVertical: 17,
+              flexDirection: "row",
+              gap: 8,
+              justifyContent: "center",
               alignItems: "center",
             }}
           >
+            {isScanned ? (
+              <IconCheck size={18} color="#0F1419" strokeWidth={2.5} />
+            ) : null}
             <Text style={{ color: "#0F1419", fontSize: 16, fontWeight: "700" }}>
-              {isScanned ? "✓  Save to Wardrobe" : "Add to Wardrobe"}
+              {isScanned ? "Save to Wardrobe" : "Add to Wardrobe"}
             </Text>
           </Pressable>
         </View>

@@ -6,10 +6,12 @@ import {
 import { useRevenueCat } from "@/features/payments/model/useRevenueCat";
 import { FONT_ASSETS } from "@/shared/constants/fonts";
 import {
+  getExpoPushToken,
   getFCMToken,
   requestUserPermission,
   setupNotificationListeners,
 } from "@/shared/notifications/firebase-service";
+import * as Notifications from "expo-notifications";
 import { syncStoresWithUser } from "@/shared/storage/namespacedStorage";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { AuthProvider, useAuth, useUser } from "@/shared/auth";
@@ -280,11 +282,17 @@ const RootNavigator = memo(function RootNavigator() {
         if (data && data.notifications_enabled) {
           const hasPermission = await requestUserPermission();
           if (hasPermission) {
-            const token = await getFCMToken();
-            if (token) {
+            const [fcmToken, expoPushToken] = await Promise.all([
+              getFCMToken(),
+              getExpoPushToken(),
+            ]);
+            const tokenPatch: Record<string, string> = {};
+            if (fcmToken) tokenPatch.fcm_token = fcmToken;
+            if (expoPushToken) tokenPatch.expo_push_token = expoPushToken;
+            if (Object.keys(tokenPatch).length > 0) {
               await supabase
                 .from("user_profiles")
-                .update({ fcm_token: token })
+                .update(tokenPatch)
                 .eq("user_id", userId);
             }
           }
@@ -295,6 +303,28 @@ const RootNavigator = memo(function RootNavigator() {
     });
     return () => handle.cancel();
   }, [isSignedIn, userId, supabase, isSupabaseInitializing]);
+
+  // Deep-link to Store when tapping a price-drop push/local notification
+  useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener(
+      (response) => {
+        const payload = response.notification.request.content.data as
+          | Record<string, unknown>
+          | undefined;
+        if (payload?.type === "price_drop" && isSignedIn) {
+          router.push({
+            pathname: "/(root)/(tabs)/shop",
+            params: {
+              inspectProductId:
+                typeof payload.productId === "string" ? payload.productId : "",
+              openSaved: "1",
+            },
+          } as never);
+        }
+      },
+    );
+    return () => sub.remove();
+  }, [isSignedIn, router]);
 
 
   useEffect(() => {

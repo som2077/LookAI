@@ -8,6 +8,12 @@ import { useSupabase } from "@/shared/supabase/use-supabase";
 import { useAuth } from "@/shared/auth";
 import { CameraPermissionGate } from "@/shared/ui/CameraPermissionGate";
 import { InstagramLoader } from "@/shared/ui/InstagramLoader";
+import {
+  IconBulb,
+  IconCamera,
+  IconCircleCheck,
+  IconPhoto,
+} from "@tabler/icons-react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
@@ -63,7 +69,7 @@ export default function ClothScanScreen() {
 
       setAnalysisResult(result);
       setFormState(result.form_fields || {});
-      setProgressText("✅ Ready to save");
+      setProgressText("Ready to save");
     } catch (error: any) {
       console.error("Analysis error:", error);
       Alert.alert("Analysis Error", error.message);
@@ -213,14 +219,15 @@ export default function ClothScanScreen() {
   }
 
   return (
-    <View className="flex-1 bg-[#0A0A0B]">
+    <View className="flex-1 bg-[#000000]">
       {isLoading ? (
-        <View className="flex-1 items-center justify-center">
+        <View className="flex-1 items-center justify-center px-4">
           <InstagramLoader size={42} />
           <Text className="text-white mt-4 font-semibold">{progressText}</Text>
-          <View className="mt-8 bg-gray-900 p-4 rounded-xl max-w-[80%]">
-            <Text className="text-gray-400 text-center">
-              💡 Tip: Ensure good lighting for better AI results.
+          <View className="mt-8 bg-[#16181C] border border-[#2F3336] p-4 rounded-2xl max-w-[85%] flex-row items-center gap-2">
+            <IconBulb size={16} color="#F59E0B" strokeWidth={2} />
+            <Text className="text-[#8B98A5] text-center flex-1">
+              Tip: Ensure good lighting for better AI results.
             </Text>
           </View>
         </View>
@@ -243,9 +250,9 @@ export default function ClothScanScreen() {
 
           {Object.keys(formState).map((key) => (
             <View key={key} className="mb-4">
-              <Text className="text-gray-400 capitalize mb-2">{key}</Text>
+              <Text className="text-[#8B98A5] capitalize mb-2">{key}</Text>
               <TextInput
-                className="bg-[#17181C] text-white px-4 py-3 rounded-xl border border-gray-800"
+                className="bg-[#16181C] text-white px-4 py-3 rounded-xl border border-[#2F3336]"
                 value={formState[key] || ""}
                 onChangeText={(val) =>
                   setFormState({ ...formState, [key]: val })
@@ -257,34 +264,37 @@ export default function ClothScanScreen() {
 
           <TouchableOpacity
             onPress={handleSave}
-            className="bg-[#1D9E75] py-4 rounded-full mt-4 items-center"
+            className="bg-[#EFF3F4] py-4 rounded-full mt-4 flex-row justify-center items-center gap-2"
           >
-            <Text className="text-white font-bold text-lg">
-              ✅ Save to Wardrobe
+            <IconCircleCheck size={20} color="#0F1419" strokeWidth={2.2} />
+            <Text className="text-[#0F1419] font-bold text-base">
+              Save to Wardrobe
             </Text>
           </TouchableOpacity>
         </ScrollView>
       ) : (
-        <View className="flex-1 items-center justify-center px-6">
+        <View className="flex-1 items-center justify-center px-4">
           <Text className="text-white text-2xl font-bold mb-8">
             Add to Wardrobe
           </Text>
 
           <TouchableOpacity
             onPress={() => setIsCameraOpen(true)}
-            className="bg-[#1D9E75] w-full py-4 rounded-xl flex-row justify-center items-center mb-4"
+            className="bg-[#EFF3F4] w-full py-4 rounded-full flex-row justify-center items-center gap-2 mb-3"
           >
-            <Text className="text-white font-bold text-lg">
-              📷 Scan from Camera
+            <IconCamera size={20} color="#0F1419" strokeWidth={2} />
+            <Text className="text-[#0F1419] font-bold text-base">
+              Scan from Camera
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             onPress={pickFromGallery}
-            className="bg-[#17181C] w-full py-4 rounded-xl flex-row justify-center items-center border border-gray-800"
+            className="bg-[#16181C] w-full py-4 rounded-full flex-row justify-center items-center gap-2 border border-[#2F3336]"
           >
-            <Text className="text-white font-bold text-lg">
-              🖼️ Pick from Gallery
+            <IconPhoto size={20} color="#E7E9EA" strokeWidth={2} />
+            <Text className="text-[#E7E9EA] font-bold text-base">
+              Pick from Gallery
             </Text>
           </TouchableOpacity>
         </View>

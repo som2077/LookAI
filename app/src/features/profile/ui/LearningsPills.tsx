@@ -1,3 +1,13 @@
+import {
+  IconCamera,
+  IconColorSwatch,
+  IconPalette,
+  IconPin,
+  IconRulerMeasure2,
+  IconShirt,
+  IconSparkles,
+  IconTag,
+} from "@tabler/icons-react-native";
 import React, { useMemo } from "react";
 import { Text, View } from "react-native";
 import {
@@ -11,14 +21,23 @@ import { GlassSurface } from "@/shared/ui/GlassSurface";
 
 // ─── Category metadata ──────────────────────────────────────────────────────
 
-const CATEGORY_META: Record<string, { label: string; icon: string }> = {
-  complexion: { label: "Complexion", icon: "🎨" },
-  sizing: { label: "Sizing", icon: "📏" },
-  style: { label: "Style", icon: "✨" },
-  color: { label: "Colors", icon: "🌈" },
-  fabric: { label: "Fabrics & Textures", icon: "🧵" },
-  brand: { label: "Brands", icon: "🏷️" },
-  visual: { label: "Visual Analysis", icon: "📸" },
+type CategoryIconComponent = React.ComponentType<{
+  size?: number;
+  color?: string;
+  strokeWidth?: number;
+}>;
+
+const CATEGORY_META: Record<
+  string,
+  { label: string; Icon: CategoryIconComponent }
+> = {
+  complexion: { label: "Complexion", Icon: IconPalette },
+  sizing: { label: "Sizing", Icon: IconRulerMeasure2 },
+  style: { label: "Style", Icon: IconSparkles },
+  color: { label: "Colors", Icon: IconColorSwatch },
+  fabric: { label: "Fabrics & Textures", Icon: IconShirt },
+  brand: { label: "Brands", Icon: IconTag },
+  visual: { label: "Visual Analysis", Icon: IconCamera },
 };
 
 // ─── Pill ────────────────────────────────────────────────────────────────────
@@ -67,13 +86,14 @@ function CategoryGroup({
   category: string;
   learnings: Learning[];
 }) {
-  const meta = CATEGORY_META[category] ?? { label: category, icon: "📌" };
+  const meta = CATEGORY_META[category] ?? { label: category, Icon: IconPin };
   const color = categoryColor(category);
+  const CategoryIcon = meta.Icon;
 
   return (
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-        <Text style={{ fontSize: 13 }}>{meta.icon}</Text>
+        <CategoryIcon size={14} color={`${color}CC`} strokeWidth={2} />
         <Text
           style={{
             fontSize: 11,

@@ -22,7 +22,7 @@
 
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { IconCloudRain, IconCloud, IconSun, IconWind } from "@tabler/icons-react-native";
+import { IconBulb, IconCloudRain, IconCloud, IconSun, IconWind } from "@tabler/icons-react-native";
 
 export interface WeatherHourlyEntry {
   hour: string;
@@ -126,7 +126,8 @@ export function WeatherCard({ data }: { data: WeatherCardData }) {
 
       {ai_tip ? (
         <View style={styles.tipBox}>
-          <Text style={styles.tipText}>💡 {ai_tip}</Text>
+          <IconBulb size={15} color="#F59E0B" strokeWidth={2} />
+          <Text style={styles.tipText}>{ai_tip}</Text>
         </View>
       ) : null}
     </View>
@@ -189,6 +190,9 @@ const styles = StyleSheet.create({
   hourIcon: { marginBottom: 4 },
   hourTemp: { fontSize: 13, fontWeight: "600", color: "#E7E9EA" },
   tipBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     marginTop: 6,
     paddingHorizontal: 16,
     paddingVertical: 8,
@@ -197,5 +201,5 @@ const styles = StyleSheet.create({
     borderColor: "#2F3336",
     borderRadius: 12,
   },
-  tipText: { fontSize: 13, color: "#E7E9EA" },
+  tipText: { fontSize: 13, color: "#E7E9EA", flexShrink: 1 },
 });

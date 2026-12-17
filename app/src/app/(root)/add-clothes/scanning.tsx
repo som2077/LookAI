@@ -1,5 +1,6 @@
 import { analyzeClothingImage } from "@/features/scanning/api/ai-vision";
 import { useAnalysisCompleteNotification } from "@/shared/notifications/notification-service";
+import { IconCheck } from "@tabler/icons-react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useRef, useState } from "react";
@@ -383,7 +384,7 @@ export default function AddClothesScanningScreen() {
                   {tag}
                 </Text>
                 {i < stepIndex && (
-                  <Text style={{ color: "#A78BFA", fontSize: 11 }}>✓</Text>
+                  <IconCheck size={12} color="#A78BFA" strokeWidth={2.5} />
                 )}
               </View>
             ),

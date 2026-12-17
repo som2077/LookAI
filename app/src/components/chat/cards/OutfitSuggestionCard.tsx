@@ -42,6 +42,7 @@ import {
 import {
   IconBookmark,
   IconCheck,
+  IconHanger,
   IconSparkles,
 } from "@tabler/icons-react-native";
 import { colors, FONT_FAMILY, font, radii, space } from "@/components/ai-elements";
@@ -90,7 +91,7 @@ function Thumb({ item }: { item: OutfitSuggestionItem }) {
         <Image source={{ uri: item.image_url }} style={styles.thumbImage} />
       ) : (
         <View style={[styles.thumbImage, styles.thumbFallback]}>
-          <Text style={styles.thumbFallbackEmoji}>👕</Text>
+          <IconHanger size={18} color="#8B98A5" strokeWidth={1.6} />
         </View>
       )}
     </View>
@@ -205,7 +206,7 @@ function OutfitColumn({
             <Image source={{ uri: hero.image_url }} style={styles.hero} />
           ) : (
             <View style={[styles.hero, styles.heroFallback]}>
-              <Text style={styles.heroFallbackEmoji}>👕</Text>
+              <IconHanger size={40} color="#536471" strokeWidth={1.5} />
             </View>
           )}
           {/* Category pill — quiet, sits on a clay-tinted wash so it

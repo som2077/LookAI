@@ -2,6 +2,7 @@ import type { CalendarOutfitEntry } from "@/features/calendar/model/calendar-pla
 import { resolveEntryImages } from "@/features/calendar/model/outfit-slots";
 import type { UserClothingItem } from "@/features/wardrobe/model/user-wardrobe-store";
 import { COLORS } from "@/shared/theme/tokens";
+import { GlassSurface } from "@/shared/ui/GlassSurface";
 import { getStartOfWeek, toLocalDateString } from "@/shared/utils/date";
 import {
   IconChevronLeft,
@@ -54,7 +55,7 @@ const SHORT_MONTHS = [
 const WEEKDAY_HEADERS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
-const GRID_INNER_WIDTH = SCREEN_WIDTH - 40 - 24;
+const GRID_INNER_WIDTH = SCREEN_WIDTH - 32 - 24;
 const CELL_GAP = 5;
 const MONTH_CELL_WIDTH = Math.floor((GRID_INNER_WIDTH - CELL_GAP * 6) / 7);
 const WEEK_CELL_WIDTH = Math.floor((GRID_INNER_WIDTH - CELL_GAP * 6) / 7);
@@ -176,7 +177,13 @@ export function VisualOutfitCalendarGrid({
 
   if (viewMode === "week") {
     return (
-      <View style={styles.card}>
+      <GlassSurface
+        variant="card"
+        intensity={46}
+        borderRadius={22}
+        overlayColor="rgba(22, 24, 28, 0.54)"
+        style={styles.card}
+      >
         <View style={styles.navHeader}>
           <TouchableOpacity
             onPress={() => onShiftWeek(-7)}
@@ -291,12 +298,18 @@ export function VisualOutfitCalendarGrid({
             );
           })}
         </View>
-      </View>
+      </GlassSurface>
     );
   }
 
   return (
-    <View style={styles.card}>
+    <GlassSurface
+      variant="card"
+      intensity={46}
+      borderRadius={22}
+      overlayColor="rgba(22, 24, 28, 0.54)"
+      style={styles.card}
+    >
       {/* Month Navigation Header */}
       <View style={styles.navHeader}>
         <TouchableOpacity
@@ -422,17 +435,13 @@ export function VisualOutfitCalendarGrid({
           </View>
         ))}
       </View>
-    </View>
+    </GlassSurface>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    marginHorizontal: 20,
-    borderRadius: 22,
-    backgroundColor: "#0B0C10",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
+    marginHorizontal: 16,
     paddingHorizontal: 12,
     paddingVertical: 14,
   },
@@ -444,11 +453,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   navArrow: {
-    backgroundColor: "#16181C",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
     borderRadius: 14,
     padding: 6,
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(255, 255, 255, 0.14)",
   },
   navTitle: {
     fontSize: 15.5,
@@ -476,21 +485,21 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   monthCell: {
-    height: Math.round(MONTH_CELL_WIDTH * 1.24),
-    borderRadius: 11,
-    backgroundColor: "#121419",
-    borderWidth: 1,
+    height: Math.round(MONTH_CELL_WIDTH * 1.18),
+    borderRadius: 12,
+    backgroundColor: "rgba(255, 255, 255, 0.03)",
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: "rgba(255, 255, 255, 0.06)",
     padding: 5,
     justifyContent: "space-between",
     overflow: "hidden",
   },
   monthCellMuted: {
-    opacity: 0.35,
+    opacity: 0.3,
   },
   monthCellHasTextEntry: {
-    backgroundColor: "#161922",
-    borderColor: "rgba(255, 255, 255, 0.12)",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
+    borderColor: "rgba(255, 255, 255, 0.14)",
   },
   cellToday: {
     borderColor: "rgba(29, 155, 240, 0.75)",
@@ -498,7 +507,8 @@ const styles = StyleSheet.create({
   },
   cellSelected: {
     borderColor: "#EFF3F4",
-    borderWidth: 2,
+    backgroundColor: "rgba(255, 255, 255, 0.12)",
+    borderWidth: 1.8,
   },
   cellTopRow: {
     flexDirection: "row",
@@ -558,9 +568,9 @@ const styles = StyleSheet.create({
   weekCell: {
     height: 112,
     borderRadius: 14,
-    backgroundColor: "#121419",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
+    backgroundColor: "rgba(255, 255, 255, 0.04)",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(255, 255, 255, 0.10)",
     paddingVertical: 8,
     paddingHorizontal: 4,
     justifyContent: "space-between",

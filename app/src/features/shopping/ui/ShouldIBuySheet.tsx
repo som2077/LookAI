@@ -26,10 +26,13 @@ import {
 } from "react-native";
 import {
   analyzeShouldIBuy,
+  buildComparedStoreOffers,
+  deleteSavedProductFromSupabase,
   moveSavedProductCollectionInSupabase,
   recordShopRewardToSupabase,
   searchShoppingProducts,
   syncSavedProductToSupabase,
+  type ComparedStoreOffer,
 } from "../api/shopping-api";
 import { useShoppingStore } from "../model/shopping-store";
 import type { ShoppingProduct, ShouldIBuyVerdict } from "../model/thrift-schema";
@@ -81,6 +84,7 @@ export function ShouldIBuySheet({
 }: ShouldIBuySheetProps) {
   const [loading, setLoading] = useState(false);
   const [verdict, setVerdict] = useState<ShouldIBuyVerdict | null>(null);
+  const [comparedOffers, setComparedOffers] = useState<ComparedStoreOffer[]>([]);
   const [alternatives, setAlternatives] = useState<ShoppingProduct[]>([]);
   const [targetPriceText, setTargetPriceText] = useState("");
   const [alertSaved, setAlertSaved] = useState(false);
@@ -116,27 +120,35 @@ export function ShouldIBuySheet({
     const run = async () => {
       setLoading(true);
       try {
-        const [v, matches] = await Promise.all([
-          analyzeShouldIBuy({
-            title: product.name,
-            brand: product.brand,
-            priceUsd: product.priceUsd,
-            originalPriceUsd: product.originalPriceUsd,
-            productUrl: product.productUrl,
-            category: product.category,
-            color: product.color,
-            isSecondhand: product.isSecondhand,
-          }),
-          searchShoppingProducts({
-            query: comparisonQuery,
-            sortBy: "price-asc",
-          }),
-        ]);
+        const matches = await searchShoppingProducts({
+          query: comparisonQuery,
+          imageUrl: product.imageUrl ?? undefined,
+          sortBy: "price-asc",
+        });
         if (!active) return;
-        setVerdict(v);
+        const offers = buildComparedStoreOffers(product, matches.items);
+        setComparedOffers(offers);
         setAlternatives(
           matches.items.filter((m) => m.id !== product.id).slice(0, 8),
         );
+
+        const v = await analyzeShouldIBuy({
+          title: product.name,
+          brand: product.brand,
+          priceUsd: product.priceUsd,
+          originalPriceUsd: product.originalPriceUsd,
+          productUrl: product.productUrl,
+          category: product.category,
+          color: product.color,
+          isSecondhand: product.isSecondhand,
+          comparedOffers: offers.map((o) => ({
+            store: o.store,
+            priceUsd: o.priceUsd,
+            isSecondhand: o.isSecondhand,
+          })),
+        });
+        if (!active) return;
+        setVerdict(v);
       } finally {
         if (active) setLoading(false);
       }
@@ -155,6 +167,7 @@ export function ShouldIBuySheet({
   const handleToggleSave = () => {
     if (isSaved) {
       removeSavedProduct(product.id);
+      void deleteSavedProductFromSupabase(product.id);
       return;
     }
     const targetNum = Number.parseFloat(targetPriceText);
@@ -238,7 +251,7 @@ export function ShouldIBuySheet({
                 fontWeight: "800",
               }}
             >
-              Should I Buy This?
+              Price &amp; Deal Check
             </Text>
             <View style={{ flexDirection: "row", gap: 10 }}>
               <Pressable
@@ -362,66 +375,77 @@ export function ShouldIBuySheet({
             </View>
 
             {/* Primary CTAs */}
-            <View style={{ flexDirection: "row", gap: 10 }}>
-              <Pressable
-                onPress={() => {
-                  void recordShopRewardToSupabase({
-                    merchant: product.sourceDisplayName || product.brand || "Store",
-                    points: 25,
-                    externalProductId: product.id,
-                  });
-                  void WebBrowser.openBrowserAsync(product.productUrl);
-                }}
-                style={{
-                  flex: 1,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 6,
-                  backgroundColor: COLORS.ctaWhite,
-                  borderRadius: 14,
-                  paddingVertical: 13,
-                }}
-              >
-                <IconExternalLink size={16} color={COLORS.ctaWhiteText} />
-                <Text
-                  style={{
-                    color: COLORS.ctaWhiteText,
-                    fontSize: 14,
-                    fontWeight: "800",
-                  }}
-                >
-                  Buy Now
-                </Text>
-              </Pressable>
-
-              {onTryOn ? (
-                <Pressable
-                  onPress={() => onTryOn(product)}
-                  style={{
-                    flex: 1,
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 6,
-                    backgroundColor: COLORS.accentViolet,
-                    borderRadius: 14,
-                    paddingVertical: 13,
-                  }}
-                >
-                  <IconSparkles size={16} color={COLORS.textPure} />
-                  <Text
+            {(() => {
+              const bestOffer = comparedOffers[0] ?? null;
+              const buyUrl = bestOffer?.productUrl || product.productUrl;
+              const buyMerchant =
+                bestOffer?.store || product.sourceDisplayName || product.brand || "Store";
+              const buyLabel = bestOffer
+                ? `Buy Best ($${Math.round(bestOffer.priceUsd)})`
+                : "Buy Now";
+              return (
+                <View style={{ flexDirection: "row", gap: 10 }}>
+                  <Pressable
+                    onPress={() => {
+                      void recordShopRewardToSupabase({
+                        merchant: buyMerchant,
+                        points: 25,
+                        externalProductId: bestOffer?.id || product.id,
+                      });
+                      void WebBrowser.openBrowserAsync(buyUrl);
+                    }}
                     style={{
-                      color: COLORS.textPure,
-                      fontSize: 14,
-                      fontWeight: "800",
+                      flex: 1,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 6,
+                      backgroundColor: COLORS.ctaWhite,
+                      borderRadius: 14,
+                      paddingVertical: 13,
                     }}
                   >
-                    Try On
-                  </Text>
-                </Pressable>
-              ) : null}
-            </View>
+                    <IconExternalLink size={16} color={COLORS.ctaWhiteText} />
+                    <Text
+                      style={{
+                        color: COLORS.ctaWhiteText,
+                        fontSize: 14,
+                        fontWeight: "800",
+                      }}
+                    >
+                      {buyLabel}
+                    </Text>
+                  </Pressable>
+
+                  {onTryOn ? (
+                    <Pressable
+                      onPress={() => onTryOn(product)}
+                      style={{
+                        flex: 1,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: 6,
+                        backgroundColor: COLORS.accentViolet,
+                        borderRadius: 14,
+                        paddingVertical: 13,
+                      }}
+                    >
+                      <IconSparkles size={16} color={COLORS.textPure} />
+                      <Text
+                        style={{
+                          color: COLORS.textPure,
+                          fontSize: 14,
+                          fontWeight: "800",
+                        }}
+                      >
+                        Try On
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              );
+            })()}
 
             {/* Price Fairness & Resale Card */}
             {loading ? (
@@ -693,7 +717,321 @@ export function ShouldIBuySheet({
               </View>
             ) : null}
 
-            {/* Price-Drop Alert Setter */}
+            {/* Multi-Site Live Price Comparison */}
+            {comparedOffers.length > 0 ? (
+              <View
+                style={{
+                  backgroundColor: COLORS.bgElevated,
+                  borderRadius: 16,
+                  padding: 14,
+                  borderWidth: 1,
+                  borderColor: COLORS.borderHairline,
+                  gap: 10,
+                }}
+              >
+                <Text
+                  style={{
+                    color: COLORS.textPure,
+                    fontSize: 14,
+                    fontWeight: "800",
+                  }}
+                >
+                  Compare Prices Across Stores
+                </Text>
+                {comparedOffers.map((offer) => (
+                  <View
+                    key={`${offer.id}-${offer.store}-${offer.priceUsd}`}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 10,
+                      padding: 10,
+                      borderRadius: 12,
+                      backgroundColor: offer.isBestPrice
+                        ? "rgba(0, 186, 124, 0.10)"
+                        : COLORS.bgSubtle,
+                      borderWidth: 1,
+                      borderColor: offer.isBestPrice
+                        ? COLORS.success
+                        : COLORS.borderHairline,
+                    }}
+                  >
+                    <View style={{ flex: 1, gap: 3 }}>
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 6,
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <Text
+                          numberOfLines={1}
+                          style={{
+                            color: COLORS.textPure,
+                            fontSize: 13,
+                            fontWeight: "700",
+                          }}
+                        >
+                          {offer.store}
+                        </Text>
+                        {offer.isBestPrice ? (
+                          <View
+                            style={{
+                              backgroundColor: COLORS.success,
+                              borderRadius: 999,
+                              paddingHorizontal: 7,
+                              paddingVertical: 2,
+                            }}
+                          >
+                            <Text
+                              style={{
+                                color: "#000000",
+                                fontSize: 10,
+                                fontWeight: "800",
+                              }}
+                            >
+                              AI Best Price
+                            </Text>
+                          </View>
+                        ) : null}
+                        <Text
+                          style={{
+                            color: offer.isSecondhand
+                              ? COLORS.accentMint
+                              : COLORS.textSecondary,
+                            fontSize: 11,
+                            fontWeight: "600",
+                          }}
+                        >
+                          {offer.isSecondhand ? "Secondhand" : "New"}
+                        </Text>
+                      </View>
+                      <Text
+                        numberOfLines={1}
+                        style={{ color: COLORS.textSecondary, fontSize: 11.5 }}
+                      >
+                        {offer.name}
+                      </Text>
+                    </View>
+
+                    <View style={{ alignItems: "flex-end", gap: 4 }}>
+                      <Text
+                        style={{
+                          color: COLORS.textPure,
+                          fontSize: 15,
+                          fontWeight: "800",
+                        }}
+                      >
+                        ${Math.round(offer.priceUsd)}
+                      </Text>
+                      {offer.savingsUsd > 0 ? (
+                        <Text
+                          style={{
+                            color: COLORS.success,
+                            fontSize: 10.5,
+                            fontWeight: "700",
+                          }}
+                        >
+                          Save ${offer.savingsUsd}
+                        </Text>
+                      ) : null}
+                    </View>
+
+                    <Pressable
+                      onPress={() => {
+                        void recordShopRewardToSupabase({
+                          merchant: offer.store,
+                          points: 25,
+                          externalProductId: offer.id,
+                        });
+                        void WebBrowser.openBrowserAsync(offer.productUrl);
+                      }}
+                      style={{
+                        backgroundColor: offer.isBestPrice
+                          ? COLORS.ctaWhite
+                          : COLORS.bgElevated,
+                        borderRadius: 10,
+                        borderWidth: 1,
+                        borderColor: offer.isBestPrice
+                          ? COLORS.ctaWhite
+                          : COLORS.borderGlass,
+                        paddingHorizontal: 11,
+                        paddingVertical: 7,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: offer.isBestPrice
+                            ? COLORS.ctaWhiteText
+                            : COLORS.textPrimary,
+                          fontSize: 12,
+                          fontWeight: "800",
+                        }}
+                      >
+                        Buy
+                      </Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            {/* Price-Drop Alert Setter (1-tap presets + custom $) */}
+            <View
+              style={{
+                backgroundColor: COLORS.bgElevated,
+                borderRadius: 16,
+                padding: 14,
+                borderWidth: 1,
+                borderColor: COLORS.borderHairline,
+                gap: 10,
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <IconBell size={16} color={COLORS.accentBlue} />
+                  <Text
+                    style={{
+                      color: COLORS.textPrimary,
+                      fontSize: 13,
+                      fontWeight: "700",
+                    }}
+                  >
+                    Price Drop Alert
+                  </Text>
+                </View>
+                {savedEntry?.targetPriceUsd ? (
+                  <Text
+                    style={{
+                      color: COLORS.accentMint,
+                      fontSize: 11.5,
+                      fontWeight: "700",
+                    }}
+                  >
+                    Active @ ${savedEntry.targetPriceUsd}
+                  </Text>
+                ) : null}
+              </View>
+
+              {typeof product.priceUsd === "number" && product.priceUsd > 0 ? (
+                <View style={{ flexDirection: "row", gap: 8 }}>
+                  {[10, 20, 30].map((pct) => {
+                    const presetPrice = Math.max(
+                      1,
+                      Math.round(product.priceUsd! * (1 - pct / 100)),
+                    );
+                    const isActive = Number(targetPriceText) === presetPrice;
+                    return (
+                      <Pressable
+                        key={pct}
+                        onPress={() => {
+                          setTargetPriceText(String(presetPrice));
+                          saveProduct(product, {
+                            collectionId: savedEntry?.collectionId ?? "wishlist",
+                            targetPriceUsd: presetPrice,
+                            verdict: verdict ?? undefined,
+                          });
+                          setTargetPrice(product.id, presetPrice);
+                          setAlertSaved(true);
+                          void syncSavedProductToSupabase({
+                            ...product,
+                            savedAt: savedEntry?.savedAt ?? new Date().toISOString(),
+                            collectionId: savedEntry?.collectionId ?? "wishlist",
+                            targetPriceUsd: presetPrice,
+                            lastCheckedPriceUsd: product.priceUsd,
+                            verdict: verdict ?? undefined,
+                          });
+                        }}
+                        style={{
+                          flex: 1,
+                          paddingVertical: 8,
+                          borderRadius: 10,
+                          alignItems: "center",
+                          backgroundColor: isActive
+                            ? COLORS.accentBlueSoft
+                            : COLORS.bgSubtle,
+                          borderWidth: 1,
+                          borderColor: isActive
+                            ? COLORS.accentBlue
+                            : COLORS.borderHairline,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            color: isActive ? COLORS.accentBlue : COLORS.textPrimary,
+                            fontSize: 12,
+                            fontWeight: "700",
+                          }}
+                        >
+                          -{pct}% (${presetPrice})
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ) : null}
+
+              <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
+                <TextInput
+                  value={targetPriceText}
+                  onChangeText={(v) => {
+                    setTargetPriceText(v);
+                    setAlertSaved(false);
+                  }}
+                  keyboardType="numeric"
+                  placeholder="Custom target $ (e.g. 95)"
+                  placeholderTextColor={COLORS.textMuted}
+                  style={{
+                    flex: 1,
+                    backgroundColor: COLORS.bgSubtle,
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: COLORS.borderHairline,
+                    paddingHorizontal: 12,
+                    paddingVertical: 9,
+                    color: COLORS.textPure,
+                    fontSize: 14,
+                  }}
+                />
+                <Pressable
+                  onPress={handleSaveAlert}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 6,
+                    backgroundColor: alertSaved
+                      ? COLORS.success
+                      : COLORS.accentBlue,
+                    borderRadius: 12,
+                    paddingHorizontal: 14,
+                    paddingVertical: 10,
+                  }}
+                >
+                  {alertSaved ? (
+                    <IconCheck size={15} color={COLORS.textPure} />
+                  ) : null}
+                  <Text
+                    style={{
+                      color: COLORS.textPure,
+                      fontSize: 13,
+                      fontWeight: "700",
+                    }}
+                  >
+                    {alertSaved ? "Alert Set" : "Notify Me"}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+
+            {/* Save to List */}
             <View
               style={{
                 backgroundColor: COLORS.bgElevated,
@@ -711,7 +1049,7 @@ export function ShouldIBuySheet({
                   fontWeight: "700",
                 }}
               >
-                Save to Collection
+                Save to List
               </Text>
               <ScrollView
                 horizontal
@@ -771,77 +1109,6 @@ export function ShouldIBuySheet({
                   );
                 })}
               </ScrollView>
-            </View>
-
-            <View
-              style={{
-                backgroundColor: COLORS.bgElevated,
-                borderRadius: 16,
-                padding: 14,
-                borderWidth: 1,
-                borderColor: COLORS.borderHairline,
-                gap: 10,
-              }}
-            >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <IconBell size={16} color={COLORS.accentBlue} />
-                <Text
-                  style={{
-                    color: COLORS.textPrimary,
-                    fontSize: 13,
-                    fontWeight: "700",
-                  }}
-                >
-                  Track Price Drop
-                </Text>
-              </View>
-              <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
-                <TextInput
-                  value={targetPriceText}
-                  onChangeText={setTargetPriceText}
-                  keyboardType="numeric"
-                  placeholder="Target $ (e.g. 95)"
-                  placeholderTextColor={COLORS.textMuted}
-                  style={{
-                    flex: 1,
-                    backgroundColor: COLORS.bgSubtle,
-                    borderRadius: 12,
-                    borderWidth: 1,
-                    borderColor: COLORS.borderHairline,
-                    paddingHorizontal: 12,
-                    paddingVertical: 9,
-                    color: COLORS.textPure,
-                    fontSize: 14,
-                  }}
-                />
-                <Pressable
-                  onPress={handleSaveAlert}
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 6,
-                    backgroundColor: alertSaved
-                      ? COLORS.success
-                      : COLORS.accentBlue,
-                    borderRadius: 12,
-                    paddingHorizontal: 14,
-                    paddingVertical: 10,
-                  }}
-                >
-                  {alertSaved ? (
-                    <IconCheck size={15} color={COLORS.textPure} />
-                  ) : null}
-                  <Text
-                    style={{
-                      color: COLORS.textPure,
-                      fontSize: 13,
-                      fontWeight: "700",
-                    }}
-                  >
-                    {alertSaved ? "Alert Set" : "Notify Me"}
-                  </Text>
-                </Pressable>
-              </View>
             </View>
 
             {/* Visual & Secondhand Matches */}

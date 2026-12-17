@@ -21,21 +21,26 @@ import type { Occasion } from "@/shared/constants/occasions";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { COLORS } from "@/shared/theme/tokens";
+import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
+import { GlassSurface } from "@/shared/ui/GlassSurface";
 import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import { showToast } from "@/shared/ui/toast-store";
 import { toLocalDateString } from "@/shared/utils/date";
 import {
+  IconArrowLeft,
   IconCalendarPlus,
   IconCamera,
-  IconChevronLeft,
+  IconChevronRight,
   IconPlus,
 } from "@tabler/icons-react-native";
+import { BlurView } from "expo-blur";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -43,7 +48,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 const MONTH_NAMES = [
   "January",
@@ -92,10 +97,13 @@ const formatReadableDate = (dateKey: string): string => {
 
 export default function CalendarScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ selectedImages?: string }>();
   const { supabase } = useSupabase();
   const { userId } = useAuth();
   const { logWears } = useLogWears();
+
+  const [headerHeight, setHeaderHeight] = useState(insets.top + 104);
 
   const selectedDateKey = useCalendarPlanStore((s) => s.selectedDateKey);
   const setSelectedDateKey = useCalendarPlanStore((s) => s.setSelectedDateKey);
@@ -415,117 +423,19 @@ export default function CalendarScreen() {
   );
 
   return (
-    <View style={styles.root}>
-      <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
+    <AppGradientBackground>
+      <SafeAreaView style={styles.root} edges={["bottom"]}>
         <StatusBar style="light" />
-
-        {/* Top Bar */}
-        <View style={styles.topBar}>
-          <View style={styles.topLeft}>
-            <TouchableOpacity
-              onPress={() => {
-                if (router.canGoBack()) {
-                  router.back();
-                } else {
-                  router.navigate("/(root)/(tabs)" as never);
-                }
-              }}
-              hitSlop={10}
-              accessibilityLabel="Back"
-              style={styles.iconCircle}
-            >
-              <IconChevronLeft size={20} color="#E7E9EA" strokeWidth={2} />
-            </TouchableOpacity>
-            <View>
-              <Text style={styles.headerTitle}>Outfit Calendar</Text>
-              <Text style={styles.headerSubtitle}>
-                {MONTH_NAMES[viewMonth]} {viewYear}
-                {weatherData && selectedDateKey === todayKey
-                  ? ` · ${Math.round(weatherData.temperatureCelsius)}°C ${weatherData.condition}`
-                  : ""}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.topActions}>
-            {selectedDateKey !== todayKey ? (
-              <TouchableOpacity onPress={jumpToToday} style={styles.todayChip}>
-                <Text style={styles.todayChipText}>Today</Text>
-              </TouchableOpacity>
-            ) : null}
-
-            <TouchableOpacity
-              onPress={() => openAddPlanModal()}
-              accessibilityLabel="Plan outfit"
-              style={styles.addCircle}
-            >
-              <IconPlus size={19} color="#0F1419" strokeWidth={2.4} />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* View Switcher & Legend */}
-        <View style={styles.controlsRow}>
-          <View style={styles.segmented}>
-            <Pressable
-              onPress={() => setViewMode("month")}
-              style={[
-                styles.segmentBtn,
-                viewMode === "month" && styles.segmentBtnActive,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.segmentText,
-                  viewMode === "month" && styles.segmentTextActive,
-                ]}
-              >
-                Month
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => setViewMode("week")}
-              style={[
-                styles.segmentBtn,
-                viewMode === "week" && styles.segmentBtnActive,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.segmentText,
-                  viewMode === "week" && styles.segmentTextActive,
-                ]}
-              >
-                Week
-              </Text>
-            </Pressable>
-          </View>
-
-          <View style={styles.legend}>
-            <View style={styles.legendItem}>
-              <View
-                style={[
-                  styles.legendDot,
-                  { backgroundColor: COLORS.accentBlue },
-                ]}
-              />
-              <Text style={styles.legendText}>Worn</Text>
-            </View>
-            <View style={styles.legendItem}>
-              <View
-                style={[styles.legendDot, { backgroundColor: COLORS.success }]}
-              />
-              <Text style={styles.legendText}>Planned</Text>
-            </View>
-          </View>
-        </View>
 
         <ScrollView
           style={{ flex: 1 }}
-          contentContainerStyle={{ paddingBottom: 44 }}
+          contentContainerStyle={{
+            paddingTop: headerHeight + 12,
+            paddingBottom: 44,
+          }}
           showsVerticalScrollIndicator={false}
         >
-          {/* Phia-style Visual Photo Calendar Grid */}
+          {/* Minimal Glass Calendar Grid */}
           <VisualOutfitCalendarGrid
             viewMode={viewMode}
             viewYear={viewYear}
@@ -540,15 +450,18 @@ export default function CalendarScreen() {
             onQuickAddForDate={(dateKey) => openAddPlanModal(dateKey)}
           />
 
-          {/* Selected Day Agenda Header */}
+          {/* Settings-style section divider */}
+          <View style={styles.sectionDivider} />
+
+          {/* Selected Day Header (Settings & activity style) */}
           <View style={styles.agendaHeader}>
             <View>
-              <Text style={styles.agendaTitle}>
+              <Text style={styles.agendaSectionLabel}>
                 {formatReadableDate(selectedDateKey)}
               </Text>
               <Text style={styles.agendaSubtitle}>
                 {selectedDayEntries.length === 0
-                  ? "No looks scheduled yet"
+                  ? "Nothing planned yet"
                   : `${plannedEntries.length} planned · ${loggedEntries.length} worn`}
               </Text>
             </View>
@@ -558,8 +471,8 @@ export default function CalendarScreen() {
                 onPress={() => openAddPlanModal()}
                 style={styles.planBtn}
               >
-                <IconCalendarPlus size={15} color="#0F1419" strokeWidth={2.1} />
-                <Text style={styles.planBtnText}>Build Look</Text>
+                <IconPlus size={14} color="#0F1419" strokeWidth={2.4} />
+                <Text style={styles.planBtnText}>Plan</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -568,7 +481,7 @@ export default function CalendarScreen() {
                 }
                 style={styles.logBtn}
               >
-                <IconCamera size={15} color="#E7E9EA" strokeWidth={2} />
+                <IconCamera size={14} color="#E7E9EA" strokeWidth={2} />
                 <Text style={styles.logBtnText}>Fit Check</Text>
               </TouchableOpacity>
             </View>
@@ -579,34 +492,51 @@ export default function CalendarScreen() {
               <InstagramLoader size={34} />
             </View>
           ) : selectedDayEntries.length === 0 ? (
-            <View style={styles.emptyCard}>
-              <View style={styles.emptyIconWrap}>
-                <IconCalendarPlus size={26} color="#8B98A5" strokeWidth={1.6} />
-              </View>
-              <Text style={styles.emptyTitle}>No looks for this day</Text>
-              <Text style={styles.emptySubtitle}>
-                Assemble a Top, Bottom & Shoes look from your wardrobe or snap a
-                quick fit check.
-              </Text>
-              <View style={styles.emptyCtaRow}>
-                <TouchableOpacity
-                  onPress={() => openAddPlanModal()}
-                  style={styles.emptyPrimaryBtn}
-                >
-                  <IconPlus size={16} color="#0F1419" strokeWidth={2.4} />
-                  <Text style={styles.emptyPrimaryText}>Build Look</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() =>
-                    router.push("/(root)/log-outfit/camera" as never)
-                  }
-                  style={styles.emptySecondaryBtn}
-                >
-                  <IconCamera size={16} color="#FFFFFF" strokeWidth={1.9} />
-                  <Text style={styles.emptySecondaryText}>Fit Check</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
+            <GlassSurface
+              variant="card"
+              intensity={42}
+              borderRadius={20}
+              overlayColor="rgba(22, 24, 28, 0.54)"
+              style={styles.emptyGlassCard}
+            >
+              <TouchableOpacity
+                onPress={() => openAddPlanModal()}
+                activeOpacity={0.7}
+                style={styles.settingStyleRow}
+              >
+                <View style={styles.settingRowIcon}>
+                  <IconCalendarPlus size={21} color="#FFFFFF" strokeWidth={1.7} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.settingRowTitle}>Plan a look</Text>
+                  <Text style={styles.settingRowSubtitle}>
+                    Pick pieces from your wardrobe for this day
+                  </Text>
+                </View>
+                <IconChevronRight size={18} color="#9CA3AF" strokeWidth={1.8} />
+              </TouchableOpacity>
+
+              <View style={styles.rowHairline} />
+
+              <TouchableOpacity
+                onPress={() =>
+                  router.push("/(root)/log-outfit/camera" as never)
+                }
+                activeOpacity={0.7}
+                style={styles.settingStyleRow}
+              >
+                <View style={styles.settingRowIcon}>
+                  <IconCamera size={21} color="#FFFFFF" strokeWidth={1.7} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.settingRowTitle}>Snap a fit check</Text>
+                  <Text style={styles.settingRowSubtitle}>
+                    Log what you wore and track piece wears
+                  </Text>
+                </View>
+                <IconChevronRight size={18} color="#9CA3AF" strokeWidth={1.8} />
+              </TouchableOpacity>
+            </GlassSurface>
           ) : (
             <View style={{ gap: 12 }}>
               {plannedEntries.map((entry) => (
@@ -639,6 +569,135 @@ export default function CalendarScreen() {
           )}
         </ScrollView>
 
+        {/* Sticky Frosted-Glass Header (matches Settings and activity) */}
+        <View
+          onLayout={(e) => {
+            const h = e.nativeEvent.layout.height;
+            if (h > 0 && Math.abs(h - headerHeight) > 1) {
+              setHeaderHeight(h);
+            }
+          }}
+          style={[styles.stickyHeader, { paddingTop: insets.top }]}
+        >
+          <BlurView
+            intensity={Platform.OS === "ios" ? 80 : 22}
+            tint={
+              Platform.OS === "ios" ? "systemUltraThinMaterialDark" : "dark"
+            }
+            blurReductionFactor={Platform.OS === "android" ? 2 : 1}
+            experimentalBlurMethod="dimezisBlurView"
+            style={StyleSheet.absoluteFill}
+          />
+          <View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundColor: "rgba(0, 0, 0, 0.44)" },
+            ]}
+          />
+
+          {/* Top Action Bar */}
+          <View style={styles.topBar}>
+            <View style={styles.topLeft}>
+              <Pressable
+                onPress={() => {
+                  if (router.canGoBack()) {
+                    router.back();
+                  } else {
+                    router.navigate("/(root)/(tabs)" as never);
+                  }
+                }}
+                hitSlop={10}
+                accessibilityLabel="Back"
+                style={{ paddingRight: 10, paddingVertical: 4 }}
+              >
+                <IconArrowLeft size={23} color="#FFFFFF" strokeWidth={2} />
+              </Pressable>
+              <View>
+                <Text style={styles.headerTitle}>Calendar</Text>
+                <Text style={styles.headerSubtitle}>
+                  {MONTH_NAMES[viewMonth]} {viewYear}
+                  {weatherData && selectedDateKey === todayKey
+                    ? ` · ${Math.round(weatherData.temperatureCelsius)}°C`
+                    : ""}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.topActions}>
+              {selectedDateKey !== todayKey ? (
+                <TouchableOpacity onPress={jumpToToday} style={styles.todayChip}>
+                  <Text style={styles.todayChipText}>Today</Text>
+                </TouchableOpacity>
+              ) : null}
+
+              <TouchableOpacity
+                onPress={() => openAddPlanModal()}
+                accessibilityLabel="Plan outfit"
+                style={styles.addCircle}
+              >
+                <IconPlus size={18} color="#0F1419" strokeWidth={2.4} />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* View Switcher & Minimal Legend */}
+          <View style={styles.controlsRow}>
+            <View style={styles.segmented}>
+              <Pressable
+                onPress={() => setViewMode("month")}
+                style={[
+                  styles.segmentBtn,
+                  viewMode === "month" && styles.segmentBtnActive,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.segmentText,
+                    viewMode === "month" && styles.segmentTextActive,
+                  ]}
+                >
+                  Month
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setViewMode("week")}
+                style={[
+                  styles.segmentBtn,
+                  viewMode === "week" && styles.segmentBtnActive,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.segmentText,
+                    viewMode === "week" && styles.segmentTextActive,
+                  ]}
+                >
+                  Week
+                </Text>
+              </Pressable>
+            </View>
+
+            <View style={styles.legend}>
+              <View style={styles.legendItem}>
+                <View
+                  style={[
+                    styles.legendDot,
+                    { backgroundColor: COLORS.accentBlue },
+                  ]}
+                />
+                <Text style={styles.legendText}>Worn</Text>
+              </View>
+              <View style={styles.legendItem}>
+                <View
+                  style={[styles.legendDot, { backgroundColor: COLORS.success }]}
+                />
+                <Text style={styles.legendText}>Planned</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
         {/* Slot-Wise Outfit Builder Sheet */}
         <SlotOutfitBuilderSheet
           visible={isBuilderVisible}
@@ -658,47 +717,48 @@ export default function CalendarScreen() {
           onSave={handleSaveLook}
         />
       </SafeAreaView>
-    </View>
+    </AppGradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#000000",
+    backgroundColor: "transparent",
+  },
+  stickyHeader: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 20,
+    overflow: "hidden",
+    backgroundColor: "transparent",
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "rgba(255, 255, 255, 0.14)",
   },
   topBar: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingTop: 8,
-    paddingBottom: 12,
+    paddingBottom: 8,
   },
   topLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-  },
-  iconCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "#14161A",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
-    alignItems: "center",
-    justifyContent: "center",
+    gap: 4,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontFamily: "Inter_700Bold",
     color: "#FFFFFF",
   },
   headerSubtitle: {
-    fontSize: 12.5,
+    fontSize: 12,
     fontFamily: "Inter_500Medium",
-    color: "#8B98A5",
+    color: "#9CA3AF",
     marginTop: 1,
   },
   topActions: {
@@ -708,21 +768,21 @@ const styles = StyleSheet.create({
   },
   todayChip: {
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: "#16181C",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.10)",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(255, 255, 255, 0.16)",
   },
   todayChipText: {
     fontSize: 12.5,
     fontFamily: "Inter_600SemiBold",
-    color: "#E7E9EA",
+    color: "#FFFFFF",
   },
   addCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     backgroundColor: "#EFF3F4",
     alignItems: "center",
     justifyContent: "center",
@@ -731,29 +791,29 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 20,
-    marginBottom: 12,
+    paddingHorizontal: 16,
+    paddingBottom: 10,
   },
   segmented: {
     flexDirection: "row",
-    backgroundColor: "#14161A",
+    backgroundColor: "rgba(255, 255, 255, 0.07)",
     borderRadius: 999,
     padding: 3,
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(255, 255, 255, 0.12)",
   },
   segmentBtn: {
     paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: 999,
   },
   segmentBtnActive: {
     backgroundColor: "#EFF3F4",
   },
   segmentText: {
-    fontSize: 12.5,
+    fontSize: 12,
     fontFamily: "Inter_600SemiBold",
-    color: "#8B98A5",
+    color: "#9CA3AF",
   },
   segmentTextActive: {
     color: "#0F1419",
@@ -776,25 +836,30 @@ const styles = StyleSheet.create({
   legendText: {
     fontSize: 12,
     fontFamily: "Inter_500Medium",
-    color: "#8B98A5",
+    color: "#9CA3AF",
+  },
+  sectionDivider: {
+    height: 5,
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
+    marginTop: 18,
   },
   agendaHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 20,
-    marginTop: 22,
-    marginBottom: 12,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 12,
   },
-  agendaTitle: {
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
+  agendaSectionLabel: {
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
     color: "#FFFFFF",
   },
   agendaSubtitle: {
     fontSize: 12.5,
     fontFamily: "Inter_400Regular",
-    color: "#8B98A5",
+    color: "#9CA3AF",
     marginTop: 2,
   },
   agendaActions: {
@@ -808,7 +873,7 @@ const styles = StyleSheet.create({
     gap: 5,
     backgroundColor: "#EFF3F4",
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 7,
     borderRadius: 999,
   },
   planBtnText: {
@@ -820,11 +885,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "#16181C",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.10)",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "rgba(255, 255, 255, 0.14)",
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 7,
     borderRadius: 999,
   },
   logBtnText: {
@@ -832,73 +897,35 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
     color: "#E7E9EA",
   },
-  emptyCard: {
-    marginHorizontal: 20,
-    borderRadius: 22,
-    backgroundColor: "#0B0C10",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
-    paddingVertical: 28,
-    paddingHorizontal: 20,
-    alignItems: "center",
+  emptyGlassCard: {
+    marginHorizontal: 16,
   },
-  emptyIconWrap: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: "#16181C",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
+  settingStyleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 15,
+  },
+  settingRowIcon: {
+    width: 28,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 12,
+    marginRight: 14,
   },
-  emptyTitle: {
-    fontSize: 16,
-    fontFamily: "Inter_700Bold",
+  settingRowTitle: {
+    fontSize: 15,
+    fontFamily: "Inter_500Medium",
     color: "#FFFFFF",
   },
-  emptySubtitle: {
-    fontSize: 13,
-    lineHeight: 19,
+  settingRowSubtitle: {
+    fontSize: 12.5,
     fontFamily: "Inter_400Regular",
-    color: "#8B98A5",
-    textAlign: "center",
-    marginTop: 4,
-    marginBottom: 18,
+    color: "#9CA3AF",
+    marginTop: 2,
   },
-  emptyCtaRow: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  emptyPrimaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: "#EFF3F4",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 999,
-  },
-  emptyPrimaryText: {
-    fontSize: 13.5,
-    fontFamily: "Inter_700Bold",
-    color: "#0F1419",
-  },
-  emptySecondaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: "#16181C",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.12)",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 999,
-  },
-  emptySecondaryText: {
-    fontSize: 13.5,
-    fontFamily: "Inter_600SemiBold",
-    color: "#FFFFFF",
+  rowHairline: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: "rgba(255, 255, 255, 0.09)",
+    marginLeft: 58,
   },
 });

@@ -1,3 +1,8 @@
+import {
+  IconCalendar,
+  IconShirt,
+  IconSparkles,
+} from "@tabler/icons-react-native";
 import React from "react";
 import {
   Image,
@@ -79,7 +84,10 @@ export default function PlannerOutfitCard({
     <View style={styles.card}>
       {/* Header */}
       <View style={styles.headerRow}>
-        <Text style={styles.headerLabel}>✨ Outfit Suggestion</Text>
+        <View style={styles.headerTitleWrap}>
+          <IconSparkles size={15} color="#A78BFA" strokeWidth={2} />
+          <Text style={styles.headerLabel}>Outfit Suggestion</Text>
+        </View>
         <Pressable onPress={onRegenerate} hitSlop={8}>
           <Text style={styles.regenerateText}>Regenerate</Text>
         </Pressable>
@@ -104,7 +112,7 @@ export default function PlannerOutfitCard({
             [1, 2, 3].map((i) => (
               <View key={i} style={styles.thumbWrap}>
                 <View style={[styles.thumb, { backgroundColor: "#2D2E38" }]}>
-                  <Text style={styles.thumbLabel}>👕</Text>
+                  <IconShirt size={20} color="#9CA3AF" strokeWidth={1.7} />
                 </View>
               </View>
             ))}
@@ -120,9 +128,14 @@ export default function PlannerOutfitCard({
         disabled={saving}
         activeOpacity={0.85}
       >
-        <Text style={styles.saveBtnText}>
-          {saving ? "Saving..." : "Save Plan 🗓️"}
-        </Text>
+        <View style={styles.saveBtnInner}>
+          {!saving ? (
+            <IconCalendar size={16} color="#FFFFFF" strokeWidth={2} />
+          ) : null}
+          <Text style={styles.saveBtnText}>
+            {saving ? "Saving..." : "Save Plan"}
+          </Text>
+        </View>
       </TouchableOpacity>
     </View>
   );
@@ -130,7 +143,9 @@ export default function PlannerOutfitCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#17181C",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     borderRadius: 20,
     padding: 16,
     marginVertical: 4,
@@ -141,6 +156,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 12,
   },
+  headerTitleWrap: { flexDirection: "row", alignItems: "center", gap: 6 },
   headerLabel: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
   regenerateText: { color: "#0D9488", fontSize: 12, fontWeight: "600" },
 
@@ -170,6 +186,7 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     alignItems: "center",
   },
+  saveBtnInner: { flexDirection: "row", alignItems: "center", gap: 6 },
   saveBtnLoading: { backgroundColor: "#0F766E" },
   saveBtnText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
 });

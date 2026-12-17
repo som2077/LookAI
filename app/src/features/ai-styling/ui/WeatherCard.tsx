@@ -1,3 +1,11 @@
+import {
+  IconCloud,
+  IconCloudRain,
+  IconCloudStorm,
+  IconSnowflake,
+  IconSun,
+  IconWind,
+} from "@tabler/icons-react-native";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -10,15 +18,24 @@ export type WeatherData = {
   stormPct: number; // e.g. 25
 };
 
-const CONDITION_EMOJI: Record<string, string> = {
-  Sunny: "☀️",
-  "Partly Cloudy": "⛅",
-  Cloudy: "☁️",
-  Rainy: "🌧️",
-  Stormy: "⛈️",
-  Snowy: "❄️",
-  Windy: "💨",
-  default: "🌤️",
+type WeatherIconComponent = React.ComponentType<{
+  size?: number;
+  color?: string;
+  strokeWidth?: number;
+}>;
+
+const CONDITION_ICON: Record<
+  string,
+  { Icon: WeatherIconComponent; color: string }
+> = {
+  Sunny: { Icon: IconSun, color: "#F59E0B" },
+  "Partly Cloudy": { Icon: IconCloud, color: "#E7E9EA" },
+  Cloudy: { Icon: IconCloud, color: "#9CA3AF" },
+  Rainy: { Icon: IconCloudRain, color: "#60A5FA" },
+  Stormy: { Icon: IconCloudStorm, color: "#A78BFA" },
+  Snowy: { Icon: IconSnowflake, color: "#93C5FD" },
+  Windy: { Icon: IconWind, color: "#5ECFC2" },
+  default: { Icon: IconSun, color: "#F59E0B" },
 };
 
 interface WeatherCardProps {
@@ -26,13 +43,16 @@ interface WeatherCardProps {
 }
 
 export default function WeatherCard({ weather }: WeatherCardProps) {
-  const emoji = CONDITION_EMOJI[weather.condition] ?? CONDITION_EMOJI.default;
+  const { Icon: WeatherIcon, color: iconColor } =
+    CONDITION_ICON[weather.condition] ?? CONDITION_ICON.default;
 
   return (
     <View style={styles.card}>
       <View style={styles.mainRow}>
         <View style={styles.iconWrap}>
-          <Text style={styles.emoji}>{emoji}</Text>
+          <View style={styles.iconBox}>
+            <WeatherIcon size={28} color={iconColor} strokeWidth={1.8} />
+          </View>
           <Text style={styles.conditionLabel}>Weather</Text>
         </View>
 
@@ -85,9 +105,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flex: 1,
   },
-  emoji: {
-    fontSize: 28,
-    marginBottom: 2,
+  iconBox: {
+    marginBottom: 4,
   },
   conditionLabel: {
     fontSize: 12,

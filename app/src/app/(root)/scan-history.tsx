@@ -3,6 +3,8 @@ import {
   ScanType,
   useScanHistoryStore,
 } from "@/features/scanning/model/scan-history-store";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { ScreenHeader } from "@/shared/ui/ScreenHeader";
 import { FlashList } from "@shopify/flash-list";
 import {
   IconHeart,
@@ -13,10 +15,8 @@ import {
   IconShoppingBagSearch,
   IconTag,
   IconTrash,
-  IconX,
 } from "@tabler/icons-react-native";
 import { Image as ExpoImage } from "expo-image";
-import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { useCallback, useMemo, useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
@@ -88,18 +88,18 @@ const HistoryCard = React.memo(function HistoryCard({
   return (
     <View
       style={{
-        backgroundColor: "#161422",
+        backgroundColor: "#16181C",
         borderRadius: 20,
         marginHorizontal: 16,
         marginBottom: 12,
         flexDirection: "row",
         overflow: "hidden",
         borderWidth: 1,
-        borderColor: "#2A2840",
+        borderColor: "#2F3336",
       }}
     >
       {/* Thumbnail */}
-      <View style={{ width: 90, height: 90, backgroundColor: "#0F0E15" }}>
+      <View style={{ width: 90, height: 90, backgroundColor: "#202327" }}>
         {item.thumbnail ? (
           <ExpoImage
             source={{ uri: item.thumbnail }}
@@ -147,7 +147,7 @@ const HistoryCard = React.memo(function HistoryCard({
         >
           {getResultSummary(item)}
         </Text>
-        <Text style={{ color: "#555", fontSize: 11 }}>
+        <Text style={{ color: "#71767B", fontSize: 11 }}>
           {formatDate(item.createdAt)}
         </Text>
       </View>
@@ -163,13 +163,13 @@ const HistoryCard = React.memo(function HistoryCard({
       >
         <Pressable onPress={() => onToggleFavorite(item.id)} hitSlop={8}>
           {item.isFavorite ? (
-            <IconHeartFilled size={20} color="#FF6B6B" />
+            <IconHeartFilled size={20} color="#F4212E" />
           ) : (
-            <IconHeart size={20} color="#555" />
+            <IconHeart size={20} color="#71767B" />
           )}
         </Pressable>
         <Pressable onPress={() => onDelete(item.id)} hitSlop={8}>
-          <IconTrash size={18} color="#555" />
+          <IconTrash size={18} color="#71767B" />
         </Pressable>
       </View>
     </View>
@@ -179,7 +179,6 @@ const HistoryCard = React.memo(function HistoryCard({
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 export default function ScanHistoryScreen() {
-  const router = useRouter();
   const scans = useScanHistoryStore((state) => state.scans);
   const removeScan = useScanHistoryStore((state) => state.removeScan);
   const toggleFavorite = useScanHistoryStore((state) => state.toggleFavorite);
@@ -227,50 +226,20 @@ export default function ScanHistoryScreen() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#0F0E15" }}>
+    <View style={{ flex: 1, backgroundColor: "#000000" }}>
       <StatusBar style="light" />
       <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
         {/* Header */}
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            borderBottomWidth: 1,
-            borderBottomColor: "#2A2840",
-          }}
-        >
-          <Pressable
-            onPress={() => router.back()}
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 18,
-              backgroundColor: "#2A2840",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <IconX size={18} color="#FFFFFF" />
-          </Pressable>
-          <Text
-            style={{
-              color: "#FFFFFF",
-              fontSize: 20,
-              fontWeight: "800",
-              flex: 1,
-              marginLeft: 12,
-            }}
-          >
-            Scan History
-          </Text>
-          {scans.length > 0 && (
-            <Pressable onPress={handleClearAll} style={{ padding: 4 }}>
-              <IconTrash size={18} color="#555" />
-            </Pressable>
-          )}
-        </View>
+        <ScreenHeader
+          title="Scan history"
+          rightElement={
+            scans.length > 0 ? (
+              <Pressable onPress={handleClearAll} hitSlop={8} style={{ padding: 4 }}>
+                <IconTrash size={19} color="#8B98A5" />
+              </Pressable>
+            ) : undefined
+          }
+        />
 
         {/* Filter Tabs */}
         <View
@@ -291,12 +260,14 @@ export default function ScanHistoryScreen() {
                   paddingHorizontal: 14,
                   paddingVertical: 7,
                   borderRadius: 999,
-                  backgroundColor: active ? "#7C6AFF" : "#2A2840",
+                  backgroundColor: active ? "#EFF3F4" : "#16181C",
+                  borderWidth: 1,
+                  borderColor: active ? "#EFF3F4" : "#2F3336",
                 }}
               >
                 <Text
                   style={{
-                    color: active ? "#FFFFFF" : "#888",
+                    color: active ? "#0F1419" : "#8B98A5",
                     fontSize: 12,
                     fontWeight: "600",
                   }}
@@ -310,37 +281,11 @@ export default function ScanHistoryScreen() {
 
         {/* List */}
         {filtered.length === 0 ? (
-          <View
-            style={{
-              flex: 1,
-              alignItems: "center",
-              justifyContent: "center",
-              paddingBottom: 80,
-            }}
-          >
-            <IconRefresh size={48} color="#2A2840" />
-            <Text
-              style={{
-                color: "#555",
-                fontSize: 16,
-                fontWeight: "600",
-                marginTop: 16,
-              }}
-            >
-              No scans yet
-            </Text>
-            <Text
-              style={{
-                color: "#444",
-                fontSize: 13,
-                marginTop: 6,
-                textAlign: "center",
-                paddingHorizontal: 40,
-              }}
-            >
-              Use the camera to scan clothing items or labels
-            </Text>
-          </View>
+          <EmptyState
+            icon={IconRefresh}
+            title="No scans yet"
+            subtitle="Use the camera to scan clothing items or labels"
+          />
         ) : (
           <View style={{ flex: 1 }}>
             <FlashList

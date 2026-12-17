@@ -11,6 +11,7 @@
 // underneath. The verdict is the headline — "right wins because X".
 
 import { cloudinaryUrl } from "@/shared/cloudinary/transform";
+import { IconHanger } from "@tabler/icons-react-native";
 import { Image } from "expo-image";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -42,7 +43,7 @@ function Side({ data, side, highlight }: { data: CompareSide; side: "left" | "ri
         />
       ) : (
         <View style={[styles.image, styles.imageFallback]}>
-          <Text style={styles.imageFallbackText}>👗</Text>
+          <IconHanger size={32} color="#536471" strokeWidth={1.5} />
         </View>
       )}
       <Text numberOfLines={2} style={styles.title}>

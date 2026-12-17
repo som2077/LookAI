@@ -1,3 +1,4 @@
+import { IconCircleCheck } from '@tabler/icons-react-native';
 import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
@@ -32,7 +33,10 @@ export const CalendarCard = ({ data }: { data: any }) => {
   
   return (
     <View style={[styles.cardContainer, { padding: 16, backgroundColor: 'rgba(0,186,124,0.12)', borderColor: 'rgba(0,186,124,0.35)' }]}>
-      <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#00BA7C', marginBottom: 4 }}>✅ Added to Calendar</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+        <IconCircleCheck size={18} color="#00BA7C" strokeWidth={2.2} />
+        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#00BA7C' }}>Added to Calendar</Text>
+      </View>
       <Text style={{ fontSize: 14, color: '#E7E9EA' }}>{data.occasion} • {data.date} at {data.time}</Text>
       <TouchableOpacity 
         style={[styles.saveBtn, { backgroundColor: '#00BA7C', marginTop: 12 }]}

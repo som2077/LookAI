@@ -15,6 +15,7 @@
 // rather than show nonsense.
 
 import { cloudinaryUrl } from "@/shared/cloudinary/transform";
+import { IconCircleCheck, IconShirt } from "@tabler/icons-react-native";
 import { Image } from "expo-image";
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
@@ -50,7 +51,9 @@ export function LoggedOutfitConfirmCard({
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <Text style={styles.icon}>✅</Text>
+        <View style={styles.icon}>
+          <IconCircleCheck size={24} color="#00BA7C" strokeWidth={2} />
+        </View>
         <View style={styles.headerText}>
           <Text style={styles.title}>{data.title}</Text>
           {data.occasion && (
@@ -78,7 +81,7 @@ export function LoggedOutfitConfirmCard({
                   />
                 ) : (
                   <View style={[styles.itemImg, styles.itemImgFallback]}>
-                    <Text style={styles.itemImgText}>👕</Text>
+                    <IconShirt size={22} color="#8B98A5" strokeWidth={1.6} />
                   </View>
                 )}
                 <Text numberOfLines={1} style={styles.itemName}>
@@ -118,7 +121,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(0,186,124,0.35)",
   },
   header: { flexDirection: "row", alignItems: "center" },
-  icon: { fontSize: 24, marginRight: 10 },
+  icon: { marginRight: 10 },
   headerText: { flex: 1 },
   title: { fontSize: 16, fontWeight: "700", color: "#00BA7C" },
   occasion: { fontSize: 12, color: "#8B98A5", marginTop: 2 },

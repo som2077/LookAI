@@ -9,6 +9,12 @@
 // Date is selected via a horizontal week-strip (current week, Mon–Sun);
 // time via the project's existing `react-native-date-picker` (mode="time").
 
+import {
+  IconArrowLeft,
+  IconClock,
+  IconDots,
+  IconSparkles,
+} from "@tabler/icons-react-native";
 import DatePicker from "react-native-date-picker";
 import React, { useMemo, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -74,11 +80,11 @@ export function InlineDatePickerCard({
         {/* Top bar — back / title / menu */}
         <View style={styles.topBar}>
           <TouchableOpacity style={styles.iconBtn} activeOpacity={0.7}>
-            <Text style={styles.iconGlyph}>←</Text>
+            <IconArrowLeft size={18} color="#E7E9EA" strokeWidth={2} />
           </TouchableOpacity>
           <Text style={styles.title}>Schedule</Text>
           <TouchableOpacity style={styles.iconBtn} activeOpacity={0.7}>
-            <Text style={styles.iconGlyph}>⋯</Text>
+            <IconDots size={18} color="#E7E9EA" strokeWidth={2} />
           </TouchableOpacity>
         </View>
 
@@ -89,7 +95,7 @@ export function InlineDatePickerCard({
         {/* Month / year row with sparkle icon */}
         <View style={styles.monthRow}>
           <Text style={styles.monthText}>{headerLabel}</Text>
-          <Text style={styles.sparkle}>✦</Text>
+          <IconSparkles size={14} color="#A78BFA" strokeWidth={2} />
         </View>
 
         {/* Horizontal week strip */}
@@ -135,7 +141,8 @@ export function InlineDatePickerCard({
         >
           <Text style={styles.timeLabel}>Time</Text>
           <View style={styles.timePill}>
-            <Text style={styles.timePillText}>🕒 {formattedTime}</Text>
+            <IconClock size={14} color="#E7E9EA" strokeWidth={2} />
+            <Text style={styles.timePillText}>{formattedTime}</Text>
           </View>
         </TouchableOpacity>
 
@@ -260,6 +267,9 @@ const styles = StyleSheet.create({
   },
   timeLabel: { fontSize: 13, color: "#8B98A5", fontWeight: "600" },
   timePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     backgroundColor: "#202327",
     borderWidth: 1,
     borderColor: "#2F3336",

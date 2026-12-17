@@ -25,12 +25,12 @@ export interface Recent24hContext {
   totalChars: number;
 }
 
-// Section caps (chars). Sum should stay under ~4500 chars (~1100-1300 tokens).
+// Section caps (chars). Sum should stay under ~5400 chars (~1350 tokens).
 const CAPS = {
-  wardrobe: 2400, // ~600 tokens
-  outfits: 700, // ~175 tokens
-  events: 700, // ~175 tokens
-  profile: 400, // ~100 tokens
+  wardrobe: 3400,
+  outfits: 700,
+  events: 700,
+  profile: 500,
 };
 
 function trim(s: string, max: number): string {
@@ -90,21 +90,16 @@ export async function getRecent24hContext(
       sb
         .from("user_profiles")
         .select(
-          "nickname, username, style_preferences, body_type, gender, weather_city",
+          "nickname, username, style_preferences, body_type, gender, weather_city, full_length_photos",
         )
         .maybeSingle(),
       sb
         .from("wardrobe_items")
         .select(
-          "id, custom_name, brand, category, sub_category, primary_color, occasion, season, image_url, original_image_url, last_worn_date, created_at",
-        )
-        // Show items the user recently added OR recently wore. The OR
-        // keeps the wardrobe panel useful even on quiet days.
-        .or(
-          `created_at.gt.${cutoffIso},last_worn_date.gt.${yesterdayDate}`,
+          "id, custom_name, brand, category, sub_category, primary_color, fabric_guess, fit, occasion, season, image_url, original_image_url, last_worn_date, created_at",
         )
         .order("created_at", { ascending: false })
-        .limit(20),
+        .limit(30),
       sb
         .from("logged_outfits")
         .select("id, title, occasion, date, image_url, score, created_at")
@@ -136,10 +131,13 @@ export async function getRecent24hContext(
       bits.push(`styles=${(p.style_preferences as string[]).join("|")}`);
     }
     if (p.weather_city) bits.push(`home_city=${p.weather_city}`);
+    if (Array.isArray(p.full_length_photos) && p.full_length_photos.length) {
+      bits.push(`person_photo=${p.full_length_photos[0]}`);
+    }
     userProfile = bits.join("; ");
   }
 
-  // ── wardrobe (24h slice, top 20) ──────────────────────────────────────────
+  // ── wardrobe (recent 30 items) ────────────────────────────────────────────
   let wardrobe24h = "(no recent items)";
   if (wardrobeRes.status === "fulfilled" && Array.isArray(wardrobeRes.value.data)) {
     const items = wardrobeRes.value.data as any[];
@@ -148,8 +146,9 @@ export async function getRecent24hContext(
         const occ = Array.isArray(it.occasion) && it.occasion.length
           ? it.occasion.slice(0, 3).join("|")
           : "—";
+        const meta = [it.fabric_guess, it.fit, it.brand].filter(Boolean).map(escape).join("/");
         const img = it.image_url || it.original_image_url || "";
-        return `- [${it.id}] ${clampName(it.custom_name)} | ${it.category || "?"}/${escape(it.sub_category) || "—"} | ${escape(it.primary_color) || "—"} | occ=${occ}${img ? ` | img=${img}` : ""}`;
+        return `- [${it.id}] ${clampName(it.custom_name)} | ${it.category || "?"}/${escape(it.sub_category) || "—"} | ${escape(it.primary_color) || "—"}${meta ? ` | ${meta}` : ""} | occ=${occ}${img ? ` | img=${img}` : ""}`;
       });
       wardrobe24h = `${items.length} item${items.length === 1 ? "" : "s"}:\n${lines.join("\n")}`;
     }

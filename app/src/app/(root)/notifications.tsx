@@ -1,8 +1,7 @@
-import { IconArrowLeft } from "@tabler/icons-react-native";
 import { ResizeMode, Video } from "expo-av";
-import { useRouter } from "expo-router";
+import { ScreenHeader } from "@/shared/ui/ScreenHeader";
 import React, { useEffect } from "react";
-import { FlatList, Text as RNText, TouchableOpacity, View, StyleSheet } from "react-native";
+import { FlatList, Text as RNText, View, StyleSheet } from "react-native";
 
 const Text = (props: any) => {
   const { style, ...rest } = props;
@@ -38,7 +37,6 @@ function timeAgoHelper(dateString: string) {
 }
 
 export default function NotificationsScreen() {
-  const router = useRouter();
   const isFocused = useIsFocused();
   const { notifications, loading, markAllAsRead } = useNotifications();
 
@@ -107,26 +105,7 @@ export default function NotificationsScreen() {
       edges={["top", "bottom"]}
     >
       {/* Header */}
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
-          paddingVertical: 12,
-          borderBottomWidth: 1,
-          borderBottomColor: "#2F3336",
-        }}
-      >
-        <TouchableOpacity
-          onPress={() => router.back()}
-          style={{ position: "absolute", left: 20, zIndex: 10 }}
-        >
-          <IconArrowLeft size={24} color="#E7E9EA" />
-        </TouchableOpacity>
-        <Text style={{ fontSize: 20, fontWeight: "700", color: "#FFFFFF" }}>
-          Notifications
-        </Text>
-      </View>
+      <ScreenHeader title="Notifications" />
 
       {/* Content */}
       {loading ? (

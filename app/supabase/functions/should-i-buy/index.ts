@@ -64,6 +64,17 @@ serve(async (req) => {
     const wardrobeContext =
       typeof body.wardrobeSummary === "string" ? body.wardrobeSummary : "";
     const styleDna = typeof body.styleDna === "string" ? body.styleDna : "";
+    const rawOffers = Array.isArray(body.comparedOffers) ? body.comparedOffers : [];
+    const comparedOffers = rawOffers
+      .filter((o: any) => isObject(o) && typeof o.priceUsd === "number" && Number.isFinite(o.priceUsd))
+      .map((o: any) => ({
+        store: String(o.store || "Store"),
+        priceUsd: Number(o.priceUsd),
+        isSecondhand: Boolean(o.isSecondhand),
+      }))
+      .sort((a: { priceUsd: number }, b: { priceUsd: number }) => a.priceUsd - b.priceUsd)
+      .slice(0, 8);
+    const bestOffer = comparedOffers[0] ?? null;
 
     const matchedCoupons = isSecondhand ? [] : matchStoreCoupons(brand, productUrl);
     const openAiKey =
@@ -71,17 +82,30 @@ serve(async (req) => {
       Deno.env.get("EXPO_PUBLIC_OPENAI_API_KEY");
 
     if (!openAiKey) {
-      const base = priceUsd ?? 120;
-      const resaleMin = Math.round(base * 0.45);
+      const base = priceUsd ?? bestOffer?.priceUsd ?? 120;
+      const resaleOffers = comparedOffers.filter((o: { isSecondhand: boolean }) => o.isSecondhand);
+      const resaleMin = resaleOffers.length > 0
+        ? Math.round(resaleOffers[0].priceUsd)
+        : Math.round(base * 0.45);
       const resaleMax = Math.round(base * 0.8);
+      const bestSummary = bestOffer
+        ? `Best price found: $${Math.round(bestOffer.priceUsd)} on ${bestOffer.store}${
+            priceUsd && bestOffer.priceUsd < priceUsd
+              ? ` (saves $${Math.round(priceUsd - bestOffer.priceUsd)})`
+              : ""
+          }.`
+        : `Similar items typically range from $${resaleMin} secondhand to $${Math.round(base * 1.1)} new.`;
+
       return jsonResponse({
-        verdict: isSecondhand ? "steal" : "typical",
-        headline: isSecondhand
-          ? "Secondhand price looks strong"
-          : priceUsd
-            ? `$${Math.round(priceUsd)} is typical`
-            : "Market range estimated",
-        summary: `Similar items typically range from $${resaleMin} secondhand to $${Math.round(base * 1.1)} new.`,
+        verdict: isSecondhand || (bestOffer && priceUsd && bestOffer.priceUsd <= priceUsd * 0.75) ? "steal" : "typical",
+        headline: bestOffer
+          ? `Best price: $${Math.round(bestOffer.priceUsd)} on ${bestOffer.store}`
+          : isSecondhand
+            ? "Secondhand price looks strong"
+            : priceUsd
+              ? `$${Math.round(priceUsd)} is typical`
+              : "Market range estimated",
+        summary: bestSummary,
         estimatedNewUsd: Math.round(base * 1.05),
         resaleMinUsd: resaleMin,
         resaleMaxUsd: resaleMax,
@@ -95,11 +119,19 @@ serve(async (req) => {
         wardrobeInsight: wardrobeContext
           ? "Checked against your existing LookAI wardrobe."
           : "Add wardrobe items to check outfit compatibility.",
-        recommendation: isSecondhand
-          ? "Strong resale savings compared to retail."
-          : "Compare secondhand options before paying full retail.",
+        recommendation: bestOffer
+          ? `Grab the $${Math.round(bestOffer.priceUsd)} offer on ${bestOffer.store} for the best value.`
+          : isSecondhand
+            ? "Strong resale savings compared to retail."
+            : "Compare secondhand options before paying full retail.",
       });
     }
+
+    const offersBlock = comparedOffers.length > 0
+      ? `- Live Store Offers Found (lowest first): ${comparedOffers
+          .map((o: { store: string; priceUsd: number; isSecondhand: boolean }) => `${o.store} $${o.priceUsd} (${o.isSecondhand ? "Secondhand" : "New"})`)
+          .join(", ")}`
+      : "";
 
     const prompt = `You are Phia's "Should I Buy This?" fashion market analyst.
 Analyze this item and return JSON ONLY:
@@ -109,6 +141,7 @@ Analyze this item and return JSON ONLY:
 - Condition: ${isSecondhand ? "Secondhand" : "New"}
 - Category: ${category || "Fashion"}
 - Color: ${color || "Unknown"}
+${offersBlock}
 ${styleDna ? `- User Style DNA: ${styleDna}` : ""}
 ${wardrobeContext ? `- User Wardrobe Summary: ${wardrobeContext}` : ""}
 

@@ -191,6 +191,36 @@ async function searchViaSerpApi(query: string, apiKey: string): Promise<Normaliz
   });
 }
 
+async function searchViaGoogleLens(imageUrl: string, apiKey: string): Promise<NormalizedProduct[]> {
+  const safe = isSafePublicHttpUrl(imageUrl);
+  if (!safe) return [];
+  const endpoint = `https://serpapi.com/search.json?engine=google_lens&url=${encodeURIComponent(safe.toString())}&api_key=${encodeURIComponent(apiKey)}`;
+  const res = await fetchWithTimeout(endpoint, { method: "GET" }, { timeoutMs: 9000, retries: 0 });
+  if (!res.ok) return [];
+  const json = await res.json();
+  const matches = Array.isArray(json?.visual_matches) ? json.visual_matches : [];
+  return matches.slice(0, 16).map((m: any, idx: number) => {
+    const source = String(m?.source || "Store");
+    const url = String(m?.link || "");
+    const priceUsd = parsePriceValue(m?.price?.extracted_value ?? m?.price?.value ?? m?.price);
+    return {
+      id: `lens-${idx}-${String(m?.position ?? idx)}`,
+      name: String(m?.title || "Visual Match"),
+      brand: source,
+      priceUsd,
+      originalPriceUsd: null,
+      imageUrl: typeof m?.thumbnail === "string" ? m.thumbnail : null,
+      productUrl: url,
+      sourceDisplayName: source,
+      isSecondhand: isSecondhandMerchant(`${source} ${url}`),
+      onSale: false,
+      isBestDeal: false,
+      color: null,
+      sizeDisplayName: null,
+    };
+  }).filter((p: NormalizedProduct) => Boolean(p.productUrl));
+}
+
 async function searchViaSerper(query: string, apiKey: string): Promise<NormalizedProduct[]> {
   const res = await fetchWithTimeout(
     "https://google.serper.dev/shopping",
@@ -237,6 +267,7 @@ serve(async (req) => {
     const rawBody = await readJsonBody(req);
     const body = isObject(rawBody) ? rawBody : {};
     const productUrlInput = typeof body.productUrl === "string" ? body.productUrl.trim() : "";
+    const imageUrlInput = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
     let query = typeof body.query === "string" ? body.query.trim() : "";
 
     let resolvedProduct: NormalizedProduct | null = null;
@@ -247,7 +278,7 @@ serve(async (req) => {
       }
     }
 
-    if (!query && !resolvedProduct) {
+    if (!query && !resolvedProduct && !imageUrlInput) {
       return jsonResponse({ items: [], resolvedProduct: null, source: "empty" });
     }
 
@@ -258,12 +289,22 @@ serve(async (req) => {
     const serpApiKey = Deno.env.get("SERPAPI_API_KEY");
     const serperApiKey = Deno.env.get("SERPER_API_KEY");
 
-    if (query && serpApiKey) {
-      try {
-        items = await searchViaSerpApi(query, serpApiKey);
-        if (items.length > 0) source = "serpapi";
-      } catch {
-        // fallback below
+    if (serpApiKey) {
+      const [shoppingSettled, lensSettled] = await Promise.allSettled([
+        query ? searchViaSerpApi(query, serpApiKey) : Promise.resolve([]),
+        imageUrlInput ? searchViaGoogleLens(imageUrlInput, serpApiKey) : Promise.resolve([]),
+      ]);
+      const shoppingItems = shoppingSettled.status === "fulfilled" ? shoppingSettled.value : [];
+      const lensItems = lensSettled.status === "fulfilled" ? lensSettled.value : [];
+      const seen = new Set<string>();
+      for (const item of [...lensItems, ...shoppingItems]) {
+        const key = item.productUrl || item.id;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        items.push(item);
+      }
+      if (items.length > 0) {
+        source = lensItems.length > 0 ? "serpapi-lens" : "serpapi";
       }
     } else if (query && serperApiKey) {
       try {

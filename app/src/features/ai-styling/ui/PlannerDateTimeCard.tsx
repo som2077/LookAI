@@ -258,7 +258,9 @@ export default function PlannerDateTimeCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#17181C",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     borderRadius: 20,
     padding: 16,
     marginVertical: 8,

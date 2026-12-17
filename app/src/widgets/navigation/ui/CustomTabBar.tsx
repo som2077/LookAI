@@ -1,9 +1,15 @@
 import { useUser } from "@/shared/auth";
 import type { MaterialTopTabBarProps } from "@react-navigation/material-top-tabs";
-import { IconPlus, IconShoppingBag } from "@tabler/icons-react-native";
+import {
+  IconCompass,
+  IconHanger,
+  IconHome,
+  IconPlus,
+  IconShoppingBag,
+  IconSparkles,
+} from "@tabler/icons-react-native";
 import { Image as ExpoImage } from "expo-image";
 import { useRouter, type Href } from "expo-router";
-import LottieView from "lottie-react-native";
 import React, { ReactNode, useCallback, useEffect, useState } from "react";
 import {
   Platform,
@@ -25,6 +31,21 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUIStore } from "@/shared/ui/ui-store";
 import { AddActionMenu } from "./AddActionMenu";
+
+const ACTIVE_TAB_COLOR = "#FFFFFF";
+const INACTIVE_TAB_COLOR = "#71767B";
+const TAB_ICON_SIZE = 25;
+
+const TAB_ICON_COMPONENTS: Record<
+  string,
+  React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>
+> = {
+  index: IconHome,
+  wardrobe: IconHanger,
+  explore: IconCompass,
+  "style-chat": IconSparkles,
+  shop: IconShoppingBag,
+};
 
 const AnimatedTabButton = React.memo(function AnimatedTabButton({
   onPress,
@@ -146,8 +167,9 @@ export function CustomTabBar({
     };
 
     const label = options?.title ?? route.name;
+    const TabIcon = TAB_ICON_COMPONENTS[route.name];
 
-    if (route.name === "index") {
+    if (TabIcon) {
       return (
         <AnimatedTabButton
           key={route.key}
@@ -155,98 +177,10 @@ export function CustomTabBar({
           testID={options?.tabBarButtonTestID}
           accessibilityLabel={label}
         >
-          <LottieView
-            source={require("@/assets/icons/home.json")}
-            autoPlay={focused}
-            loop={false}
-            renderMode="SOFTWARE"
-            style={{
-              width: 28,
-              height: 28,
-              opacity: focused ? 1 : 0.45,
-            }}
-            colorFilters={[
-              {
-                keypath: "**",
-                color: focused ? "#FFFFFF" : "#71767B",
-              },
-            ]}
-          />
-        </AnimatedTabButton>
-      );
-    }
-
-    if (route.name === "wardrobe") {
-      return (
-        <AnimatedTabButton
-          key={route.key}
-          onPress={onPress}
-          testID={options?.tabBarButtonTestID}
-          accessibilityLabel={label}
-        >
-          <LottieView
-            source={require("@/assets/icons/wardrobe.json")}
-            autoPlay={true}
-            loop={false}
-            renderMode="SOFTWARE"
-            style={{
-              width: 28,
-              height: 28,
-              opacity: focused ? 1 : 0.45,
-            }}
-            colorFilters={[
-              {
-                keypath: "**",
-                color: focused ? "#FFFFFF" : "#71767B",
-              },
-            ]}
-          />
-        </AnimatedTabButton>
-      );
-    }
-
-    if (route.name === "explore") {
-      return (
-        <AnimatedTabButton
-          key={route.key}
-          onPress={onPress}
-          testID={options?.tabBarButtonTestID}
-          accessibilityLabel={label}
-        >
-          <LottieView
-            source={require("@/assets/icons/explore.json")}
-            autoPlay={focused}
-            loop={false}
-            renderMode="SOFTWARE"
-            style={{
-              width: 28,
-              height: 28,
-              opacity: focused ? 1 : 0.45,
-            }}
-            colorFilters={[
-              {
-                keypath: "**",
-                color: focused ? "#FFFFFF" : "#71767B",
-              },
-            ]}
-          />
-        </AnimatedTabButton>
-      );
-    }
-
-    if (route.name === "shop") {
-      return (
-        <AnimatedTabButton
-          key={route.key}
-          onPress={onPress}
-          testID={options?.tabBarButtonTestID}
-          accessibilityLabel={label}
-        >
-          <IconShoppingBag
-            size={27}
-            color={focused ? "#FFFFFF" : "#71767B"}
-            strokeWidth={focused ? 2.15 : 1.85}
-            style={{ opacity: focused ? 1 : 0.45 }}
+          <TabIcon
+            size={TAB_ICON_SIZE}
+            color={focused ? ACTIVE_TAB_COLOR : INACTIVE_TAB_COLOR}
+            strokeWidth={focused ? 2.15 : 1.75}
           />
         </AnimatedTabButton>
       );
@@ -264,8 +198,9 @@ export function CustomTabBar({
             style={[
               styles.avatarRing,
               {
-                borderColor: focused ? "#FFFFFF" : "rgba(113, 118, 123, 0.55)",
-                opacity: focused ? 1 : 0.78,
+                borderColor: focused ? ACTIVE_TAB_COLOR : INACTIVE_TAB_COLOR,
+                borderWidth: focused ? 2 : 1.5,
+                opacity: focused ? 1 : 0.75,
               },
             ]}
           >
@@ -393,9 +328,8 @@ const styles = StyleSheet.create({
   tabRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-around",
     height: 46,
-    paddingHorizontal: 8,
+    paddingHorizontal: 12,
   },
   tabItem: {
     flex: 1,
@@ -406,21 +340,21 @@ const styles = StyleSheet.create({
   iconWrapper: {
     alignItems: "center",
     justifyContent: "center",
-    width: 34,
-    height: 34,
+    width: 32,
+    height: 32,
   },
   avatarRing: {
-    height: 28,
-    width: 28,
-    borderRadius: 14,
+    height: 27,
+    width: 27,
+    borderRadius: 13.5,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1.5,
   },
   avatarImage: {
-    height: 25,
-    width: 25,
-    borderRadius: 12.5,
+    height: 24,
+    width: 24,
+    borderRadius: 12,
   },
 });

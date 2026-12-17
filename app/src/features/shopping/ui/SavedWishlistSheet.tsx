@@ -1,27 +1,33 @@
-import React, { useState } from "react";
-import {
-  ActivityIndicator,
-  Modal,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
-import { Image } from "expo-image";
+import { COLORS } from "@/shared/theme/tokens";
 import {
   IconBell,
   IconBookmark,
+  IconPlus,
   IconRefresh,
   IconTrash,
   IconX,
 } from "@tabler/icons-react-native";
+import { Image } from "expo-image";
+import React, { useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Modal,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import {
   checkPriceDropsForUser,
+  deleteCollectionFromSupabase,
   deleteSavedProductFromSupabase,
+  syncCollectionToSupabase,
 } from "../api/shopping-api";
 import { useShoppingStore } from "../model/shopping-store";
 import type { SavedShoppingProduct } from "../model/thrift-schema";
-import { COLORS } from "@/shared/theme/tokens";
 
 interface SavedWishlistSheetProps {
   visible: boolean;
@@ -30,8 +36,8 @@ interface SavedWishlistSheetProps {
 }
 
 /**
- * Minimal Phia-style Saved Wishlist & Price Drop Alerts sheet surfaced directly
- * from the Store tab header without leaving the main shopping flow.
+ * Simple Saved Wishlist, Collections & Price Drop Alerts sheet surfaced
+ * directly from the Store tab without leaving the main shopping flow.
  */
 export function SavedWishlistSheet({
   visible,
@@ -39,9 +45,21 @@ export function SavedWishlistSheet({
   onSelectProduct,
 }: SavedWishlistSheetProps) {
   const savedProducts = useShoppingStore((s) => s.savedProducts);
+  const collections = useShoppingStore((s) => s.collections);
   const removeSavedProduct = useShoppingStore((s) => s.removeSavedProduct);
+  const createCollection = useShoppingStore((s) => s.createCollection);
+  const deleteCollection = useShoppingStore((s) => s.deleteCollection);
+
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string>("all");
+  const [showNewCollection, setShowNewCollection] = useState(false);
+  const [newCollectionName, setNewCollectionName] = useState("");
   const [checkingDrops, setCheckingDrops] = useState(false);
   const [dropStatusText, setDropStatusText] = useState<string | null>(null);
+
+  const filteredProducts = useMemo(() => {
+    if (selectedCollectionId === "all") return savedProducts;
+    return savedProducts.filter((p) => p.collectionId === selectedCollectionId);
+  }, [savedProducts, selectedCollectionId]);
 
   const handleCheckDrops = async () => {
     setCheckingDrops(true);
@@ -50,11 +68,24 @@ export function SavedWishlistSheet({
       const { drops } = await checkPriceDropsForUser();
       setDropStatusText(
         drops.length > 0
-          ? `${drops.length} item${drops.length > 1 ? "s" : ""} hit your target price.`
+          ? `${drops.length} item${drops.length > 1 ? "s" : ""} hit your target price!`
           : "All tracked prices checked — no new drops yet.",
       );
     } finally {
       setCheckingDrops(false);
+    }
+  };
+
+  const handleCreateCollection = async () => {
+    const trimmed = newCollectionName.trim();
+    if (!trimmed) return;
+    const created = createCollection(trimmed);
+    setSelectedCollectionId(created.id);
+    setNewCollectionName("");
+    setShowNewCollection(false);
+    const remoteId = await syncCollectionToSupabase(created);
+    if (remoteId) {
+      setSelectedCollectionId(remoteId);
     }
   };
 
@@ -83,6 +114,8 @@ export function SavedWishlistSheet({
             backgroundColor: "#0D0E12",
             borderTopLeftRadius: 24,
             borderTopRightRadius: 24,
+            borderTopWidth: 1,
+            borderColor: COLORS.borderGlass,
             paddingTop: 14,
           }}
         >
@@ -133,19 +166,21 @@ export function SavedWishlistSheet({
                     paddingHorizontal: 12,
                     height: 36,
                     borderRadius: 18,
-                    backgroundColor: COLORS.bgElevated,
+                    backgroundColor: COLORS.accentBlueSoft,
+                    borderWidth: 1,
+                    borderColor: COLORS.accentBlue,
                   }}
                 >
                   {checkingDrops ? (
-                    <ActivityIndicator size="small" color={COLORS.textPrimary} />
+                    <ActivityIndicator size="small" color={COLORS.accentBlue} />
                   ) : (
-                    <IconRefresh size={15} color={COLORS.textPrimary} />
+                    <IconRefresh size={15} color={COLORS.accentBlue} />
                   )}
                   <Text
                     style={{
-                      color: COLORS.textPrimary,
+                      color: COLORS.accentBlue,
                       fontSize: 12,
-                      fontWeight: "600",
+                      fontWeight: "700",
                     }}
                   >
                     Check Drops
@@ -171,11 +206,175 @@ export function SavedWishlistSheet({
             </View>
           </View>
 
+          {/* Collections Filter Row */}
+          <View style={{ paddingTop: 12, paddingBottom: 4 }}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
+            >
+              <Pressable
+                onPress={() => setSelectedCollectionId("all")}
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
+                  borderRadius: 999,
+                  backgroundColor:
+                    selectedCollectionId === "all"
+                      ? COLORS.accentVioletSoft
+                      : COLORS.bgElevated,
+                  borderWidth: 1,
+                  borderColor:
+                    selectedCollectionId === "all"
+                      ? COLORS.accentViolet
+                      : COLORS.borderHairline,
+                }}
+              >
+                <Text
+                  style={{
+                    color:
+                      selectedCollectionId === "all"
+                        ? COLORS.textPure
+                        : COLORS.textSecondary,
+                    fontSize: 12,
+                    fontWeight: "700",
+                  }}
+                >
+                  All
+                </Text>
+              </Pressable>
+
+              {collections.map((col) => {
+                const active = selectedCollectionId === col.id;
+                const isCustom =
+                  col.id !== "wishlist" && col.id !== "thrift-finds";
+                return (
+                  <Pressable
+                    key={col.id}
+                    onPress={() => setSelectedCollectionId(col.id)}
+                    onLongPress={() => {
+                      if (!isCustom) return;
+                      Alert.alert(
+                        "Delete Collection",
+                        `Delete "${col.name}"? Saved items will move to Wishlist.`,
+                        [
+                          { text: "Cancel", style: "cancel" },
+                          {
+                            text: "Delete",
+                            style: "destructive",
+                            onPress: () => {
+                              deleteCollection(col.id);
+                              void deleteCollectionFromSupabase(col.id);
+                              if (selectedCollectionId === col.id) {
+                                setSelectedCollectionId("all");
+                              }
+                            },
+                          },
+                        ],
+                      );
+                    }}
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 6,
+                      borderRadius: 999,
+                      backgroundColor: active
+                        ? COLORS.accentVioletSoft
+                        : COLORS.bgElevated,
+                      borderWidth: 1,
+                      borderColor: active
+                        ? COLORS.accentViolet
+                        : COLORS.borderHairline,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: active ? COLORS.textPure : COLORS.textSecondary,
+                        fontSize: 12,
+                        fontWeight: "700",
+                      }}
+                    >
+                      {col.name}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+
+              <Pressable
+                onPress={() => setShowNewCollection((v) => !v)}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 4,
+                  paddingHorizontal: 11,
+                  paddingVertical: 6,
+                  borderRadius: 999,
+                  backgroundColor: COLORS.bgSubtle,
+                  borderWidth: 1,
+                  borderColor: COLORS.borderHairline,
+                }}
+              >
+                <IconPlus size={13} color={COLORS.textPrimary} />
+                <Text
+                  style={{
+                    color: COLORS.textPrimary,
+                    fontSize: 12,
+                    fontWeight: "700",
+                  }}
+                >
+                  List
+                </Text>
+              </Pressable>
+            </ScrollView>
+
+            {showNewCollection ? (
+              <View
+                style={{
+                  flexDirection: "row",
+                  gap: 8,
+                  paddingHorizontal: 20,
+                  marginTop: 10,
+                }}
+              >
+                <TextInput
+                  value={newCollectionName}
+                  onChangeText={setNewCollectionName}
+                  onSubmitEditing={() => void handleCreateCollection()}
+                  placeholder="New list name (e.g. Summer)..."
+                  placeholderTextColor={COLORS.textMuted}
+                  style={{
+                    flex: 1,
+                    backgroundColor: COLORS.bgElevated,
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: COLORS.borderHairline,
+                    paddingHorizontal: 12,
+                    paddingVertical: 8,
+                    color: COLORS.textPure,
+                    fontSize: 13,
+                  }}
+                />
+                <Pressable
+                  onPress={() => void handleCreateCollection()}
+                  style={{
+                    backgroundColor: COLORS.accentViolet,
+                    borderRadius: 12,
+                    paddingHorizontal: 14,
+                    justifyContent: "center",
+                  }}
+                >
+                  <Text style={{ color: COLORS.textPure, fontSize: 13, fontWeight: "700" }}>
+                    Add
+                  </Text>
+                </Pressable>
+              </View>
+            ) : null}
+          </View>
+
           {dropStatusText ? (
             <View
               style={{
                 marginHorizontal: 20,
-                marginTop: 12,
+                marginTop: 8,
                 paddingHorizontal: 12,
                 paddingVertical: 9,
                 borderRadius: 12,
@@ -198,7 +397,7 @@ export function SavedWishlistSheet({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 36 }}
           >
-            {savedProducts.length === 0 ? (
+            {filteredProducts.length === 0 ? (
               <View
                 style={{
                   alignItems: "center",
@@ -226,7 +425,9 @@ export function SavedWishlistSheet({
                     fontWeight: "700",
                   }}
                 >
-                  No saved finds yet
+                  {savedProducts.length === 0
+                    ? "No saved items yet"
+                    : "No items in this list"}
                 </Text>
                 <Text
                   style={{
@@ -236,27 +437,28 @@ export function SavedWishlistSheet({
                     lineHeight: 19,
                   }}
                 >
-                  Tap any item or paste a product link to check resale value and
-                  track price drops.
+                  Tap the bookmark icon on any product or paste a store link to
+                  save it and track price drops.
                 </Text>
               </View>
             ) : (
-              savedProducts.map((item) => {
+              filteredProducts.map((item) => {
                 const isDropHit =
                   typeof item.priceUsd === "number" &&
                   typeof item.targetPriceUsd === "number" &&
                   item.priceUsd <= item.targetPriceUsd;
 
                 return (
-                  <Pressable
+                  <TouchableOpacity
                     key={item.id}
+                    activeOpacity={0.85}
                     accessibilityRole="button"
                     accessibilityLabel={`Inspect ${item.name}`}
                     onPress={() => {
                       onClose();
                       onSelectProduct(item);
                     }}
-                    style={({ pressed }) => ({
+                    style={{
                       flexDirection: "row",
                       alignItems: "center",
                       gap: 12,
@@ -267,8 +469,7 @@ export function SavedWishlistSheet({
                       borderColor: isDropHit
                         ? COLORS.accentMint
                         : COLORS.borderGlass,
-                      opacity: pressed ? 0.85 : 1,
-                    })}
+                    }}
                   >
                     <View
                       style={{
@@ -364,8 +565,8 @@ export function SavedWishlistSheet({
                               }}
                             >
                               {isDropHit
-                                ? `Drop <= $${item.targetPriceUsd}`
-                                : `Alert <= $${item.targetPriceUsd}`}
+                                ? `Drop ≤ $${item.targetPriceUsd}`
+                                : `Alert @ $${item.targetPriceUsd}`}
                             </Text>
                           </View>
                         ) : null}
@@ -388,7 +589,7 @@ export function SavedWishlistSheet({
                     >
                       <IconTrash size={16} color={COLORS.textSecondary} />
                     </Pressable>
-                  </Pressable>
+                  </TouchableOpacity>
                 );
               })
             )}

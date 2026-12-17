@@ -6,11 +6,14 @@ import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import { showToast } from "@/shared/ui/toast-store";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { useProfileStore, useTryOnCacheStore } from "@/features/profile/model/phia-profile-store";
+import { recordShopRewardToSupabase } from "@/features/shopping";
+import * as WebBrowser from "expo-web-browser";
 import {
   IconArrowLeft,
   IconArrowRight,
   IconCheck,
   IconDownload,
+  IconExternalLink,
   IconHanger,
   IconPencil,
   IconShare,
@@ -33,7 +36,6 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { StatusBar } from "expo-status-bar";
 import { Image as ExpoImage } from "expo-image";
-import LottieView from "lottie-react-native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -59,7 +61,19 @@ const LOADING_PHRASES = [
 
 export default function OutfitScreen() {
   const router = useRouter();
-  const { garmentUri } = useLocalSearchParams<{ garmentUri?: string }>();
+  const {
+    garmentUri,
+    productTitle,
+    productBrand,
+    productPrice,
+    productUrl,
+  } = useLocalSearchParams<{
+    garmentUri?: string;
+    productTitle?: string;
+    productBrand?: string;
+    productPrice?: string;
+    productUrl?: string;
+  }>();
   const insets = useSafeAreaInsets();
 
   const handleDownload = async () => {
@@ -440,19 +454,74 @@ export default function OutfitScreen() {
                   />
               </View>
             </View>
-            <Pressable
-              onPress={() => setResultImageUrl(null)}
-              style={{
-                width: "100%",
-                backgroundColor: "#EFF3F4",
-                borderRadius: 50,
-                paddingVertical: 18,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ color: "#0F1419", fontWeight: "700", fontSize: 16 }}>Go Back</Text>
-            </Pressable>
+            {productUrl ? (
+              <View style={{ flexDirection: "row", gap: 10 }}>
+                <Pressable
+                  onPress={() => setResultImageUrl(null)}
+                  style={{
+                    flex: 1,
+                    backgroundColor: "#16181C",
+                    borderWidth: 1,
+                    borderColor: "#2F3336",
+                    borderRadius: 50,
+                    paddingVertical: 16,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Text style={{ color: "#EFF3F4", fontWeight: "700", fontSize: 15 }}>
+                    Go Back
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => {
+                    void recordShopRewardToSupabase({
+                      merchant: productBrand || "Store",
+                      points: 25,
+                    });
+                    void WebBrowser.openBrowserAsync(productUrl);
+                  }}
+                  style={{
+                    flex: 1.4,
+                    flexDirection: "row",
+                    gap: 6,
+                    backgroundColor: "#EFF3F4",
+                    borderRadius: 50,
+                    paddingVertical: 16,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <IconExternalLink size={17} color="#0F1419" />
+                  <Text
+                    numberOfLines={1}
+                    style={{ color: "#0F1419", fontWeight: "800", fontSize: 15 }}
+                  >
+                    {productPrice
+                      ? `Buy Deal · $${productPrice}`
+                      : productTitle
+                        ? "Buy Deal"
+                        : "Shop Item"}
+                  </Text>
+                </Pressable>
+              </View>
+            ) : (
+              <Pressable
+                onPress={() => setResultImageUrl(null)}
+                style={{
+                  width: "100%",
+                  backgroundColor: "#EFF3F4",
+                  borderRadius: 50,
+                  paddingVertical: 18,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text style={{ color: "#0F1419", fontWeight: "700", fontSize: 16 }}>
+                  Go Back
+                </Text>
+              </Pressable>
+            )}
           </View>
         ) : (
           /* Input Steps */
@@ -575,18 +644,7 @@ export default function OutfitScreen() {
                   justifyContent: "center",
                 }}
               >
-                <LottieView
-                  source={require("@/assets/icons/home.json")}
-                  autoPlay={false}
-                  loop={false}
-                  style={{ width: 28, height: 28 }}
-                  colorFilters={[
-                    {
-                      keypath: "**",
-                      color: "#FFFFFF",
-                    },
-                  ]}
-                />
+                <IconHome size={26} color="#FFFFFF" strokeWidth={2} />
               </Pressable>
               
               <Pressable

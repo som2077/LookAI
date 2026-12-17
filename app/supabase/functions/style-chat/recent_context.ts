@@ -12,7 +12,7 @@ import { getRecent24hContext, type Recent24hContext } from "./wardrobe.ts";
 
 // ~1200 tokens == ~4500 chars (English). We leave a 10% headroom so a
 // slightly-larger-than-expected wardrobe slice still fits.
-const HARD_CHAR_CAP = 4000;
+const HARD_CHAR_CAP = 5200;
 
 export interface ContextBlock {
   block: string;

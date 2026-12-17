@@ -6,6 +6,7 @@ import {
 } from "@/features/calendar/model/outfit-slots";
 import type { UserClothingItem } from "@/features/wardrobe/model/user-wardrobe-store";
 import { COLORS } from "@/shared/theme/tokens";
+import { GlassSurface } from "@/shared/ui/GlassSurface";
 import { formatTimeShort } from "@/shared/utils/date";
 import {
   IconCheck,
@@ -56,7 +57,13 @@ export function EditorialDayLookCard({
   const pieceCount = Math.max(linkedPieces.length, images.length, entry.itemCount);
 
   return (
-    <View style={styles.card}>
+    <GlassSurface
+      variant="card"
+      intensity={44}
+      borderRadius={20}
+      overlayColor="rgba(22, 24, 28, 0.54)"
+      style={styles.card}
+    >
       {/* Top Status + Actions Bar */}
       <View style={styles.topRow}>
         <View style={styles.badgesRow}>
@@ -231,17 +238,13 @@ export function EditorialDayLookCard({
           </Text>
         </TouchableOpacity>
       ) : null}
-    </View>
+    </GlassSurface>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    marginHorizontal: 20,
-    borderRadius: 22,
-    backgroundColor: "#0B0C10",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.09)",
+    marginHorizontal: 16,
     padding: 14,
     gap: 12,
   },

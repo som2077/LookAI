@@ -532,7 +532,9 @@ const styles = StyleSheet.create({
 
   aiBubbleWrap: { alignSelf: "flex-start", maxWidth: "90%", marginVertical: 4 },
   aiBubble: {
-    backgroundColor: "#17181C",
+    backgroundColor: "#16181C",
+    borderWidth: 1,
+    borderColor: "#2F3336",
     borderRadius: 20,
     borderBottomLeftRadius: 4,
     paddingHorizontal: 14,

@@ -98,6 +98,18 @@ function parsePrice(val: unknown): number | null {
   return null;
 }
 
+export function looksLikeProductUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed || /\s/.test(trimmed)) return false;
+  if (/^https?:\/\//i.test(trimmed)) return true;
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+\/.+/i.test(trimmed);
+}
+
+export function normalizeProductUrl(value: string): string {
+  const trimmed = value.trim();
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
 /**
  * Extracts a normalized product preview from a pasted retail or Phia product URL.
  */

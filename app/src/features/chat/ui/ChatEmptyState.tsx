@@ -14,6 +14,7 @@
  */
 import {
   IconCalendarEvent,
+  IconCamera,
   IconHanger,
   IconSparkles,
   IconSun,
@@ -32,28 +33,34 @@ export interface QuickPrompt {
 
 const PROMPTS: QuickPrompt[] = [
   {
+    id: "tryon",
+    label: "Virtual Try-On",
+    message: "Mere wardrobe se ek top par virtual try-on karke dikhao.",
+    Icon: IconSparkles,
+  },
+  {
+    id: "style",
+    label: "Style my wardrobe",
+    message: "Mere wardrobe se ek stylish outfit banakar do.",
+    Icon: IconHanger,
+  },
+  {
+    id: "addcloth",
+    label: "Add cloth info",
+    message: "Ek naya cloth add karna hai — main info deta hoon, styling aur wardrobe me save kar do.",
+    Icon: IconCamera,
+  },
+  {
     id: "weather",
     label: "Weather outfit",
     message: "Aaj ka weather kaisa hai aur kya pehnu?",
     Icon: IconSun,
   },
   {
-    id: "occasion",
-    label: "Pick my look",
-    message: "Mujhe ek achha outfit suggest karo for today.",
-    Icon: IconSparkles,
-  },
-  {
     id: "event",
     label: "Plan an event",
     message: "Ek upcoming event ke liye outfit plan karo.",
     Icon: IconCalendarEvent,
-  },
-  {
-    id: "wardrobe",
-    label: "Style my wardrobe",
-    message: "Mere wardrobe se ek outfit banakar do.",
-    Icon: IconHanger,
   },
 ];
 

@@ -1334,7 +1334,7 @@ export default function ProfileScreen() {
   );
 
   return (
-    <SwipeTabWrapper tabIndex={2}>
+    <SwipeTabWrapper tabIndex={4}>
       <AppGradientBackground>
         <StatusBar style="light" />
         <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>

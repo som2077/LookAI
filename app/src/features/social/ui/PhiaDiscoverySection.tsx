@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import trendingData from "../data/trending.json";
+import trendingData from "@/fixtures/catalog/trending.json";
 import { useProfileStore } from "@/features/profile/model/phia-profile-store";
 import { ShouldIBuySheet, type ShoppingProduct } from "@/features/shopping";
 import { COLORS } from "@/shared/theme/tokens";

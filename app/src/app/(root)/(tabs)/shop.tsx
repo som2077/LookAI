@@ -37,8 +37,8 @@ import {
 } from "@/features/shopping";
 import { useScrollToHideTabBar } from "@/shared/ui/useScrollToHideTabBar";
 import { COLORS } from "@/shared/theme/tokens";
-import brandsData from "@/features/social/data/brands.json";
-import recommendedData from "@/features/social/data/recommended.json";
+import brandsData from "@/fixtures/catalog/brands.json";
+import recommendedData from "@/fixtures/catalog/recommended.json";
 
 type TrendingBrand = {
   id: string;

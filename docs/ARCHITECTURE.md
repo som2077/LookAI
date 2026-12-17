@@ -1,6 +1,6 @@
 # Look AI — Architecture Documentation
 
-> **Status:** Living reference · **Last updated:** 2026-12-14
+> **Status:** Living reference · **Last updated:** 2026-12-17
 
 This document provides a technical architecture overview of the Look AI mobile application (`app/`), detailing every SDK, service, storage layer, AI pipeline, and security control currently in use.
 
@@ -105,6 +105,8 @@ src/
 │   ├── social/                   # Community posts, notifications, TrendFeed, PhiaDiscoverySection, FittingRoomCard
 │   ├── wardrobe/                 # Wardrobe store, wear logs, ring summary, batch banner
 │   └── weather/                  # Open-Meteo + expo-location weather store
+├── fixtures/                     # Cross-feature fallback data and bundled product catalog
+├── widgets/                      # Home and navigation UI composed from multiple features
 └── shared/                       # Cross-feature infrastructure
     ├── api/                      # http.ts request() wrapper + ApiError normalization
     ├── auth/                     # AuthContext (Supabase Auth provider, useAuth, useUser)
@@ -117,13 +119,13 @@ src/
     ├── storage/                  # User-namespaced AsyncStorage & SecureStore wrappers
     ├── supabase/                 # Supabase client, database types, 30s cached query + dedup layer
     ├── telemetry/                # Mixpanel pure-JS analytics + trackAiUsage()
-    ├── ui/                       # Design system components, CustomTabBar, AddActionMenu, ErrorStateView, Toast
+    ├── ui/                       # Reusable UI primitives, ErrorStateView, Toast
     └── utils/                    # Date, platform, timing helpers
 ```
 
 ### Key Design Principles
 
-1. **Feature Isolation**: `features/` domains encapsulate their own API calls, stores, and UI components, communicating across features only via `shared/` or Zustand stores.
+1. **Dependency Direction**: `shared/` contains reusable infrastructure and cannot import from `features/`, `widgets/`, `fixtures/`, or `app/`. The ESLint rule in `app/eslint.config.js` enforces this for alias imports. `widgets/` composes feature APIs for home and navigation UI; `fixtures/` holds fallback data and the bundled product catalog used by shopping and social UI.
 2. **Bundler Optimization (`metro.config.js`)**: `@tabler/icons-react-native` is aliased directly to its pre-built CommonJS bundle, `inlineRequires: true` enables lazy module loading, and heavy viewers like `react-native-image-zoom-viewer` are loaded with `React.lazy`.
 3. **Deferred Startup Work**: RevenueCat initialization, FCM token sync, onboarding store hydration, and connectivity probes are deferred via `InteractionManager.runAfterInteractions()` so they never delay initial paint.
 

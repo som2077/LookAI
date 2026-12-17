@@ -8,7 +8,7 @@ import {
   invalidateSupabaseCache,
 } from "@/shared/supabase/use-supabase-query";
 import { useSupabase } from "@/shared/supabase/use-supabase";
-import { FAKE_NOTIFICATIONS } from "@/shared/data/fake-data";
+import { FAKE_NOTIFICATIONS } from "@/fixtures/fake-data";
 
 export interface NotificationItem {
   id: string;

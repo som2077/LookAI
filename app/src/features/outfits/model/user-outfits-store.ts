@@ -5,7 +5,7 @@ import {
   registerStoreRehydration,
   registerStoreReset,
 } from "@/shared/storage/namespacedStorage";
-import { FAKE_USER_OUTFITS } from "@/shared/data/fake-data";
+import { FAKE_USER_OUTFITS } from "@/fixtures/fake-data";
 
 export type Outfit = {
   id: string;

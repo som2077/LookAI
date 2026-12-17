@@ -2,7 +2,7 @@ import { create } from "zustand";
 import {
   FAKE_SAVED_COLLECTIONS,
   FAKE_SAVED_OUTFITS,
-} from "@/shared/data/fake-data";
+} from "@/fixtures/fake-data";
 
 export type SavedItemType = "outfit" | "clothes" | "inspo" | "label";
 

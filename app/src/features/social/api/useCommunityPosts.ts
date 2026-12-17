@@ -10,7 +10,7 @@ import {
 import { useAuth } from "@/shared/auth";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { create } from "zustand";
-import { FAKE_COMMUNITY_POSTS } from "@/shared/data/fake-data";
+import { FAKE_COMMUNITY_POSTS } from "@/fixtures/fake-data";
 
 export interface CommunityPost {
   id: string;

@@ -1,4 +1,4 @@
-import { buildFakeCalendarEntries } from "@/shared/data/fake-data";
+import { buildFakeCalendarEntries } from "@/fixtures/fake-data";
 import { toLocalDateString } from "@/shared/utils/date";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { create } from "zustand";

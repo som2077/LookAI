@@ -118,13 +118,14 @@ app/
 │   │   ├── social/
 │   │   ├── wardrobe/
 │   │   └── weather/
+│   ├── fixtures/                     # Cross-feature fallback data and bundled product catalog
+│   ├── widgets/                      # Home and navigation UI composed from multiple features
 │   ├── shared/                       # Shared infrastructure
 │   │   ├── api/                      # http.ts request wrapper & ApiError
 │   │   ├── auth/                     # AuthContext, useAuth(), useUser(), oauth.ts
 │   │   ├── cloudinary/               # Signed upload client & responsive CDN URL transforms
 │   │   ├── config/                   # env.ts validator, suppress-logs
 │   │   ├── constants/                # Inter font aliases, shared Lottie/asset URLs & occasion icons
-│   │   ├── data/                     # Fallback/seed fixtures
 │   │   ├── hooks/                    # useDebounce, useThrottle
 │   │   ├── notifications/            # Firebase FCM service + chime notification hook
 │   │   ├── realtime/                 # Singleton Supabase Realtime manager
@@ -133,7 +134,7 @@ app/
 │   │   ├── telemetry/                # Mixpanel analytics & trackAiUsage()
 │   │   ├── testing/                  # Mock wardrobe items for tests/previews
 │   │   ├── theme/                    # Color & design tokens
-│   │   ├── ui/                       # Backgrounds, CustomTabBar, AddActionMenu, ErrorStateView, Toast, Skeleton
+│   │   ├── ui/                       # Reusable backgrounds, primitives, ErrorStateView, Toast, Skeleton
 │   │   └── utils/                    # Date, platform, timing helpers
 │   └── __tests__/                    # App-wide router render tests
 ├── assets/                           # App icons, Android mipmaps, Lottie icons, WebM animations, sounds, body-type images

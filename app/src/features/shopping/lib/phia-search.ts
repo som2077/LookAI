@@ -1,5 +1,5 @@
-import exploreFeedData from "@/features/social/data/explore_feed.json";
-import trendingData from "@/features/social/data/trending.json";
+import exploreFeedData from "@/fixtures/catalog/explore_feed.json";
+import trendingData from "@/fixtures/catalog/trending.json";
 import type { IdentificationResponse, ShoppingProduct } from "../model/thrift-schema";
 
 const SECONDHAND_SOURCES = [

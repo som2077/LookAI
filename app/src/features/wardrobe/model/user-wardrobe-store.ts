@@ -15,7 +15,7 @@ import { subscribeToTable } from "@/shared/realtime/manager";
 import {
   FAKE_OUTFIT_LOGS,
   FAKE_WARDROBE_ITEMS,
-} from "@/shared/data/fake-data";
+} from "@/fixtures/fake-data";
 
 let globalUserId: string | null = null;
 

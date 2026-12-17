@@ -15,6 +15,8 @@ LookAI/
 │   │   ├── app/              # Expo Router v6 file-based screens & SSR API routes
 │   │   ├── components/       # Generative chat UI primitives (ai-elements/, chat/)
 │   │   ├── features/         # Isolated feature domains (wardrobe, shopping, ai-styling, chat, scanning, etc.)
+│   │   ├── fixtures/         # Cross-feature fallback data
+│   │   ├── widgets/          # App-level home and navigation composition
 │   │   └── shared/           # Cross-cutting auth, Supabase client, Cloudinary, telemetry, UI kit
 │   ├── supabase/
 │   │   ├── config.toml       # Edge Function configuration (verify_jwt = true)

@@ -1,4 +1,4 @@
-import { CustomTabBar } from "@/shared/ui/navigation/CustomTabBar";
+import { CustomTabBar } from "@/widgets/navigation/ui/CustomTabBar";
 import { MaterialTopTabs } from "@/shared/ui/navigation/MaterialTopTabs";
 import { AppErrorBoundary } from "@/shared/ui/ErrorStateView";
 

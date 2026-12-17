@@ -23,7 +23,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useUIStore } from "../ui-store";
+import { useUIStore } from "@/shared/ui/ui-store";
 import { AddActionMenu } from "./AddActionMenu";
 
 const AnimatedTabButton = React.memo(function AnimatedTabButton({

@@ -9,11 +9,11 @@ import {
 } from "@/features/wardrobe/ui/RecentlyUploadedCard";
 import { WardrobePerformanceChart } from "@/features/wardrobe/ui/WardrobePerformanceChart";
 import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
-import { AddClothesCTA } from "@/shared/ui/AddClothesCTA";
+import { AddClothesCTA } from "@/widgets/home/ui/AddClothesCTA";
 import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
-import { CalendarPlanBanner } from "@/shared/ui/CalendarPlanBanner";
-import { HomeHeader } from "@/shared/ui/HomeHeader";
-import { WeeklyCalendarStrip } from "@/shared/ui/WeeklyCalendarStrip";
+import { CalendarPlanBanner } from "@/widgets/home/ui/CalendarPlanBanner";
+import { HomeHeader } from "@/widgets/home/ui/HomeHeader";
+import { WeeklyCalendarStrip } from "@/widgets/home/ui/WeeklyCalendarStrip";
 import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
 import { useScrollToHideTabBar } from "@/shared/ui/useScrollToHideTabBar";
 import { IconAlertTriangle } from "@tabler/icons-react-native";

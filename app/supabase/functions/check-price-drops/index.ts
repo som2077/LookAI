@@ -112,6 +112,7 @@ serve(async (req) => {
       priceUsd: number;
       targetPriceUsd: number;
     }> = [];
+    const checkedPrices: Array<{ productId: string; priceUsd: number }> = [];
 
     for (const row of tracked ?? []) {
       const target = Number(row.target_price_usd);
@@ -145,6 +146,13 @@ serve(async (req) => {
             updated_at: new Date().toISOString(),
           })
           .eq("id", row.id);
+      }
+
+      if (latestPrice !== null) {
+        checkedPrices.push({
+          productId: String(row.external_product_id),
+          priceUsd: latestPrice,
+        });
       }
 
       const alreadyAlertedToday =
@@ -197,6 +205,7 @@ serve(async (req) => {
     return jsonResponse({
       mode: isServiceRole ? "scheduled-sweep" : "user",
       checked: (tracked ?? []).length,
+      checkedPrices,
       drops,
     });
   } catch (err) {

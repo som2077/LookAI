@@ -44,7 +44,7 @@
 - **Virtual Try-On**:
   - Try garments on full-length photos via **fal.ai** (`fal-ai/fashn/tryon/v1.6`) through `virtual-try-on` and Supabase Storage (`try-on-uploads`).
 - **Smart Shopping, Thrift Scout & Rewards**:
-  - Dedicated **Shop** tab and in-app WebView shopping browser (`shopping/browser.tsx`) with live product scraping.
+  - Camera-based thrift identification and purchase advice.
   - **Should I Buy?** (`should-i-buy`) price comparison, resale value estimation, and store coupon matching.
   - **Thrift Identification** (`identify-thrift-item`) to authenticate vintage/thrift garments from photos.
   - **Price-Drop Tracking** (`check-price-drops`), collections (`shopping_collections`, `saved_products`), **Receipt Import** (`parse-order-receipt`, `gmail-receipt-sync`), shared fitting room carts (`shared_cart_feedback`), and **Shopping Rewards** (`shopping_rewards`, `reward_redemptions`).
@@ -194,11 +194,14 @@ Server-side secrets (set via `supabase secrets set`, never bundled into the clie
 
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `OPENAI_API_KEY`
+- `SERPAPI_API_KEY` (live shopping results and visual matches) or `SERPER_API_KEY` (text shopping results only)
 - `REMOVEBG_API_KEY` (or `REMOVEBG_API_KEYS` comma-separated for rotation)
 - `FAL_KEY`
 - `CLOUDINARY_URL` / `CLOUDINARY_API_SECRET`
 - `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN`
 - `GOOGLE_GEMINI_API_KEY` (optional fallback for Phia vision helpers)
+
+Camera thrift identification uses `identify-thrift-item` and needs `OPENAI_API_KEY` or the `GOOGLE_GEMINI_API_KEY` fallback. Purchase advice can use `shopping-search` for live comparisons when a shopping search provider key is configured. The Shop tab and standalone shopping browser are currently removed from navigation.
 
 ---
 

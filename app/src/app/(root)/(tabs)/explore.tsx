@@ -1,43 +1,43 @@
 import { useCommunityPosts } from "@/features/social/api/useCommunityPosts";
 import { useNotifications } from "@/features/social/api/useNotifications";
+import { CreatePostSheet } from "@/features/social/ui/CreatePostSheet";
+import { ExploreTrendsView } from "@/features/social/ui/ExploreTrendsView";
+import { ReplySheet } from "@/features/social/ui/ReplySheet";
 import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
 import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
-import { GlassBottomSheet } from "@/shared/ui/GlassBottomSheet";
+import { AppleButton } from "@/shared/ui/AppleButton";
 import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
 import { useScrollToHideTabBar } from "@/shared/ui/useScrollToHideTabBar";
 import { FlashList } from "@shopify/flash-list";
 import {
-  IconArrowNarrowUp,
   IconBell,
   IconDots,
+  IconMessageCircle,
   IconMoodPlus,
   IconPlus,
-  IconPlusFilled,
+  IconSparkles,
   IconTrash,
+  IconTrendingUp,
   IconX,
 } from "@tabler/icons-react-native";
 import { ResizeMode, Video } from "expo-av";
+import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
-import * as ImagePicker from "expo-image-picker";
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
-  Keyboard,
   Modal,
+  Platform,
   RefreshControl,
   Image as RNImage,
   Text as RNText,
-  TextInput as RNTextInput,
-  ScrollView,
   StyleSheet,
   TouchableOpacity,
-  useWindowDimensions,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 // Defer the image-zoom-viewer library until the user actually opens the
 // full-screen viewer. The library is a few hundred KB and only matters
 // for the rare "tap post to zoom" path — keep it out of the initial bundle.
@@ -68,24 +68,6 @@ const Text = (props: any) => {
   return <RNText {...rest} style={[cleanStyle, { fontFamily }]} />;
 };
 
-const TextInput = (props: any) => {
-  const { style, ...rest } = props;
-  const flatStyle = StyleSheet.flatten(style || {});
-  let fontFamily = flatStyle.fontFamily || "BricolageGrotesque_400Regular";
-
-  if (flatStyle.fontWeight === "500")
-    fontFamily = "BricolageGrotesque_500Medium";
-  else if (flatStyle.fontWeight === "600")
-    fontFamily = "BricolageGrotesque_600SemiBold";
-  else if (flatStyle.fontWeight === "700" || flatStyle.fontWeight === "bold")
-    fontFamily = "BricolageGrotesque_700Bold";
-  else if (flatStyle.fontWeight === "800")
-    fontFamily = "BricolageGrotesque_800ExtraBold";
-
-  const { fontWeight, ...cleanStyle } = flatStyle;
-  return <RNTextInput {...rest} style={[cleanStyle, { fontFamily }]} />;
-};
-
 import { useOnboardingState } from "@/features/onboarding/model/onboarding-store";
 import { useUser } from "@/shared/auth";
 import { LinearGradient } from "expo-linear-gradient";
@@ -105,209 +87,17 @@ function formatPostDateTime(dateString: string): string {
 
 const POPULAR_REACTIONS = ["🔥", "👍", "😂", "❤️"];
 
-// ─── Replies Bottom Sheet ─────────────────────────────────────────────────────
+type ExploreFeedTab = "for_you" | "style_talk" | "trends";
 
-function RepliesBottomSheet({
-  visible,
-  onClose,
-  comments,
-  post,
-  isMyPost,
-  isLoading,
-  addComment,
-  onAddReply,
-}: {
-  visible: boolean;
-  onClose: () => void;
-  comments: any[];
-  post: any;
-  isMyPost: boolean;
-  isLoading?: boolean;
-  addComment: (postId: string, content: string) => Promise<boolean>;
-  onAddReply?: (content: string) => void;
-}) {
-  const { height: SCREEN_HEIGHT } = useWindowDimensions();
-  const [replyText, setReplyText] = useState("");
-  const [isSubmittingReply, setIsSubmittingReply] = useState(false);
-
-  const replyFooter = !isMyPost ? (
-    <View
-      style={{
-        paddingHorizontal: 14,
-        flexDirection: "row",
-        alignItems: "center",
-      }}
-    >
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          flex: 1,
-          backgroundColor: "rgba(255, 255, 255, 0.07)",
-          borderRadius: 22,
-          borderWidth: 1,
-          borderColor: "rgba(255, 255, 255, 0.14)",
-          paddingHorizontal: 6,
-          paddingVertical: 4,
-          minHeight: 44,
-        }}
-      >
-        <TextInput
-          placeholder="Type your reply..."
-          placeholderTextColor="#71767B"
-          value={replyText}
-          onChangeText={setReplyText}
-          style={{
-            flex: 1,
-            fontSize: 14,
-            color: "#E7E9EA",
-            paddingHorizontal: 10,
-            paddingVertical: 4,
-          }}
-        />
-        <TouchableOpacity
-          disabled={isSubmittingReply || !replyText.trim()}
-          onPress={async () => {
-            setIsSubmittingReply(true);
-            const success = await addComment(post.id, replyText.trim());
-            setIsSubmittingReply(false);
-            if (success) {
-              onAddReply?.(replyText.trim());
-              setReplyText("");
-            }
-          }}
-          style={{
-            backgroundColor: replyText.trim()
-              ? "#EFF3F4"
-              : "rgba(255, 255, 255, 0.12)",
-            width: 32,
-            height: 32,
-            borderRadius: 16,
-            justifyContent: "center",
-            alignItems: "center",
-            marginLeft: 4,
-          }}
-        >
-          {isSubmittingReply ? (
-            <ActivityIndicator
-              size="small"
-              color={replyText.trim() ? "#0F1419" : "#71767B"}
-            />
-          ) : (
-            <IconArrowNarrowUp
-              strokeWidth={2.5}
-              size={16}
-              color={replyText.trim() ? "#0F1419" : "#71767B"}
-            />
-          )}
-        </TouchableOpacity>
-      </View>
-    </View>
-  ) : undefined;
-
-  return (
-    <GlassBottomSheet
-      visible={visible}
-      onClose={onClose}
-      title="Replies"
-      subtitle={
-        comments.length > 0
-          ? `${comments.length} ${comments.length === 1 ? "reply" : "replies"}`
-          : undefined
-      }
-      keyboardAvoiding
-      footer={replyFooter}
-    >
-      <ScrollView
-        style={{ paddingHorizontal: 20, maxHeight: SCREEN_HEIGHT * 0.55 }}
-        contentContainerStyle={{ paddingTop: 12, paddingBottom: 12 }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        {isLoading ? (
-          <View
-            style={{
-              alignItems: "center",
-              marginTop: 24,
-              marginBottom: 24,
-              gap: 8,
-            }}
-          >
-            <ActivityIndicator color="#7C6AFF" size="small" />
-            <Text
-              style={{
-                textAlign: "center",
-                color: "#71767B",
-                fontSize: 13,
-              }}
-            >
-              Loading replies...
-            </Text>
-          </View>
-        ) : comments.length === 0 ? (
-          <Text
-            style={{
-              textAlign: "center",
-              color: "#71767B",
-              marginTop: 20,
-              marginBottom: 20,
-            }}
-          >
-            No replies yet. Be the first!
-          </Text>
-        ) : (
-          comments.map((comment: any) => (
-            <View
-              key={comment.id}
-              style={{ flexDirection: "row", marginBottom: 10, gap: 8 }}
-            >
-              <Image
-                source={{
-                  uri:
-                    comment.user_profiles?.avatar_url ||
-                    "https://i.pravatar.cc/80?img=1",
-                }}
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 16,
-                  backgroundColor: "rgba(255, 255, 255, 0.08)",
-                }}
-                contentFit="cover"
-              />
-              <View
-                style={{
-                  flex: 1,
-                  backgroundColor: "rgba(255, 255, 255, 0.06)",
-                  borderWidth: 1,
-                  borderColor: "rgba(255, 255, 255, 0.10)",
-                  padding: 10,
-                  borderRadius: 14,
-                }}
-              >
-                <RNText
-                  style={{
-                    fontWeight: "600",
-                    fontSize: 13,
-                    color: "#E7E9EA",
-                    marginBottom: 2,
-                  }}
-                >
-                  {comment.user_profiles?.nickname ||
-                    comment.user_profiles?.username ||
-                    "Style Explorer"}
-                </RNText>
-                <Text style={{ fontSize: 14, color: "#9AA5B1" }}>
-                  {comment.content}
-                </Text>
-              </View>
-            </View>
-          ))
-        )}
-      </ScrollView>
-    </GlassBottomSheet>
-  );
-}
+const EXPLORE_FEED_TABS: {
+  key: ExploreFeedTab;
+  label: string;
+  Icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+}[] = [
+  { key: "for_you", label: "For you", Icon: IconSparkles },
+  { key: "style_talk", label: "Style Talk", Icon: IconMessageCircle },
+  { key: "trends", label: "Trends", Icon: IconTrendingUp },
+];
 
 // ─── Timeline Post Card ───────────────────────────────────────────────────────
 
@@ -321,7 +111,11 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
   post: any;
   toggleReaction: (postId: string, reactionType: string) => void;
   deletePost: (postId: string) => void;
-  addComment: (postId: string, content: string) => Promise<boolean>;
+  addComment: (
+    postId: string,
+    content: string,
+    imageUri?: string | null,
+  ) => Promise<boolean>;
   fetchComments: (postId: string) => Promise<any[]>;
 }) {
   const { user } = useUser();
@@ -330,13 +124,11 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
   const [showFullImage, setShowFullImage] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const [aspectRatio, setAspectRatio] = useState<number>(4 / 3);
-  const [showRepliesBottomSheet, setShowRepliesBottomSheet] = useState(false);
+  const [showReplySheet, setShowReplySheet] = useState(false);
   // Replies are fetched per-post on demand (not part of the feed select).
   const [comments, setComments] = useState<any[]>([]);
   const [commentsLoaded, setCommentsLoaded] = useState(false);
   const [isLoadingComments, setIsLoadingComments] = useState(false);
-
-  const isMyPost = post.user_id === user?.id;
 
   useEffect(() => {
     if (typeof post.image_url === "string" && post.image_url) {
@@ -387,7 +179,7 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
     .slice(0, 4) as string[];
 
   const openReplies = React.useCallback(async () => {
-    setShowRepliesBottomSheet(true);
+    setShowReplySheet(true);
     if (commentsLoaded) return;
     setIsLoadingComments(true);
     const rows = await fetchComments(post.id);
@@ -397,13 +189,14 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
   }, [post.id, fetchComments, commentsLoaded]);
 
   const handleReplySent = React.useCallback(
-    (content: string) => {
+    (content: string, imageUri?: string | null) => {
       const newComment = {
         id:
           "opt_" +
           Date.now().toString() +
           Math.random().toString(36).slice(2, 7),
         content,
+        image_url: imageUri || null,
         created_at: new Date().toISOString(),
         user_profiles: {
           nickname: nickname || user?.firstName || "You",
@@ -423,15 +216,19 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
   const isCurrentUser =
     post.user_id === user?.id || post.user_profiles?.user_id === user?.id;
 
-  const displayUsername = isCurrentUser
+  const displayHandle = isCurrentUser
     ? username
       ? `@${username}`
       : user?.username
         ? `@${user.username}`
-        : "User"
+        : "@you"
     : post.user_profiles?.username
       ? `@${post.user_profiles.username}`
-      : "User";
+      : "@user";
+
+  const displayName = isCurrentUser
+    ? nickname || user?.firstName || displayHandle
+    : post.user_profiles?.nickname || displayHandle;
 
   const avatarUrl =
     isCurrentUser && user?.imageUrl
@@ -444,62 +241,65 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
       style={{
         flexDirection: "row",
         alignItems: "flex-start",
-        marginBottom: 20,
-        paddingBottom: 20,
-        borderBottomWidth: 0.5,
+        paddingHorizontal: 16,
+        paddingVertical: 14,
+        borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: "#2F3336",
       }}
     >
-      {/* Left Column: Squircle Avatar */}
+      {/* Left Column: Circular Avatar (Twitter/X style) */}
       <Image
         source={{ uri: avatarUrl }}
         style={{
-          width: 44,
-          height: 44,
-          borderRadius: 14,
+          width: 40,
+          height: 40,
+          borderRadius: 20,
           backgroundColor: "#202327",
-          borderWidth: 1,
-          borderColor: "rgba(255, 255, 255, 0.10)",
         }}
         contentFit="cover"
       />
 
       {/* Right Column: Post Body */}
       <View style={{ flex: 1, marginLeft: 12 }}>
-        {/* Author Name + Inline Time */}
+        {/* Author Name + @handle · Time (Twitter/X style) */}
         <View
           style={{
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            marginBottom: 1,
-            marginTop: -4,
+            marginBottom: 4,
           }}
         >
           <View
             style={{
               flexDirection: "row",
               alignItems: "center",
-              gap: 10,
+              flex: 1,
+              marginRight: 8,
+              gap: 5,
             }}
           >
             <RNText
+              numberOfLines={1}
               style={{
                 fontSize: 15,
-                fontWeight: "700",
+                fontFamily: "Inter_700Bold",
                 color: "#E7E9EA",
+                flexShrink: 1,
               }}
             >
-              {displayUsername}
+              {displayName}
             </RNText>
             <Text
+              numberOfLines={1}
               style={{
-                fontSize: 13,
+                fontSize: 14,
                 color: "#71767B",
-                fontWeight: "400",
+                fontFamily: "Inter_400Regular",
+                flexShrink: 2,
               }}
             >
-              {formattedTime}
+              {displayHandle} · {formattedTime}
             </Text>
           </View>
           {isCurrentUser && (
@@ -795,13 +595,16 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
           </Text>
         </TouchableOpacity>
 
-        {/* Expanded Replies Section */}
-        <RepliesBottomSheet
-          visible={showRepliesBottomSheet}
-          onClose={() => setShowRepliesBottomSheet(false)}
-          comments={comments}
+        {/* Expanded Full-Screen Reply Sheet */}
+        <ReplySheet
+          visible={showReplySheet}
+          onClose={() => setShowReplySheet(false)}
           post={post}
-          isMyPost={isMyPost}
+          authorHandle={displayHandle}
+          authorAvatar={avatarUrl}
+          formattedTime={formattedTime}
+          aspectRatio={aspectRatio}
+          comments={comments}
           isLoading={isLoadingComments}
           addComment={addComment}
           onAddReply={handleReplySent}
@@ -815,7 +618,10 @@ const TimelinePostCard = React.memo(function TimelinePostCard({
 
 function FeedTab() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { onScroll: hideTabBarOnScroll } = useScrollToHideTabBar();
+  const [activeTab, setActiveTab] = useState<ExploreFeedTab>("for_you");
+  const [headerHeight, setHeaderHeight] = useState(insets.top + 104);
   const {
     posts,
     loading,
@@ -835,83 +641,36 @@ function FeedTab() {
 
   const onRefresh = React.useCallback(async () => {
     setRefreshing(true);
-    await refetch();
+    await Promise.all([
+      refetch(),
+      new Promise((resolve) => setTimeout(resolve, 600)),
+    ]);
     setRefreshing(false);
   }, [refetch]);
 
-  const [inputText, setInputText] = useState("");
-  const [imageUri, setImageUri] = useState<string | null>(null);
-  const inputRef = useRef<RNTextInput>(null);
+  const [attachedImageUri, setAttachedImageUri] = useState<string | null>(null);
   const scrollViewRef = useRef<any>(null);
   const [isComposing, setIsComposing] = useState(false);
-  const [isPickingImage, setIsPickingImage] = useState(false);
 
   const params = useGlobalSearchParams();
 
   useEffect(() => {
     if (params.attachedImage) {
-      setImageUri(params.attachedImage as string);
+      setAttachedImageUri(params.attachedImage as string);
       setIsComposing(true);
-      setTimeout(() => inputRef.current?.focus(), 200);
       router.setParams({ attachedImage: "" });
     }
-  }, [params.attachedImage]);
+  }, [params.attachedImage, router]);
 
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-  useEffect(() => {
-    const showSub = Keyboard.addListener("keyboardDidShow", (e) =>
-      setKeyboardHeight(e.endCoordinates.height),
-    );
-    const hideSub = Keyboard.addListener("keyboardDidHide", () =>
-      setKeyboardHeight(0),
-    );
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (
-      keyboardHeight === 0 &&
-      !inputText.trim() &&
-      !imageUri &&
-      !isPickingImage
-    ) {
-      setIsComposing(false);
-    }
-  }, [keyboardHeight, inputText, imageUri, isPickingImage]);
-
-  const pickImage = async () => {
-    setIsPickingImage(true);
-    try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: true,
-        quality: 1,
-      });
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        setImageUri(result.assets[0].uri);
-      }
-    } catch (e) {
-      console.log("Image picker error:", e);
-    } finally {
-      setIsPickingImage(false);
-    }
-  };
-
-  const handleSend = async () => {
-    if (!inputText.trim() && !imageUri) return;
-    const success = await createPost(imageUri || "", inputText.trim());
+  const handleCreatePost = async (uri: string, caption: string) => {
+    const success = await createPost(uri, caption);
     if (success) {
-      setInputText("");
-      setImageUri(null);
-      setIsComposing(false);
-      Keyboard.dismiss();
+      setAttachedImageUri(null);
       setTimeout(() => {
         scrollViewRef.current?.scrollToEnd({ animated: true });
       }, 100);
     }
+    return success;
   };
 
   const sortedPosts = React.useMemo(() => {
@@ -922,289 +681,314 @@ function FeedTab() {
     });
   }, [posts]);
 
+  const displayedPosts = React.useMemo(() => {
+    if (activeTab === "style_talk") {
+      return sortedPosts.filter((post) => !post.image_url);
+    }
+    return sortedPosts;
+  }, [sortedPosts, activeTab]);
+
   return (
     <View
       style={{
         flex: 1,
         backgroundColor: "transparent",
-        paddingBottom: keyboardHeight > 0 ? keyboardHeight : 0,
       }}
     >
-      {/* Header */}
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 12,
-          paddingHorizontal: 20,
-          paddingTop: 4,
-          marginTop: 7,
-        }}
-      >
-        <Text
-          allowFontScaling={false}
-          style={{
-            fontSize: 24,
-            fontWeight: "800",
-            fontFamily: "BricolageGrotesque_800ExtraBold",
-            color: "#FFFFFF",
-            letterSpacing: -0.5,
-          }}
-        >
-          Explore
-        </Text>
-        <View style={{ flexDirection: "row", gap: 8 }}>
-          <TouchableOpacity
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 100,
-              borderWidth: 1,
-              borderColor: "rgba(255, 255, 255, 0.14)",
-              backgroundColor: "rgba(22, 24, 28, 0.80)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            onPress={() => {
-              setIsComposing(true);
-              setTimeout(() => inputRef.current?.focus(), 100);
-            }}
-          >
-            <IconPlus size={20} color="#E7E9EA" strokeWidth={1.8} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 100,
-              borderWidth: 1,
-              borderColor: "rgba(255, 255, 255, 0.14)",
-              backgroundColor: "rgba(22, 24, 28, 0.80)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            onPress={() => router.push("/(root)/notifications")}
-          >
-            <IconBell size={20} color="#E7E9EA" strokeWidth={1.8} />
-            {unreadCount > 0 && (
-              <View
-                style={{
-                  position: "absolute",
-                  top: 8,
-                  right: 10,
-                  width: 8,
-                  height: 8,
-                  borderRadius: 4,
-                  backgroundColor: "#F4212E",
-                  borderWidth: 1,
-                  borderColor: "#16181C",
-                }}
-              />
-            )}
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Main Content Area */}
-      <View style={{ flex: 1, paddingHorizontal: 20, marginTop: 10 }}>
-        {loading ? (
-          <View
-            style={{
-              flex: 1,
-              alignItems: "center",
-              justifyContent: "center",
-              paddingBottom: 80,
-            }}
-          >
-            <InstagramLoader size={42} />
-          </View>
-        ) : posts.length === 0 ? (
-          <View
-            style={{
-              flex: 1,
-              justifyContent: "center",
-              alignItems: "center",
-              paddingHorizontal: 32,
-            }}
-          >
-            <Text
-              style={{
-                textAlign: "center",
-                fontSize: 15,
-                color: "#71767B",
-                lineHeight: 22,
-              }}
-            >
-              No posts yet. Be the first to share your style!
-            </Text>
-          </View>
-        ) : (
-          <FlashList
-            ref={scrollViewRef}
-            data={sortedPosts}
-            keyExtractor={(item: any) => item.id}
-            onScroll={hideTabBarOnScroll}
-            scrollEventThrottle={16}
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={onRefresh}
-                tintColor="#EFF3F4"
-              />
-            }
-            contentContainerStyle={{ paddingBottom: 120 }}
-            renderItem={({ item: post }: { item: any }) => (
-              <TimelinePostCard
-                post={post}
-                toggleReaction={toggleReaction}
-                deletePost={deletePost}
-                addComment={addComment}
-                fetchComments={fetchComments}
-              />
-            )}
-            onEndReached={loadMore}
-            onEndReachedThreshold={0.4}
-            ListFooterComponent={
-              loadingMore ? (
-                <View style={{ paddingVertical: 24, alignItems: "center" }}>
-                  <InstagramLoader size={26} />
-                </View>
-              ) : hasMore ? null : (
-                <Text
-                  style={{
-                    textAlign: "center",
-                    color: "#71767B",
-                    fontSize: 12,
-                    paddingVertical: 16,
-                  }}
-                >
-                  You&apos;re all caught up
-                </Text>
-              )
-            }
-          />
-        )}
-      </View>
-
-      {/* Composer Bar */}
-      {isComposing && (
-        <View
-          style={{
-            borderTopWidth: 1,
-            borderTopColor: "#2F3336",
-            backgroundColor: "rgba(10, 10, 12, 0.92)",
-            paddingHorizontal: 12,
-            paddingVertical: 12,
-          }}
-        >
-          {imageUri && (
+      {/* Main Content Area (scrolls behind the frosted-glass header) */}
+      {activeTab === "trends" ? (
+        <ExploreTrendsView
+          topPadding={headerHeight + 14}
+          onScroll={hideTabBarOnScroll}
+        />
+      ) : (
+        <View style={{ flex: 1 }}>
+          {loading ? (
             <View
               style={{
-                marginBottom: 10,
-                position: "relative",
-                alignSelf: "flex-start",
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                paddingTop: headerHeight,
+                paddingBottom: 80,
               }}
             >
-              <Image
-                source={{ uri: imageUri }}
-                style={{ width: 80, height: 80, borderRadius: 12 }}
-              />
-              <TouchableOpacity
-                onPress={() => setImageUri(null)}
+              <InstagramLoader size={42} />
+            </View>
+          ) : displayedPosts.length === 0 ? (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: "center",
+                alignItems: "center",
+                paddingTop: headerHeight,
+                paddingHorizontal: 32,
+              }}
+            >
+              <Text
                 style={{
-                  position: "absolute",
-                  top: -8,
-                  right: -8,
-                  backgroundColor: "#16181C",
-                  borderWidth: 1,
-                  borderColor: "#2F3336",
-                  borderRadius: 12,
-                  width: 34,
-                  height: 34,
+                  textAlign: "center",
+                  fontSize: 15,
+                  color: "#71767B",
+                  lineHeight: 22,
+                }}
+              >
+                {activeTab === "style_talk"
+                  ? "No style discussions yet. Start a thread!"
+                  : "No posts yet. Be the first to share your style!"}
+              </Text>
+            </View>
+          ) : (
+            <FlashList
+              ref={scrollViewRef}
+              data={displayedPosts}
+              keyExtractor={(item: any) => item.id}
+              onScroll={hideTabBarOnScroll}
+              scrollEventThrottle={16}
+              showsVerticalScrollIndicator={false}
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={onRefresh}
+                  tintColor="transparent"
+                  colors={["transparent"]}
+                  progressBackgroundColor="transparent"
+                  progressViewOffset={-1000}
+                />
+              }
+              ListHeaderComponent={
+                refreshing ? (
+                  <View
+                    style={{
+                      paddingTop: 4,
+                      paddingBottom: 18,
+                      alignItems: "center",
+                    }}
+                  >
+                    <InstagramLoader size={30} />
+                  </View>
+                ) : null
+              }
+              contentContainerStyle={{
+                paddingTop: headerHeight,
+                paddingBottom: 120,
+              }}
+              renderItem={({ item: post }: { item: any }) => (
+                <TimelinePostCard
+                  post={post}
+                  toggleReaction={toggleReaction}
+                  deletePost={deletePost}
+                  addComment={addComment}
+                  fetchComments={fetchComments}
+                />
+              )}
+              onEndReached={loadMore}
+              onEndReachedThreshold={0.4}
+              ListFooterComponent={
+                loadingMore ? (
+                  <View style={{ paddingVertical: 24, alignItems: "center" }}>
+                    <InstagramLoader size={26} />
+                  </View>
+                ) : hasMore ? null : (
+                  <Text
+                    style={{
+                      textAlign: "center",
+                      color: "#71767B",
+                      fontSize: 12,
+                      paddingVertical: 16,
+                    }}
+                  >
+                    You&apos;re all caught up
+                  </Text>
+                )
+              }
+            />
+          )}
+        </View>
+      )}
+
+      {/* Frosted Glass Sticky Top Header (matches CustomTabBar blur + X-style tabs) */}
+      <View
+        onLayout={(e) => {
+          const h = e.nativeEvent.layout.height;
+          if (h > 0 && Math.abs(h - headerHeight) > 1) {
+            setHeaderHeight(h);
+          }
+        }}
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 20,
+          paddingTop: insets.top + 8,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderBottomColor: "rgba(255, 255, 255, 0.14)",
+          overflow: "hidden",
+          backgroundColor: "transparent",
+        }}
+      >
+        <BlurView
+          intensity={Platform.OS === "ios" ? 80 : 20}
+          tint={Platform.OS === "ios" ? "systemUltraThinMaterialDark" : "dark"}
+          blurReductionFactor={Platform.OS === "android" ? 2 : 1}
+          experimentalBlurMethod="dimezisBlurView"
+          style={StyleSheet.absoluteFill}
+        />
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: "rgba(0, 0, 0, 0.42)" },
+          ]}
+        />
+
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+            paddingHorizontal: 16,
+          }}
+        >
+          <Text
+            allowFontScaling={false}
+            style={{
+              fontSize: 24,
+              fontWeight: "800",
+              fontFamily: "BricolageGrotesque_800ExtraBold",
+              color: "#FFFFFF",
+              letterSpacing: -0.5,
+            }}
+          >
+            Explore
+          </Text>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <AppleButton
+              variant="circle"
+              size={40}
+              onPress={() => setIsComposing(true)}
+              accessibilityLabel="New post"
+              icon={<IconPlus size={20} color="#F3F4F6" strokeWidth={2} />}
+            />
+            <AppleButton
+              variant="circle"
+              size={40}
+              onPress={() => router.push("/(root)/notifications")}
+              accessibilityLabel="Notifications"
+              icon={
+                <View style={{ position: "relative" }}>
+                  <IconBell size={19} color="#F3F4F6" strokeWidth={2} />
+                  {unreadCount > 0 && (
+                    <View
+                      style={{
+                        position: "absolute",
+                        top: -1,
+                        right: -1,
+                        width: 8,
+                        height: 8,
+                        borderRadius: 4,
+                        backgroundColor: "#F4212E",
+                        borderWidth: 1,
+                        borderColor: "#1C1C1C",
+                      }}
+                    />
+                  )}
+                </View>
+              }
+            />
+          </View>
+        </View>
+
+        {/* X / Twitter Style Feed Tabs with Symbols */}
+        <View
+          style={{
+            flexDirection: "row",
+            marginTop: 8,
+            borderBottomWidth: StyleSheet.hairlineWidth,
+            borderBottomColor: "#2F3336",
+          }}
+        >
+          {EXPLORE_FEED_TABS.map(({ key, label, Icon }) => {
+            const isActive = activeTab === key;
+            const tabColor = isActive ? "#E7E9EA" : "#71767B";
+            return (
+              <TouchableOpacity
+                key={key}
+                activeOpacity={0.75}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+                onPress={() => setActiveTab(key)}
+                style={{
+                  flex: 1,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <IconX size={14} color="#FFFFFF" />
+                <View
+                  style={{
+                    alignItems: "center",
+                    justifyContent: "center",
+                    paddingTop: 10,
+                    paddingBottom: 12,
+                    position: "relative",
+                  }}
+                >
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 6,
+                    }}
+                  >
+                    <Icon
+                      size={15}
+                      color={isActive ? "#1D9BF0" : "#71767B"}
+                      strokeWidth={isActive ? 2.2 : 1.8}
+                    />
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        fontSize: 14,
+                        fontFamily: isActive
+                          ? "Inter_700Bold"
+                          : "Inter_500Medium",
+                        color: tabColor,
+                      }}
+                    >
+                      {label}
+                    </Text>
+                  </View>
+                  {isActive && (
+                    <View
+                      style={{
+                        position: "absolute",
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        height: 3,
+                        borderRadius: 1.5,
+                        backgroundColor: "#1D9BF0",
+                      }}
+                    />
+                  )}
+                </View>
               </TouchableOpacity>
-            </View>
-          )}
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              backgroundColor: "#16181C",
-              borderRadius: 24,
-              borderWidth: 1,
-              borderColor: "#2F3336",
-              paddingHorizontal: 6,
-              paddingVertical: 4,
-              minHeight: 48,
-            }}
-          >
-            <TouchableOpacity
-              onPress={pickImage}
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 18,
-                backgroundColor: "#202327",
-                borderWidth: 1,
-                borderColor: "#2F3336",
-                justifyContent: "center",
-                alignItems: "center",
-                marginRight: 8,
-              }}
-            >
-              <IconPlusFilled size={18} color="#EFF3F4" />
-            </TouchableOpacity>
-
-            <TextInput
-              ref={inputRef}
-              placeholder="Type a message..."
-              placeholderTextColor="#71767B"
-              value={inputText}
-              onChangeText={setInputText}
-              style={{
-                flex: 1,
-                fontSize: 15,
-                color: "#E7E9EA",
-                paddingVertical: 8,
-              }}
-            />
-
-            <TouchableOpacity
-              onPress={handleSend}
-              disabled={uploading || (!inputText.trim() && !imageUri)}
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 18,
-                backgroundColor:
-                  inputText.trim() || imageUri ? "#EFF3F4" : "#2F3336",
-                justifyContent: "center",
-                alignItems: "center",
-                marginLeft: 8,
-              }}
-            >
-              {uploading ? (
-                <ActivityIndicator
-                  size="small"
-                  color={inputText.trim() || imageUri ? "#0F1419" : "#71767B"}
-                />
-              ) : (
-                <IconArrowNarrowUp
-                  strokeWidth={2.5}
-                  size={18}
-                  color={inputText.trim() || imageUri ? "#0F1419" : "#71767B"}
-                />
-              )}
-            </TouchableOpacity>
-          </View>
+            );
+          })}
         </View>
-      )}
+      </View>
+
+      <CreatePostSheet
+        visible={isComposing}
+        uploading={uploading}
+        initialImageUri={attachedImageUri}
+        onClose={() => {
+          setIsComposing(false);
+          setAttachedImageUri(null);
+        }}
+        onSubmit={handleCreatePost}
+      />
     </View>
   );
 }
@@ -1217,14 +1001,11 @@ export default function ExploreScreen() {
   }, []);
   return (
     <SwipeTabWrapper tabIndex={1}>
-      <StatusBar style="light" />
+      <StatusBar style="light" translucent backgroundColor="transparent" />
       <AppGradientBackground>
-        <SafeAreaView
-          style={{ flex: 1, backgroundColor: "transparent" }}
-          edges={["top"]}
-        >
+        <View style={{ flex: 1, backgroundColor: "transparent" }}>
           <FeedTab />
-        </SafeAreaView>
+        </View>
       </AppGradientBackground>
     </SwipeTabWrapper>
   );

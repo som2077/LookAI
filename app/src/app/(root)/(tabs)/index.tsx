@@ -9,7 +9,6 @@ import {
 } from "@/features/wardrobe/ui/RecentlyUploadedCard";
 import { WardrobePerformanceChart } from "@/features/wardrobe/ui/WardrobePerformanceChart";
 import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
-import { AddClothesCTA } from "@/widgets/home/ui/AddClothesCTA";
 import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
 import { CalendarPlanBanner } from "@/widgets/home/ui/CalendarPlanBanner";
 import { HomeHeader } from "@/widgets/home/ui/HomeHeader";
@@ -122,7 +121,6 @@ export default function HomeScreen() {
                   onRemove={() => setPlannedOutfit(null)}
                 />
               )}
-              <AddClothesCTA />
             </View>
           </Animated.ScrollView>
         </SafeAreaView>

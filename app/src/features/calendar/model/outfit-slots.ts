@@ -1,6 +1,7 @@
 import type { UserClothingItem } from "@/features/wardrobe/model/user-wardrobe-store";
 import type { CalendarOutfitEntry } from "./calendar-plan-store";
 import { daysBetween, startOfDay } from "@/shared/utils/date";
+import type { CalendarForecast } from "./calendar-weather";
 
 export type OutfitSlotId =
   | "top"
@@ -171,15 +172,22 @@ export function pickAutoStyledSlots(
   wardrobeItems: UserClothingItem[],
   referenceDateKey: string,
   occasion?: string,
+  forecast?: CalendarForecast | null,
+  unavailableItemIds: ReadonlySet<string> = new Set(),
 ): SlotSelectionMap {
   const result: SlotSelectionMap = {};
   const occasionLower = occasion?.trim().toLowerCase();
 
   for (const slot of OUTFIT_SLOTS) {
+    if (slot.id === "outerwear" && forecast && forecast.highC >= 28 && forecast.rainChance < 50) {
+      continue;
+    }
     const candidates = wardrobeItems.filter(
       (item) =>
         resolveItemSlot(item.category) === slot.id &&
-        Boolean(getWardrobeItemImage(item)),
+        Boolean(getWardrobeItemImage(item)) &&
+        !unavailableItemIds.has(item.id) &&
+        item.annotations?.laundryStatus !== "in_laundry",
     );
     if (candidates.length === 0) continue;
 
@@ -189,6 +197,23 @@ export function pickAutoStyledSlots(
         let score = 0;
         if (!isRecentlyWorn(item, referenceDateKey, 2)) score += 10;
         if (item.isFavorite) score += 3;
+        if (forecast) {
+          const seasons = (item.season ?? []).map((value) => value.toLowerCase());
+          const fabric = (item.fabricGuess ?? "").toLowerCase();
+          if (forecast.highC >= 28) {
+            if (seasons.includes("summer")) score += 5;
+            if (/cotton|linen/.test(fabric)) score += 3;
+            if (/wool|fleece/.test(fabric)) score -= 8;
+          } else if (forecast.highC <= 15) {
+            if (seasons.includes("winter")) score += 5;
+            if (/wool|fleece/.test(fabric)) score += 3;
+          }
+          if (forecast.rainChance >= 50 && slot.id === "footwear") {
+            const label = getWardrobeItemLabel(item).toLowerCase();
+            if (/boot|sneaker|closed/.test(label)) score += 4;
+            if (/sandal|suede/.test(label)) score -= 5;
+          }
+        }
         if (
           occasionLower &&
           item.occasion?.some((o) => o.toLowerCase() === occasionLower)

@@ -11,7 +11,6 @@ import {
   requestUserPermission,
   setupNotificationListeners,
 } from "@/shared/notifications/firebase-service";
-import * as Notifications from "expo-notifications";
 import { syncStoresWithUser } from "@/shared/storage/namespacedStorage";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { AuthProvider, useAuth, useUser } from "@/shared/auth";
@@ -303,29 +302,6 @@ const RootNavigator = memo(function RootNavigator() {
     });
     return () => handle.cancel();
   }, [isSignedIn, userId, supabase, isSupabaseInitializing]);
-
-  // Deep-link to Store when tapping a price-drop push/local notification
-  useEffect(() => {
-    const sub = Notifications.addNotificationResponseReceivedListener(
-      (response) => {
-        const payload = response.notification.request.content.data as
-          | Record<string, unknown>
-          | undefined;
-        if (payload?.type === "price_drop" && isSignedIn) {
-          router.push({
-            pathname: "/(root)/(tabs)/shop",
-            params: {
-              inspectProductId:
-                typeof payload.productId === "string" ? payload.productId : "",
-              openSaved: "1",
-            },
-          } as never);
-        }
-      },
-    );
-    return () => sub.remove();
-  }, [isSignedIn, router]);
-
 
   useEffect(() => {
     if (!isLoaded) return;

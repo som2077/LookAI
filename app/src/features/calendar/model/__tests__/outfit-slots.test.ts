@@ -81,4 +81,20 @@ describe("outfit-slots", () => {
       footwear: "shoe-1",
     });
   });
+
+  it("keeps laundry and already planned pieces out of weather-based auto styling", () => {
+    const items = [
+      makeItem({ id: "hot-wool", category: "Top", fabricGuess: "Wool" }),
+      makeItem({ id: "hot-linen", category: "Top", fabricGuess: "Linen", season: ["Summer"] }),
+      makeItem({ id: "in-wash", category: "Bottoms", annotations: { laundryStatus: "in_laundry" } }),
+      makeItem({ id: "busy-shoe", category: "Footwear" }),
+      makeItem({ id: "free-shoe", category: "Footwear" }),
+    ];
+    const result = pickAutoStyledSlots(items, "2026-12-20", "Casual", {
+      dateKey: "2026-12-20", highC: 34, lowC: 26, rainChance: 10, condition: "Clear",
+    }, new Set(["busy-shoe"]));
+    expect(result.top).toBe("hot-linen");
+    expect(result.bottom).toBeUndefined();
+    expect(result.footwear).toBe("free-shoe");
+  });
 });

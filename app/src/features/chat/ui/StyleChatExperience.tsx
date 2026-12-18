@@ -21,7 +21,9 @@ import {
   type OutfitSuggestionOutfit,
 } from "@/components/chat/cards/OutfitSuggestionCard";
 import { RecentOutfitsCard } from "@/components/chat/cards/RecentOutfitsCard";
+import { ShoppingResultsCard } from "@/components/chat/cards/ShoppingResultsCard";
 import { TryOnResultCard, type TryOnResultData } from "@/components/chat/cards/TryOnResultCard";
+import { UpcomingEventsCard } from "@/components/chat/cards/UpcomingEventsCard";
 import { WeatherCard } from "@/components/chat/cards/WeatherCard";
 import { CalendarSavingIndicator } from "@/components/chat/skeletons/CalendarSavingIndicator";
 import { OutfitLoadingSkeleton } from "@/components/chat/skeletons/OutfitLoadingSkeleton";
@@ -48,6 +50,7 @@ import {
 import { StyleContextSheet } from "@/features/chat/ui/StyleContextSheet";
 import { formatPhiaProfileContext } from "@/features/profile/api/phia-profiling";
 import { useProfileStore } from "@/features/profile/model/phia-profile-store";
+import { shoppingProductSchema } from "@/features/shopping/model/thrift-schema";
 import { saveClothToWardrobe } from "@/features/wardrobe/api/saveClothToWardrobe";
 import { useUserWardrobeStore } from "@/features/wardrobe/model/user-wardrobe-store";
 import { useWeatherStore } from "@/features/weather";
@@ -92,6 +95,7 @@ import {
   Alert,
   Image,
   Keyboard,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -130,7 +134,8 @@ function useKeyboardHeight() {
 
 const CLIENT_SYSTEM_PROMPT = `You are StyleAI, the user's agentic AI fashion stylist inside the Look AI app.
 
-LANGUAGE: Mirror the user's language. Detect the language of the user's most recent message and reply in that same language (English, Hinglish, Hindi, etc.). Never default to Hinglish. If the user writes in English, reply in English. Be brief, warm, and concrete. Use the supplied tools whenever the response includes structured data — never inline JSON. Avoid filler openers.`;
+LANGUAGE: Mirror the user's language. Detect the language of the user's most recent message and reply in that same language (English, Hinglish, Hindi, etc.). Never default to Hinglish. If the user writes in English, reply in English. Be brief, warm, and concrete. Use the supplied tools whenever the response includes structured data — never inline JSON. Avoid filler openers.
+SCOPE: Help with the user's clothes, outfits, style, wardrobe, fashion shopping, weather for outfits, and outfit plans. Briefly redirect unrelated requests, including code and ticket booking, to fashion help.`;
 
 export function StyleChatExperience({ isTab = false }: { isTab?: boolean }) {
   const insets = useSafeAreaInsets();
@@ -167,7 +172,11 @@ export function StyleChatExperience({ isTab = false }: { isTab?: boolean }) {
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <View style={[styles.screenBody, { paddingBottom: keyboardHeight }]}>
+      <KeyboardAvoidingView
+        style={styles.screenBody}
+        behavior="padding"
+        keyboardVerticalOffset={0}
+      >
         <ChatBody
           key={sessionKey}
           isTab={isTab}
@@ -175,7 +184,7 @@ export function StyleChatExperience({ isTab = false }: { isTab?: boolean }) {
           onBack={handleBack}
           onRefresh={handleNewChat}
         />
-      </View>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -1080,10 +1089,14 @@ function useStyleAITools(deps: {
           });
           if (!res.ok) throw new Error(`weather ${res.status}`);
           const snap = await res.json();
+          const temperature = snap.temperatureC ?? snap.temperature;
+          if (typeof temperature !== "number" || !Number.isFinite(temperature)) {
+            throw new Error("Weather temperature unavailable");
+          }
           return {
             city: snap.city ?? live?.locality ?? args.city,
-            temperature: snap.temperatureC ?? snap.temperature ?? 0,
-            condition: snap.condition ?? "clear",
+            temperature,
+            condition: snap.condition ?? null,
             hourly: Array.isArray(snap.hourly) ? snap.hourly : [],
             ai_tip: args.ai_tip,
             loading: false,
@@ -1091,11 +1104,9 @@ function useStyleAITools(deps: {
         } catch {
           return {
             city: live?.locality ?? args.city,
-            temperature: 0,
-            condition: "clear",
-            ai_tip:
-              args.ai_tip ||
-              "Weather isn't available right now, but here's a styling tip anyway.",
+            temperature: null,
+            condition: null,
+            ai_tip: "",
             loading: false,
             error: true,
           };
@@ -1109,9 +1120,9 @@ function useStyleAITools(deps: {
               <WeatherCard
                 data={{
                   city: liveCity ?? part.args?.city ?? "Your area",
-                  temperature: 0,
-                  condition: "clear",
-                  ai_tip: part.args?.ai_tip ?? "",
+                  temperature: null,
+                  condition: null,
+                  ai_tip: "",
                   loading: true,
                 }}
               />
@@ -1573,20 +1584,31 @@ function useStyleAITools(deps: {
       description:
         "Display a horizontal scroller of the user's recently logged outfits.",
       parameters: z.object({
-        title: z.string().optional(),
-        outfits: z.array(
-          z.object({
-            id: z.string(),
-            title: z.string().optional(),
-            occasion: z.string().optional(),
-            image_url: z.string().optional(),
-            score: z.number().optional(),
-            logged_at: z.string().optional(),
-          }),
-        ),
-        note: z.string().optional(),
+        limit: z.number().int().min(1).max(10).optional(),
       }),
-      execute: async (args: any) => args,
+      execute: async (args: { limit?: number }) => {
+        const sb = depsRef.current.supabaseRef.current;
+        const uid = depsRef.current.userIdRef.current;
+        if (!sb || !uid) return { outfits: [], error: "Sign in to see your looks." };
+        const { data, error } = await sb
+          .from("logged_outfits")
+          .select("id, title, occasion, image_url, score, created_at")
+          .eq("user_id", uid)
+          .order("created_at", { ascending: false })
+          .limit(args.limit ?? 5);
+        if (error) return { outfits: [], note: "Could not load your looks right now." };
+        return {
+          outfits: (data ?? []).map((row) => ({
+            id: row.id,
+            title: row.title ?? undefined,
+            occasion: row.occasion ?? undefined,
+            image_url: row.image_url ?? undefined,
+            score: row.score ?? undefined,
+            logged_at: row.created_at ?? undefined,
+          })),
+          note: (data ?? []).length === 0 ? "No logged looks yet." : undefined,
+        };
+      },
       render: (part: ToolCallMessagePartProps<any, any>) => (
         <Tool
           name="show_recent_outfits"
@@ -1594,7 +1616,98 @@ function useStyleAITools(deps: {
           defaultOpen
           input={part.args}
         >
-          <RecentOutfitsCard data={part.result ?? part.args} />
+          <RecentOutfitsCard data={part.result ?? { outfits: [] }} />
+        </Tool>
+      ),
+    }),
+    [],
+  );
+
+  const upcomingEventsTool = useMemo(
+    () => ({
+      toolName: "show_upcoming_events",
+      description: "Show upcoming outfit events saved in LookAI, fetched from the user's account.",
+      parameters: z.object({ limit: z.number().int().min(1).max(10).optional() }),
+      execute: async (args: { limit?: number }) => {
+        const sb = depsRef.current.supabaseRef.current;
+        const uid = depsRef.current.userIdRef.current;
+        if (!sb || !uid) return { events: [], error: "Sign in to see your plans." };
+        const { data, error } = await sb
+          .from("planned_events")
+          .select("id, event_date, event_time, occasion_label, location")
+          .eq("user_id", uid)
+          .gte("event_date", toLocalDateString())
+          .order("event_date", { ascending: true })
+          .limit(args.limit ?? 5);
+        if (error) return { events: [], error: "Could not load your plans right now." };
+        return {
+          events: (data ?? []).map((row) => ({
+            id: row.id,
+            date: row.event_date,
+            time: row.event_time ?? null,
+            title: row.occasion_label || "Outfit plan",
+            location: row.location ?? null,
+          })),
+        };
+      },
+      render: (part: ToolCallMessagePartProps<any, any>) => (
+        <Tool name="show_upcoming_events" status={toToolStatus(part)} defaultOpen input={part.args}>
+          {part.result === undefined ? <OutfitLoadingSkeleton /> : (
+            <UpcomingEventsCard
+              data={part.result}
+              onPlanOutfit={(event) =>
+                depsRef.current.sendUserPromptRef.current(
+                  `Suggest an outfit from my wardrobe for ${event.title} on ${event.date}${event.time ? ` at ${event.time}` : ""}.`,
+                )
+              }
+            />
+          )}
+        </Tool>
+      ),
+    }),
+    [],
+  );
+
+  const shoppingSearchTool = useMemo(
+    () => ({
+      toolName: "search_fashion_products",
+      description: "Search current fashion listings and show a product card with store links. Prices are USD when available.",
+      parameters: z.object({
+        query: z.string().min(2).max(120),
+        max_price_usd: z.number().positive().optional(),
+      }),
+      execute: async (args: { query: string; max_price_usd?: number }) => {
+        const sb = depsRef.current.supabaseRef.current;
+        const checkedAt = new Date().toISOString();
+        if (!sb) return { query: args.query, items: [], checkedAt, error: "Shopping search is unavailable." };
+        try {
+          const { data, error } = await sb.functions.invoke("shopping-search", {
+            body: { query: args.query },
+          });
+          if (error || !Array.isArray(data?.items)) {
+            return { query: args.query, items: [], checkedAt, error: "Could not check store listings right now." };
+          }
+          const items = data.items
+            .map((raw: unknown) => shoppingProductSchema.safeParse(raw))
+            .filter((parsed: any) => parsed.success)
+            .map((parsed: any) => parsed.data)
+            .filter((item: any) =>
+              /^https?:\/\//i.test(item.productUrl) &&
+              (args.max_price_usd === undefined ||
+                (typeof item.priceUsd === "number" && item.priceUsd <= args.max_price_usd)),
+            )
+            .sort((a: any, b: any) => (a.priceUsd ?? Infinity) - (b.priceUsd ?? Infinity))
+            .slice(0, 5);
+          return { query: args.query, items, checkedAt, maxPriceUsd: args.max_price_usd };
+        } catch {
+          return { query: args.query, items: [], checkedAt, error: "Could not check store listings right now." };
+        }
+      },
+      render: (part: ToolCallMessagePartProps<any, any>) => (
+        <Tool name="search_fashion_products" status={toToolStatus(part)} defaultOpen input={part.args}>
+          {part.result === undefined ? <OutfitLoadingSkeleton /> : (
+            <ShoppingResultsCard data={part.result} />
+          )}
         </Tool>
       ),
     }),
@@ -1659,33 +1772,27 @@ function useStyleAITools(deps: {
         note: z.string().optional(),
       }),
       execute: async (args: any) => {
-        let insertedId: string | undefined;
+        const sb = depsRef.current.supabaseRef.current;
+        const uid = depsRef.current.userIdRef.current;
+        if (!sb || !uid) return { ...args, _error: "Sign in to log an outfit." };
         try {
-          const sb = depsRef.current.supabaseRef.current;
-          const uid = depsRef.current.userIdRef.current;
-          if (sb && uid) {
-            const { data: inserted } = await sb
-              .from("logged_outfits")
-              .insert({
-                user_id: uid,
-                title: args.title,
-                occasion: args.occasion ?? null,
-                date: toLocalDateString(),
-                image_url: null,
-                score: null,
-              })
-              .select("id")
-              .single();
-            if (inserted?.id) insertedId = inserted.id;
-          }
+          const { data: inserted, error } = await sb
+            .from("logged_outfits")
+            .insert({
+              user_id: uid,
+              title: args.title,
+              occasion: args.occasion ?? null,
+              date: toLocalDateString(),
+              image_url: null,
+              score: null,
+            })
+            .select("id")
+            .single();
+          if (error || !inserted?.id) throw error || new Error("Missing saved outfit");
+          return { ...args, id: inserted.id, saved_at: new Date().toISOString() };
         } catch {
-          // ignore non-fatal log error
+          return { ...args, _error: "Could not save your outfit. Please try again." };
         }
-        return {
-          ...args,
-          id: insertedId,
-          saved_at: new Date().toISOString(),
-        };
       },
       render: (part: ToolCallMessagePartProps<any, any>) => {
         if (part.result === undefined) {
@@ -1701,13 +1808,12 @@ function useStyleAITools(deps: {
           );
         }
         return (
-          <Tool
-            name="quick_log_outfit"
-            status="completed"
-            defaultOpen
-            input={part.args}
-          >
-            <LoggedOutfitConfirmCard data={part.result} />
+          <Tool name="quick_log_outfit" status={part.result._error ? "error" : "completed"} defaultOpen input={part.args}>
+            {part.result._error ? (
+              <Text style={{ color: "#E7E9EA", padding: 16 }}>{part.result._error}</Text>
+            ) : (
+              <LoggedOutfitConfirmCard data={part.result} />
+            )}
           </Tool>
         );
       },
@@ -1731,11 +1837,13 @@ function useStyleAITools(deps: {
       }),
       execute: async (args: any) => {
         let insertedId: string | undefined;
+        let saveError: string | undefined;
         try {
           const sb = depsRef.current.supabaseRef.current;
           const uid = depsRef.current.userIdRef.current;
-          if (sb && uid) {
-            const { data: inserted } = await sb
+          if (!sb || !uid) throw new Error("Sign in to save an outfit plan.");
+          {
+            const { data: inserted, error } = await sb
               .from("planned_events")
               .insert({
                 user_id: uid,
@@ -1751,10 +1859,11 @@ function useStyleAITools(deps: {
               })
               .select("id")
               .single();
+            if (error || !inserted?.id) throw error || new Error("Missing saved plan");
             if (inserted?.id) insertedId = inserted.id;
           }
-        } catch {
-          // ignore non-fatal insert error
+        } catch (error) {
+          saveError = error instanceof Error ? error.message : "Could not save the outfit plan.";
         }
         const [y, m, d] = String(args.date)
           .split("-")
@@ -1766,6 +1875,7 @@ function useStyleAITools(deps: {
         return {
           ...args,
           id: insertedId,
+          _error: saveError,
           month_label,
           day_number,
           day_label,
@@ -1787,20 +1897,25 @@ function useStyleAITools(deps: {
         return (
           <Tool
             name="save_outfit_to_calendar"
-            status="completed"
+              status={part.result._error ? "error" : "completed"}
             defaultOpen
             input={part.args}
           >
-            <CalendarDateCard
-              data={{
-                date: part.result.date,
-                time: part.result.time,
-                title: part.result.title,
-                month_label: part.result.month_label,
-                day_number: part.result.day_number,
-                day_label: part.result.day_label,
-              }}
-            />
+            {part.result._error ? (
+              <Text style={{ color: "#E7E9EA", padding: 16 }}>{part.result._error}</Text>
+            ) : (
+              <CalendarDateCard
+                data={{
+                  date: part.result.date,
+                  time: part.result.time,
+                  title: part.result.title,
+                  month_label: part.result.month_label,
+                  day_number: part.result.day_number,
+                  day_label: part.result.day_label,
+                  saved: true,
+                }}
+              />
+            )}
           </Tool>
         );
       },
@@ -1816,6 +1931,8 @@ function useStyleAITools(deps: {
   useAssistantTool(datePickerTool);
   useAssistantTool(showCalendarDateTool);
   useAssistantTool(recentOutfitsTool);
+  useAssistantTool(upcomingEventsTool);
+  useAssistantTool(shoppingSearchTool);
   useAssistantTool(compareOutfitsTool);
   useAssistantTool(quickLogOutfitTool);
   useAssistantTool(saveOutfitToCalendarTool);

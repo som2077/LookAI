@@ -1,3 +1,7 @@
+import {
+  formatCommentWithImage,
+  parseCommentWithImage,
+} from "@/features/social/model/commentMedia";
 import { getErrorMessage } from "@/shared/api/errors";
 import { useOnboardingState } from "@/features/onboarding/model/onboarding-store";
 import { showToast } from "@/shared/ui/toast-store";
@@ -10,7 +14,10 @@ import {
 import { useAuth } from "@/shared/auth";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { create } from "zustand";
-import { FAKE_COMMUNITY_POSTS } from "@/fixtures/fake-data";
+import {
+  FAKE_COMMUNITY_POSTS,
+  FAKE_POST_COMMENTS,
+} from "@/fixtures/fake-data";
 
 export interface CommunityPost {
   id: string;
@@ -35,6 +42,13 @@ interface CommunityPostsStore {
 }
 
 const DUMMY_POSTS: CommunityPost[] = FAKE_COMMUNITY_POSTS;
+const isFakePostId = (postId: string) => postId.startsWith("fake-post-");
+
+const mergeWithFakeFeed = (backendPosts: CommunityPost[]): CommunityPost[] => {
+  if (backendPosts.length >= DUMMY_POSTS.length) return backendPosts;
+  const seen = new Set(backendPosts.map((p) => p.id));
+  return [...backendPosts, ...DUMMY_POSTS.filter((p) => !seen.has(p.id))];
+};
 
 // Fixed page size for feed pagination. The range offset is NOT part of the
 // query cache key, so each page must carry its own cacheKeySuffix to avoid
@@ -114,7 +128,13 @@ export function useCommunityPosts() {
           if (localMockPosts.length > 0 && backendPosts.length > 0) {
             removeOptimisticPosts();
           }
-          usePostsStore.getState().setPosts(backendPosts.length > 0 ? backendPosts : DUMMY_POSTS);
+          usePostsStore
+            .getState()
+            .setPosts(
+              backendPosts.length > 0
+                ? mergeWithFakeFeed(backendPosts)
+                : DUMMY_POSTS,
+            );
         } else {
           usePostsStore.getState().appendPosts(backendPosts);
         }
@@ -250,6 +270,8 @@ export function useCommunityPosts() {
         }),
       }));
 
+      if (isFakePostId(postId)) return;
+
       try {
         if (isAdding) {
           const { error } = await supabase.from("post_reactions").insert({
@@ -279,15 +301,82 @@ export function useCommunityPosts() {
     [supabase, userId],
   );
 
+  const uploadCommunityImage = useCallback(
+    async (imageUri: string): Promise<string | null> => {
+      if (!imageUri || !userId || !supabase) return null;
+
+      let uploadedImageUrl: string | null = null;
+      if (process.env.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim()) {
+        uploadedImageUrl = await uploadToCloudinary(
+          imageUri,
+          "community_posts",
+        );
+      }
+
+      if (!uploadedImageUrl) {
+        const rawExt = (imageUri.split(".").pop() || "jpg")
+          .split("?")[0]
+          .toLowerCase();
+        const ext = ["jpg", "jpeg", "png", "webp"].includes(rawExt)
+          ? rawExt
+          : "jpg";
+        const contentType =
+          ext === "png"
+            ? "image/png"
+            : ext === "webp"
+              ? "image/webp"
+              : "image/jpeg";
+        const fileName = `${userId}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+
+        const formData = new FormData();
+        formData.append("file", {
+          uri: imageUri,
+          name: fileName.split("/").pop()!,
+          type: contentType,
+        } as unknown as Blob);
+
+        const { error: uploadErr } = await supabase.storage
+          .from("community-posts")
+          .upload(fileName, formData, {
+            contentType,
+            upsert: false,
+          });
+
+        if (uploadErr) {
+          throw uploadErr;
+        }
+
+        const { data: publicData } = supabase.storage
+          .from("community-posts")
+          .getPublicUrl(fileName);
+        uploadedImageUrl = publicData?.publicUrl ?? null;
+      }
+
+      if (!uploadedImageUrl) {
+        throw new Error("Image upload failed. Please try again.");
+      }
+
+      return uploadedImageUrl;
+    },
+    [supabase, userId],
+  );
+
   const addComment = useCallback(
-    async (postId: string, content: string) => {
+    async (postId: string, content: string, imageUri?: string | null) => {
+      if (isFakePostId(postId)) return true;
       if (!userId || !supabase) return false;
 
       try {
+        const uploadedUrl = imageUri
+          ? await uploadCommunityImage(imageUri)
+          : null;
+        const formatted = formatCommentWithImage(content, uploadedUrl);
+        if (!formatted) return false;
+
         const { error } = await supabase.from("post_comments").insert({
           post_id: postId,
           user_id: userId,
-          content: content,
+          content: formatted,
         });
         if (error) throw error;
         return true;
@@ -297,13 +386,26 @@ export function useCommunityPosts() {
         return false;
       }
     },
-    [supabase, userId],
+    [supabase, userId, uploadCommunityImage],
   );
 
   // Comments are intentionally NOT in the feed select (keeps the feed slim).
   // Fetch them per-post on demand when the replies sheet opens.
   const fetchComments = useCallback(
     async (postId: string): Promise<any[]> => {
+      const normalize = (rows: any[]) =>
+        rows.map((row) => {
+          const parsed = parseCommentWithImage(row.content || "");
+          return {
+            ...row,
+            content: parsed.text,
+            image_url: row.image_url || parsed.imageUrl,
+          };
+        });
+
+      if (isFakePostId(postId)) {
+        return normalize(FAKE_POST_COMMENTS[postId] ?? []);
+      }
       if (!supabase) return [];
       try {
         const { data, error } = await supabase
@@ -312,7 +414,7 @@ export function useCommunityPosts() {
           .eq("post_id", postId)
           .order("created_at", { ascending: true });
         if (error) throw error;
-        return data || [];
+        return normalize(data || []);
       } catch (err) {
         console.error("Error fetching comments:", err);
         return [];
@@ -346,58 +448,9 @@ export function useCommunityPosts() {
         return true;
       }
 
-      let uploadedImageUrl: string | null = null;
-      if (imageUri) {
-        if (process.env.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim()) {
-          uploadedImageUrl = await uploadToCloudinary(
-            imageUri,
-            "community_posts",
-          );
-        }
-
-        if (!uploadedImageUrl) {
-          const rawExt = (imageUri.split(".").pop() || "jpg")
-            .split("?")[0]
-            .toLowerCase();
-          const ext = ["jpg", "jpeg", "png", "webp"].includes(rawExt)
-            ? rawExt
-            : "jpg";
-          const contentType =
-            ext === "png"
-              ? "image/png"
-              : ext === "webp"
-                ? "image/webp"
-                : "image/jpeg";
-          const fileName = `${userId}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
-
-          const formData = new FormData();
-          formData.append("file", {
-            uri: imageUri,
-            name: fileName.split("/").pop()!,
-            type: contentType,
-          } as unknown as Blob);
-
-          const { error: uploadErr } = await supabase.storage
-            .from("community-posts")
-            .upload(fileName, formData, {
-              contentType,
-              upsert: false,
-            });
-
-          if (uploadErr) {
-            throw uploadErr;
-          }
-
-          const { data: publicData } = supabase.storage
-            .from("community-posts")
-            .getPublicUrl(fileName);
-          uploadedImageUrl = publicData?.publicUrl ?? null;
-        }
-
-        if (!uploadedImageUrl) {
-          throw new Error("Image upload failed. Please try again.");
-        }
-      }
+      const uploadedImageUrl = imageUri
+        ? await uploadCommunityImage(imageUri)
+        : null;
 
       const { error } = await supabase.from("community_posts").insert({
         user_id: userId,
@@ -432,6 +485,8 @@ export function useCommunityPosts() {
       usePostsStore.setState((state) => ({
         posts: state.posts.filter((post) => post.id !== postId),
       }));
+
+      if (isFakePostId(postId)) return true;
 
       try {
         const { error } = await supabase

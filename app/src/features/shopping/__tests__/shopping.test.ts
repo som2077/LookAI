@@ -201,6 +201,11 @@ describe("Phia Shopping & Thrift features", () => {
     const res = await checkPriceDropsForUser();
     expect(res.drops).toHaveLength(1);
     expect(res.drops[0].productId).toBe("drop-1");
+
+    useShoppingStore.getState().updateSavedProductPrice("drop-1", 430);
+    expect(useShoppingStore.getState().getPriceDropAlerts()).toHaveLength(0);
+    useShoppingStore.getState().updateSavedProductPrice("drop-1", 380);
+    expect(useShoppingStore.getState().getPriceDropAlerts()).toHaveLength(1);
   });
 
   it("merges remote collections and saved products via hydrateFromSupabase", () => {
@@ -317,15 +322,15 @@ describe("Phia Shopping & Thrift features", () => {
     expect(parseScrapedPagePayload("not-json")).toBeNull();
   });
 
-  it("includes structured checkout coupons in Should I Buy fallback for new retail", async () => {
+  it("does not present unverified coupon codes in the fallback verdict", async () => {
     const retailVerdict = await analyzeShouldIBuy({
       title: "Cashmere Crewneck",
       brand: "Aritzia",
       priceUsd: 148,
       isSecondhand: false,
     });
-    expect(retailVerdict.coupons.length).toBeGreaterThan(0);
-    expect(retailVerdict.coupons[0].code).toBeTruthy();
+    expect(retailVerdict.coupons).toHaveLength(0);
+    expect(retailVerdict.couponHint).toBeNull();
 
     const thriftVerdict = await analyzeShouldIBuy({
       title: "Cashmere Crewneck",

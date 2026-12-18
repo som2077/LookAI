@@ -33,11 +33,12 @@ export interface WeatherHourlyEntry {
 
 export interface WeatherCardData {
   city: string;
-  temperature: number;
-  condition: WeatherHourlyEntry["condition"];
+  temperature: number | null;
+  condition: WeatherHourlyEntry["condition"] | null;
   hourly?: WeatherHourlyEntry[];
   ai_tip?: string;
   loading?: boolean;
+  error?: boolean;
 }
 
 function ConditionIcon({
@@ -90,17 +91,38 @@ function ConditionLabel(c: WeatherHourlyEntry["condition"]): string {
 }
 
 export function WeatherCard({ data }: { data: WeatherCardData }) {
-  const { city, temperature, condition, hourly, ai_tip, loading } = data;
+  const { city, temperature, condition, hourly, ai_tip, loading, error } = data;
   const hours = Array.isArray(hourly) ? hourly.slice(0, 6) : [];
+
+  if (error) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.card}>
+          <Text style={styles.conditionText}>Weather unavailable for {city}.</Text>
+          <Text style={styles.cityText}>Try again later for a weather-based outfit.</Text>
+        </View>
+      </View>
+    );
+  }
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <View style={[styles.card, styles.cardLoading]}>
+          <Text style={styles.conditionText}>Checking weather for {city}…</Text>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
       <View style={[styles.card, loading ? styles.cardLoading : null]}>
         <View style={styles.topRow}>
-          <ConditionIcon condition={condition} size={56} color="#E7E9EA" />
-          <Text style={styles.tempText}>{temperature}°</Text>
+          <ConditionIcon condition={condition ?? "cloudy"} size={56} color="#E7E9EA" />
+          <Text style={styles.tempText}>{temperature === null ? "—" : `${temperature}°`}</Text>
           <View style={styles.rightMeta}>
-            <Text style={styles.conditionText}>{ConditionLabel(condition)}</Text>
+            <Text style={styles.conditionText}>{condition ? ConditionLabel(condition) : "—"}</Text>
             <Text style={styles.cityText}>{city}</Text>
           </View>
         </View>

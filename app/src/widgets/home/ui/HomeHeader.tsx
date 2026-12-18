@@ -1,7 +1,6 @@
-import { LOTTIE_CALENDAR_URL } from "@/shared/constants/assets";
 import { AppleButton } from "@/shared/ui/AppleButton";
 import { BrandLogo } from "@/shared/ui/BrandLogo";
-import { Image as ExpoImage } from "expo-image";
+import { IconCalendar } from "@tabler/icons-react-native";
 import { useRouter } from "expo-router";
 import React from "react";
 import { View } from "react-native";
@@ -26,15 +25,7 @@ export const HomeHeader = React.memo(function HomeHeader() {
           size={40}
           onPress={() => router.push("/(root)/calendar" as never)}
           accessibilityLabel="Open Calendar"
-          icon={
-            <ExpoImage
-              source={{
-                uri: LOTTIE_CALENDAR_URL,
-              }}
-              style={{ width: 19, height: 19 }}
-              contentFit="contain"
-            />
-          }
+          icon={<IconCalendar size={20} color="#E7E9EA" strokeWidth={1.9} />}
         />
       </View>
     </View>

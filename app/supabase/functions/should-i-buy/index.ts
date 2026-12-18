@@ -18,31 +18,6 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-const STORE_COUPONS: Array<{
-  match: RegExp;
-  code: string;
-  discountLabel: string;
-  description: string;
-}> = [
-  { match: /levi/i, code: "WELCOME15", discountLabel: "15% off", description: "First-order email signup discount" },
-  { match: /revolve/i, code: "TULIP", discountLabel: "10% off", description: "App & welcome promo code" },
-  { match: /mango/i, code: "EXTRA10", discountLabel: "10% off", description: "Seasonal member promo" },
-  { match: /asos/i, code: "HELLOASOS", discountLabel: "15% off", description: "New customer discount" },
-  { match: /madewell/i, code: "INSIDER15", discountLabel: "15% off", description: "Madewell Insider perk" },
-  { match: /net-a-porter/i, code: "FIRST10", discountLabel: "10% off", description: "First purchase promo" },
-];
-
-function matchStoreCoupons(brand: string, url: string) {
-  const target = `${brand} ${url}`;
-  return STORE_COUPONS.filter((c) => c.match.test(target)).map(
-    ({ code, discountLabel, description }) => ({
-      code,
-      discountLabel,
-      description,
-    }),
-  );
-}
-
 serve(async (req) => {
   const guard = await requireAuthAndRateLimit(req, "should-i-buy", 20);
   if (guard) return guard;
@@ -53,7 +28,6 @@ serve(async (req) => {
 
     const title = isRequiredString(body.title ?? body.productUrl, "title");
     const brand = typeof body.brand === "string" ? body.brand : "";
-    const productUrl = typeof body.productUrl === "string" ? body.productUrl : "";
     const priceUsd =
       typeof body.priceUsd === "number" && Number.isFinite(body.priceUsd)
         ? body.priceUsd
@@ -76,7 +50,6 @@ serve(async (req) => {
       .slice(0, 8);
     const bestOffer = comparedOffers[0] ?? null;
 
-    const matchedCoupons = isSecondhand ? [] : matchStoreCoupons(brand, productUrl);
     const openAiKey =
       Deno.env.get("OPENAI_API_KEY") ||
       Deno.env.get("EXPO_PUBLIC_OPENAI_API_KEY");
@@ -110,12 +83,8 @@ serve(async (req) => {
         resaleMinUsd: resaleMin,
         resaleMaxUsd: resaleMax,
         resaleRetention: "medium",
-        couponHint: matchedCoupons[0]
-          ? `${matchedCoupons[0].code} · ${matchedCoupons[0].discountLabel}`
-          : isSecondhand
-            ? null
-            : "Check store welcome 10% off code at checkout",
-        coupons: matchedCoupons,
+        couponHint: null,
+        coupons: [],
         wardrobeInsight: wardrobeContext
           ? "Checked against your existing LookAI wardrobe."
           : "Add wardrobe items to check outfit compatibility.",
@@ -154,7 +123,6 @@ Respond with valid JSON ONLY matching:
   "resaleMinUsd": number,
   "resaleMaxUsd": number,
   "resaleRetention": "high" | "medium" | "low",
-  "couponHint": string | null,
   "wardrobeInsight": string,
   "recommendation": string
 }`;
@@ -187,7 +155,8 @@ Respond with valid JSON ONLY matching:
     const parsed = JSON.parse(content);
     return jsonResponse({
       ...parsed,
-      coupons: matchedCoupons,
+      couponHint: null,
+      coupons: [],
     });
   } catch (err) {
     return validationErrorResponse(err, corsHeaders);

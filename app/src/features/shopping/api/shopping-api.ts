@@ -393,28 +393,8 @@ function buildFallbackVerdict(input: {
       )
         ? "high"
         : "medium",
-    couponHint: input.isSecondhand
-      ? null
-      : "Check Phia for welcome & seasonal checkout codes (often 10–15% off).",
-    coupons: input.isSecondhand
-      ? []
-      : [
-          {
-            code: "WELCOME15",
-            discountLabel: "15% OFF",
-            description: "First-order welcome discount",
-          },
-          {
-            code: `${
-              (input.brand ?? "STORE")
-                .replace(/[^a-zA-Z0-9]/g, "")
-                .toUpperCase()
-                .slice(0, 6) || "PHIA"
-            }10`,
-            discountLabel: "10% OFF",
-            description: "Member checkout code",
-          },
-        ],
+    couponHint: null,
+    coupons: [],
     wardrobeInsight: input.wardrobeInsight,
     recommendation: bestOffer
       ? `AI Best Pick: Buy from ${bestOffer.store} at $${Math.round(bestOffer.priceUsd)} for the best price.`
@@ -454,7 +434,10 @@ export async function analyzeShouldIBuy(input: {
       },
     });
     if (!error && data && !(data as Record<string, unknown>).error) {
-      return shouldIBuyVerdictSchema.parse(data);
+      const verdict = shouldIBuyVerdictSchema.parse(data);
+      // The current backend has no verified coupon feed. Older deployments may
+      // still return example codes, so keep them out of the checkout UI.
+      return { ...verdict, couponHint: null, coupons: [] };
     }
   } catch {
     // Graceful local market & wardrobe valuation fallback
@@ -658,14 +641,14 @@ export async function hydrateShoppingFromSupabase(): Promise<void> {
 
 export async function checkPriceDropsForUser(): Promise<{
   checked: number;
-  drops: Array<{ productId: string; title: string; priceUsd: number; targetPriceUsd: number }>;
+  drops: { productId: string; title: string; priceUsd: number; targetPriceUsd: number }[];
 }> {
-  let drops: Array<{
+  let drops: {
     productId: string;
     title: string;
     priceUsd: number;
     targetPriceUsd: number;
-  }> = [];
+  }[] = [];
   let checked = 0;
 
   try {
@@ -675,6 +658,18 @@ export async function checkPriceDropsForUser(): Promise<{
     if (!error && data && Array.isArray(data.drops)) {
       drops = data.drops;
       checked = Number(data.checked ?? 0);
+      if (Array.isArray(data.checkedPrices)) {
+        for (const item of data.checkedPrices) {
+          if (
+            typeof item?.productId === "string" &&
+            typeof item?.priceUsd === "number"
+          ) {
+            useShoppingStore
+              .getState()
+              .updateSavedProductPrice(item.productId, item.priceUsd);
+          }
+        }
+      }
     }
   } catch {
     // Fallback to local tracked alerts

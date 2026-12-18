@@ -51,6 +51,7 @@ interface ShoppingState {
   removeSavedProduct: (productId: string) => void;
   isSaved: (productId: string) => boolean;
   setTargetPrice: (productId: string, targetPriceUsd: number | null) => void;
+  updateSavedProductPrice: (productId: string, priceUsd: number) => void;
   moveToCollection: (productId: string, collectionId: string) => void;
   createCollection: (name: string, description?: string) => ShoppingCollection;
   replaceCollectionId: (oldId: string, newId: string) => void;
@@ -119,6 +120,17 @@ export const useShoppingStore = create<ShoppingState>()(
         set({
           savedProducts: get().savedProducts.map((p) =>
             p.id === productId ? { ...p, targetPriceUsd } : p,
+          ),
+        });
+      },
+
+      updateSavedProductPrice: (productId, priceUsd) => {
+        if (!Number.isFinite(priceUsd) || priceUsd <= 0) return;
+        set({
+          savedProducts: get().savedProducts.map((p) =>
+            p.id === productId
+              ? { ...p, priceUsd, lastCheckedPriceUsd: priceUsd }
+              : p,
           ),
         });
       },

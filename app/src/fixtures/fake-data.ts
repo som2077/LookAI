@@ -860,18 +860,457 @@ export const FAKE_COMMUNITY_POSTS: CommunityPost[] = [
     caption:
       "Autumn layering check: merino knit under a wool overcoat. Warm without feeling bulky.",
     likes_count: 174,
-    created_at: daysAgoIso(5),
+    created_at: daysAgoIso(3),
     user_profiles: {
       nickname: "Kabir Verma",
       username: "kabir_wears",
       user_id: "fake-user-5",
       avatar_url: "https://i.pravatar.cc/150?img=15",
     },
-    post_reactions: [{ user_id: "fake-user-1", reaction_type: "👏" }],
-    comments_count: [{ count: 0 }],
-    recent_comments: [],
+    post_reactions: [{ user_id: "fake-user-1", reaction_type: "👍" }],
+    comments_count: [{ count: 1 }],
+    recent_comments: [
+      {
+        id: "fake-c-6",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=11",
+          username: "aarav_fits",
+        },
+      },
+    ],
+  } as CommunityPost,
+  {
+    id: "fake-post-6",
+    user_id: "fake-user-6",
+    image_url: null,
+    caption:
+      "Unpopular opinion: a great pair of white leather sneakers beats 5 mediocre pairs of trendy shoes. What is your most-worn piece this month?",
+    likes_count: 96,
+    created_at: daysAgoIso(1),
+    user_profiles: {
+      nickname: "Ananya Rao",
+      username: "ananya_edits",
+      user_id: "fake-user-6",
+      avatar_url: "https://i.pravatar.cc/150?img=24",
+    },
+    post_reactions: [
+      { user_id: "fake-user-2", reaction_type: "👍" },
+      { user_id: "fake-user-4", reaction_type: "🔥" },
+    ],
+    comments_count: [{ count: 2 }],
+    recent_comments: [
+      {
+        id: "fake-c-7",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=12",
+          username: "rohan_k",
+        },
+      },
+      {
+        id: "fake-c-8",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=9",
+          username: "zara_vibes",
+        },
+      },
+    ],
+  } as CommunityPost,
+  {
+    id: "fake-post-7",
+    user_id: "fake-user-7",
+    image_url:
+      "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80",
+    caption:
+      "Structured charcoal blazer over relaxed denim — works for client coffee at 10 AM and gallery drinks at 8 PM.",
+    likes_count: 204,
+    created_at: daysAgoIso(2),
+    user_profiles: {
+      nickname: "Dev Malhotra",
+      username: "dev_tailored",
+      user_id: "fake-user-7",
+      avatar_url: "https://i.pravatar.cc/150?img=33",
+    },
+    post_reactions: [
+      { user_id: "fake-user-1", reaction_type: "🔥" },
+      { user_id: "fake-user-5", reaction_type: "❤️" },
+    ],
+    comments_count: [{ count: 1 }],
+    recent_comments: [
+      {
+        id: "fake-c-9",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=5",
+          username: "maya_style",
+        },
+      },
+    ],
+  } as CommunityPost,
+  {
+    id: "fake-post-8",
+    user_id: "fake-user-8",
+    image_url:
+      "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=800&q=80",
+    caption:
+      "Emerald silk + classic tortoiseshell shades. Letting one bold color carry the whole outfit.",
+    likes_count: 279,
+    created_at: daysAgoIso(4),
+    user_profiles: {
+      nickname: "Sana Khan",
+      username: "sana_atelier",
+      user_id: "fake-user-8",
+      avatar_url: "https://i.pravatar.cc/150?img=47",
+    },
+    post_reactions: [
+      { user_id: "fake-user-2", reaction_type: "❤️" },
+      { user_id: "fake-user-6", reaction_type: "🔥" },
+    ],
+    comments_count: [{ count: 2 }],
+    recent_comments: [
+      {
+        id: "fake-c-10",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=9",
+          username: "zara_vibes",
+        },
+      },
+      {
+        id: "fake-c-11",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=24",
+          username: "ananya_edits",
+        },
+      },
+    ],
+  } as CommunityPost,
+  {
+    id: "fake-post-9",
+    user_id: "fake-user-9",
+    image_url: null,
+    caption:
+      "Quick 3-color rule that fixed my morning closet stress: pick 1 base neutral, 1 secondary neutral, and 1 accent max.",
+    likes_count: 163,
+    created_at: daysAgoIso(4),
+    user_profiles: {
+      nickname: "Neha Joshi",
+      username: "neha_capsule",
+      user_id: "fake-user-9",
+      avatar_url: "https://i.pravatar.cc/150?img=44",
+    },
+    post_reactions: [
+      { user_id: "fake-user-1", reaction_type: "👍" },
+      { user_id: "fake-user-3", reaction_type: "❤️" },
+    ],
+    comments_count: [{ count: 1 }],
+    recent_comments: [
+      {
+        id: "fake-c-12",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=15",
+          username: "kabir_wears",
+        },
+      },
+    ],
+  } as CommunityPost,
+  {
+    id: "fake-post-10",
+    user_id: "fake-user-10",
+    image_url:
+      "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80",
+    caption:
+      "Thrifted espresso leather biker jacket — broken in perfectly and pairs with literally every tee I own.",
+    likes_count: 321,
+    created_at: daysAgoIso(5),
+    user_profiles: {
+      nickname: "Vikram Singh",
+      username: "vikram_archive",
+      user_id: "fake-user-10",
+      avatar_url: "https://i.pravatar.cc/150?img=52",
+    },
+    post_reactions: [
+      { user_id: "fake-user-2", reaction_type: "🔥" },
+      { user_id: "fake-user-7", reaction_type: "👍" },
+    ],
+    comments_count: [{ count: 2 }],
+    recent_comments: [
+      {
+        id: "fake-c-13",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=33",
+          username: "dev_tailored",
+        },
+      },
+      {
+        id: "fake-c-14",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=11",
+          username: "aarav_fits",
+        },
+      },
+    ],
+  } as CommunityPost,
+  {
+    id: "fake-post-11",
+    user_id: "fake-user-11",
+    image_url:
+      "https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=800&q=80",
+    caption:
+      "Festive brunch prep: ivory embroidered kurta + suede Chelsea boots. Modern ethnic fusion feels effortless.",
+    likes_count: 256,
+    created_at: daysAgoIso(6),
+    user_profiles: {
+      nickname: "Riya Nair",
+      username: "riya_drapes",
+      user_id: "fake-user-11",
+      avatar_url: "https://i.pravatar.cc/150?img=48",
+    },
+    post_reactions: [
+      { user_id: "fake-user-4", reaction_type: "❤️" },
+      { user_id: "fake-user-8", reaction_type: "🔥" },
+    ],
+    comments_count: [{ count: 1 }],
+    recent_comments: [
+      {
+        id: "fake-c-15",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=47",
+          username: "sana_atelier",
+        },
+      },
+    ],
+  } as CommunityPost,
+  {
+    id: "fake-post-12",
+    user_id: "fake-user-12",
+    image_url:
+      "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80",
+    caption:
+      "Cleaned up my daily beaters before the weekend. Fresh white sneakers instantly elevate basic denim.",
+    likes_count: 118,
+    created_at: daysAgoIso(7),
+    user_profiles: {
+      nickname: "Arjun Das",
+      username: "arjun_rotations",
+      user_id: "fake-user-12",
+      avatar_url: "https://i.pravatar.cc/150?img=59",
+    },
+    post_reactions: [{ user_id: "fake-user-3", reaction_type: "👍" }],
+    comments_count: [{ count: 1 }],
+    recent_comments: [
+      {
+        id: "fake-c-16",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=12",
+          username: "rohan_k",
+        },
+      },
+    ],
+  } as CommunityPost,
+  {
+    id: "fake-post-13",
+    user_id: "fake-user-13",
+    image_url: null,
+    caption:
+      "Best fabric for humid weather smart-casual? Linen wrinkles fast — anyone tried linen-cotton blends for office days?",
+    likes_count: 84,
+    created_at: daysAgoIso(0),
+    user_profiles: {
+      nickname: "Ishaan Roy",
+      username: "ishaan_tailor",
+      user_id: "fake-user-13",
+      avatar_url: "https://i.pravatar.cc/150?img=14",
+    },
+    post_reactions: [
+      { user_id: "fake-user-2", reaction_type: "👍" },
+      { user_id: "fake-user-5", reaction_type: "🔥" },
+    ],
+    comments_count: [{ count: 2 }],
+    recent_comments: [
+      {
+        id: "fake-c-17",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=11",
+          username: "aarav_fits",
+        },
+      },
+      {
+        id: "fake-c-18",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=44",
+          username: "neha_capsule",
+        },
+      },
+    ],
+  } as CommunityPost,
+  {
+    id: "fake-post-14",
+    user_id: "fake-user-14",
+    image_url: null,
+    caption:
+      "Reminder before buying anything new: ask yourself if you can style it 3 different ways with clothes you already own.",
+    likes_count: 212,
+    created_at: daysAgoIso(2),
+    user_profiles: {
+      nickname: "Tara Sen",
+      username: "tara_minimal",
+      user_id: "fake-user-14",
+      avatar_url: "https://i.pravatar.cc/150?img=32",
+    },
+    post_reactions: [
+      { user_id: "fake-user-1", reaction_type: "❤️" },
+      { user_id: "fake-user-6", reaction_type: "👍" },
+    ],
+    comments_count: [{ count: 1 }],
+    recent_comments: [
+      {
+        id: "fake-c-19",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=5",
+          username: "maya_style",
+        },
+      },
+    ],
+  } as CommunityPost,
+  {
+    id: "fake-post-15",
+    user_id: "fake-user-15",
+    image_url: null,
+    caption:
+      "Navy chinos vs charcoal trousers — which one pairs better with light blue oxford shirts and brown loafers?",
+    likes_count: 67,
+    created_at: daysAgoIso(3),
+    user_profiles: {
+      nickname: "Karan Gill",
+      username: "karan_menswear",
+      user_id: "fake-user-15",
+      avatar_url: "https://i.pravatar.cc/150?img=53",
+    },
+    post_reactions: [{ user_id: "fake-user-7", reaction_type: "🔥" }],
+    comments_count: [{ count: 1 }],
+    recent_comments: [
+      {
+        id: "fake-c-20",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=33",
+          username: "dev_tailored",
+        },
+      },
+    ],
+  } as CommunityPost,
+  {
+    id: "fake-post-16",
+    user_id: "fake-user-16",
+    image_url: null,
+    caption:
+      "Dropped my winter knitwear rotation into LookAI and realized 70% of my wears come from just 4 neutral sweaters.",
+    likes_count: 139,
+    created_at: daysAgoIso(5),
+    user_profiles: {
+      nickname: "Meera Kapoor",
+      username: "meera_closet",
+      user_id: "fake-user-16",
+      avatar_url: "https://i.pravatar.cc/150?img=25",
+    },
+    post_reactions: [
+      { user_id: "fake-user-4", reaction_type: "❤️" },
+      { user_id: "fake-user-9", reaction_type: "👍" },
+    ],
+    comments_count: [{ count: 1 }],
+    recent_comments: [
+      {
+        id: "fake-c-21",
+        user_profiles: {
+          avatar_url: "https://i.pravatar.cc/150?img=44",
+          username: "neha_capsule",
+        },
+      },
+    ],
   } as CommunityPost,
 ];
+
+export const FAKE_POST_COMMENTS: Record<string, any[]> = {
+  "fake-post-1": [
+    {
+      id: "fake-comment-1",
+      content: "The proportions on that silhouette are super clean.",
+      created_at: daysAgoIso(0),
+      user_profiles: {
+        nickname: "Maya Sharma",
+        username: "maya_style",
+        avatar_url: "https://i.pravatar.cc/150?img=5",
+      },
+    },
+    {
+      id: "fake-comment-2",
+      content: "Need the ID on those sneakers!",
+      created_at: daysAgoIso(0),
+      user_profiles: {
+        nickname: "Rohan Kapoor",
+        username: "rohan_k",
+        avatar_url: "https://i.pravatar.cc/150?img=12",
+      },
+    },
+  ],
+  "fake-post-2": [
+    {
+      id: "fake-comment-3",
+      content: "Trench + trousers never misses.",
+      created_at: daysAgoIso(1),
+      user_profiles: {
+        nickname: "Aarav Mehta",
+        username: "aarav_fits",
+        avatar_url: "https://i.pravatar.cc/150?img=11",
+      },
+    },
+  ],
+  "fake-post-3": [
+    {
+      id: "fake-comment-4",
+      content: "Olive and sand is an unbeatable palette.",
+      created_at: daysAgoIso(2),
+      user_profiles: {
+        nickname: "Zara Patel",
+        username: "zara_vibes",
+        avatar_url: "https://i.pravatar.cc/150?img=9",
+      },
+    },
+  ],
+  "fake-post-6": [
+    {
+      id: "fake-comment-5",
+      content: "100% agree — mine are easily at 40+ wears already.",
+      created_at: daysAgoIso(1),
+      user_profiles: {
+        nickname: "Rohan Kapoor",
+        username: "rohan_k",
+        avatar_url: "https://i.pravatar.cc/150?img=12",
+      },
+    },
+  ],
+  "fake-post-13": [
+    {
+      id: "fake-comment-6",
+      content: "55/45 linen-cotton blend stays breathable and barely creases by 5 PM.",
+      created_at: daysAgoIso(0),
+      user_profiles: {
+        nickname: "Aarav Mehta",
+        username: "aarav_fits",
+        avatar_url: "https://i.pravatar.cc/150?img=11",
+      },
+    },
+  ],
+  "fake-post-15": [
+    {
+      id: "fake-comment-7",
+      content: "Charcoal trousers + dark brown suede loafers looks sharper for daytime.",
+      created_at: daysAgoIso(3),
+      user_profiles: {
+        nickname: "Dev Malhotra",
+        username: "dev_tailored",
+        avatar_url: "https://i.pravatar.cc/150?img=33",
+      },
+    },
+  ],
+};
 
 export const FAKE_NOTIFICATIONS: NotificationItem[] = [
   {

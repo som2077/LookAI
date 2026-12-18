@@ -1,16 +1,19 @@
+import { FONTS } from "@/shared/constants/fonts";
+import { COLORS } from "@/shared/theme/tokens";
 import {
   IconAlertTriangle,
   IconRefresh,
   IconServer,
+  IconWifiOff,
 } from "@tabler/icons-react-native";
-import { ResizeMode, Video } from "expo-av";
 import { StatusBar } from "expo-status-bar";
 import React, { Component, ReactNode, useCallback, useState } from "react";
 import {
   ActivityIndicator,
-  Pressable,
   ScrollView,
+  StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
 import { create } from "zustand";
@@ -68,122 +71,62 @@ export function ErrorStateView({ onRetry }: { onRetry: () => Promise<void> }) {
   if (!isOffline && !isServerError) return null;
 
   return (
-    <View
-      style={{
-        position: "absolute",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: "#000000",
-        alignItems: "center",
-        justifyContent: "center",
-        zIndex: 99999,
-        paddingHorizontal: 24,
-      }}
-    >
+    <View style={styles.overlay}>
       <StatusBar style="light" />
 
-      <View
-        style={{
-          width: "100%",
-          // backgroundColor: "#FFFFFF",
-          // borderRadius: 28,
-          // borderWidth: 1,
-          // borderColor: "#E2E2EA",
-          padding: 24,
-          alignItems: "center",
-          // shadowColor: "#000",
-          // shadowOpacity: 0.03,
-          // shadowRadius: 10,
-          // shadowOffset: { width: 0, height: 4 },
-          // elevation: 3,
-        }}
-      >
-        {/* Rounded Icon Box */}
-        {isOffline ? (
-          <Video
-            source={require("../../../assets/network.webm")}
-            style={{ width: 140, height: 140, marginBottom: 20 }}
-            resizeMode={ResizeMode.CONTAIN}
-            shouldPlay
-            isLooping
-            isMuted
-          />
-        ) : (
-          <View
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: 32,
-              backgroundColor: "rgba(244, 33, 46, 0.14)",
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: 20,
-            }}
-          >
-            <IconServer size={28} color="#F4212E" />
-          </View>
-        )}
-
-        {/* Text descriptions */}
-        <Text
-          style={{
-            fontSize: 18,
-            fontWeight: "800",
-            color: "#E7E9EA",
-            textAlign: "center",
-          }}
+      <View style={styles.content}>
+        <View
+          style={[
+            styles.iconCircle,
+            isOffline ? styles.iconCircleOffline : styles.iconCircleServer,
+          ]}
         >
+          {isOffline ? (
+            <IconWifiOff
+              size={28}
+              color={COLORS.textPrimary}
+              strokeWidth={1.8}
+            />
+          ) : (
+            <IconServer size={28} color={COLORS.danger} strokeWidth={1.8} />
+          )}
+        </View>
+
+        <Text style={styles.title}>
           {isOffline ? "Connection Lost" : "Service Unavailable"}
         </Text>
 
-        <Text
-          style={{
-            fontSize: 12,
-            color: "#71767B",
-            textAlign: "center",
-            marginTop: 8,
-            lineHeight: 18,
-            fontWeight: "500",
-            paddingHorizontal: 12,
-            marginBottom: 24,
-          }}
-        >
+        <Text style={styles.subtitle}>
           {isOffline
-            ? "It looks like you're offline. Please check your internet connection and try again."
-            : "Our servers are currently experiencing issues or undergoing maintenance. We will be back online shortly."}
+            ? "You appear to be offline. Check your internet connection and try again."
+            : "Our servers are temporarily unavailable. Please try again in a moment."}
         </Text>
 
-        {/* Action Button */}
-        <Pressable
+        <TouchableOpacity
           onPress={handleRetry}
           disabled={retrying}
-          style={({ pressed }) => ({
-            width: "100%",
-            height: 48,
-            borderRadius: 14,
-            backgroundColor: "#EFF3F4",
-            alignItems: "center",
-            justifyContent: "center",
-            flexDirection: "row",
-            gap: 8,
-            opacity: pressed || retrying ? 0.9 : 1,
-          })}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel={
+            isOffline ? "Retry Connection" : "Check Server Status"
+          }
+          style={[styles.retryButton, retrying ? styles.retryButtonBusy : null]}
         >
           {retrying ? (
-            <ActivityIndicator size="small" color="#0F1419" />
+            <ActivityIndicator size="small" color={COLORS.ctaWhiteText} />
           ) : (
             <>
-              <IconRefresh size={16} color="#0F1419" />
-              <Text
-                style={{ fontSize: 13, fontWeight: "700", color: "#0F1419" }}
-              >
+              <IconRefresh
+                size={16}
+                color={COLORS.ctaWhiteText}
+                strokeWidth={2.2}
+              />
+              <Text style={styles.retryButtonText}>
                 {isOffline ? "Retry Connection" : "Check Server Status"}
               </Text>
             </>
           )}
-        </Pressable>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -327,25 +270,16 @@ export class AppErrorBoundary extends Component<BoundaryProps, BoundaryState> {
             )}
 
             {/* Reset / Reload Button */}
-            <Pressable
+            <TouchableOpacity
               onPress={this.handleReset}
-              style={({ pressed }) => ({
-                width: "100%",
-                height: 48,
-                borderRadius: 14,
-                marginTop: __DEV__ ? 0 : 24,
-                backgroundColor: "#EFF3F4",
-                alignItems: "center",
-                justifyContent: "center",
-                opacity: pressed ? 0.9 : 1,
-              })}
+              activeOpacity={0.85}
+              style={[
+                styles.boundaryButton,
+                { marginTop: __DEV__ ? 0 : 24 },
+              ]}
             >
-              <Text
-                style={{ fontSize: 13, fontWeight: "700", color: "#0F1419" }}
-              >
-                Restart App View
-              </Text>
-            </Pressable>
+              <Text style={styles.retryButtonText}>Restart App View</Text>
+            </TouchableOpacity>
           </View>
         </View>
       );
@@ -354,3 +288,83 @@ export class AppErrorBoundary extends Component<BoundaryProps, BoundaryState> {
     return this.props.children;
   }
 }
+
+const styles = StyleSheet.create({
+  overlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: COLORS.bgCanvas,
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 99999,
+    paddingHorizontal: 32,
+  },
+  content: {
+    width: "100%",
+    maxWidth: 320,
+    alignItems: "center",
+  },
+  iconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
+    borderWidth: 1,
+  },
+  iconCircleOffline: {
+    backgroundColor: COLORS.bgElevated,
+    borderColor: COLORS.borderGlass,
+  },
+  iconCircleServer: {
+    backgroundColor: COLORS.dangerBg,
+    borderColor: "rgba(244, 33, 46, 0.25)",
+  },
+  title: {
+    fontSize: 20,
+    fontFamily: FONTS.bold,
+    color: COLORS.textPure,
+    textAlign: "center",
+    letterSpacing: -0.3,
+  },
+  subtitle: {
+    fontSize: 13,
+    lineHeight: 19,
+    fontFamily: FONTS.medium,
+    color: COLORS.textSecondary,
+    textAlign: "center",
+    marginTop: 8,
+    marginBottom: 24,
+  },
+  retryButton: {
+    height: 46,
+    minWidth: 200,
+    paddingHorizontal: 24,
+    borderRadius: 999,
+    backgroundColor: COLORS.ctaWhite,
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+    gap: 8,
+  },
+  retryButtonBusy: {
+    opacity: 0.75,
+  },
+  retryButtonText: {
+    fontSize: 14,
+    fontFamily: FONTS.bold,
+    color: COLORS.ctaWhiteText,
+  },
+  boundaryButton: {
+    width: "100%",
+    height: 48,
+    borderRadius: 999,
+    backgroundColor: COLORS.ctaWhite,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});

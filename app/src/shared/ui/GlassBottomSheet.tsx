@@ -37,6 +37,7 @@ export interface GlassBottomSheetProps {
   maxHeightRatio?: number;
   keyboardAvoiding?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
+  surface?: "glass" | "solid";
   children: React.ReactNode;
 }
 
@@ -150,6 +151,7 @@ export function GlassBottomSheet({
   maxHeightRatio = 0.86,
   keyboardAvoiding = false,
   contentStyle,
+  surface = "glass",
   children,
 }: GlassBottomSheetProps) {
   const insets = useSafeAreaInsets();
@@ -307,7 +309,11 @@ export function GlassBottomSheet({
           contentStyle,
         ]}
       >
-        <GlassSheetSurface borderRadius={28} />
+        {surface === "glass" ? (
+          <GlassSheetSurface borderRadius={28} />
+        ) : (
+          <View pointerEvents="none" style={styles.solidSurface} />
+        )}
 
         {/* Drag Handle + Header */}
         <View {...panResponder.panHandlers}>
@@ -409,6 +415,14 @@ const styles = StyleSheet.create({
     shadowRadius: 24,
     shadowOffset: { width: 0, height: -8 },
     elevation: 20,
+  },
+  solidSurface: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "#17191D",
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: "#343840",
   },
   grabberRow: {
     alignItems: "center",

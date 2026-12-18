@@ -1,7 +1,6 @@
 import { Stack } from "expo-router";
 
 export default function RootLayout() {
-
   return (
     <Stack
       screenOptions={{
@@ -83,14 +82,6 @@ export default function RootLayout() {
       />
       <Stack.Screen
         name="ai-usage/[feature]"
-        options={{ animation: "slide_from_right" }}
-      />
-      <Stack.Screen
-        name="shopping/index"
-        options={{ animation: "slide_from_right" }}
-      />
-      <Stack.Screen
-        name="shopping/browser"
         options={{ animation: "slide_from_right" }}
       />
     </Stack>

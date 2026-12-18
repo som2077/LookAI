@@ -1,17 +1,12 @@
 import { useUser } from "@/shared/auth";
 import type { MaterialTopTabBarProps } from "@react-navigation/material-top-tabs";
-import {
-  IconCompass,
-  IconHanger,
-  IconHome,
-  IconPlus,
-  IconShoppingBag,
-  IconSparkles,
-} from "@tabler/icons-react-native";
+import { IconHanger, IconPlus } from "@tabler/icons-react-native";
 import { Image as ExpoImage } from "expo-image";
 import { useRouter, type Href } from "expo-router";
+import LottieView, { type AnimationObject } from "lottie-react-native";
 import React, { ReactNode, useCallback, useEffect, useState } from "react";
 import {
+  Image,
   Platform,
   Pressable,
   StyleSheet,
@@ -25,7 +20,6 @@ import Animated, {
   interpolate,
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -33,59 +27,54 @@ import { useUIStore } from "@/shared/ui/ui-store";
 import { AddActionMenu } from "./AddActionMenu";
 
 const ACTIVE_TAB_COLOR = "#FFFFFF";
-const INACTIVE_TAB_COLOR = "#71767B";
 const TAB_ICON_SIZE = 25;
+const LOTTIE_ICON_SIZE = 25;
+
+const LOTTIE_TAB_ICONS: Record<string, AnimationObject> = {
+  index: require("@/assets/icons/home.json"),
+  explore: require("@/assets/icons/explore.json"),
+};
 
 const TAB_ICON_COMPONENTS: Record<
   string,
   React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>
 > = {
-  index: IconHome,
   wardrobe: IconHanger,
-  explore: IconCompass,
-  "style-chat": IconSparkles,
-  shop: IconShoppingBag,
 };
 
-const AnimatedTabButton = React.memo(function AnimatedTabButton({
+const TabButton = React.memo(function TabButton({
   onPress,
+  focused,
   children,
   testID,
   accessibilityLabel,
 }: {
   onPress: () => void;
+  focused: boolean;
   children: ReactNode;
   testID?: string;
   accessibilityLabel?: string;
 }) {
-  const scale = useSharedValue(1);
-
-  const animateIn = useCallback(() => {
+  const handlePressIn = useCallback(() => {
     Haptics.selectionAsync();
-    scale.value = withSpring(0.9, { damping: 16, stiffness: 300 });
-  }, [scale]);
-
-  const animateOut = useCallback(() => {
-    scale.value = withSpring(1, { damping: 16, stiffness: 300 });
-  }, [scale]);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
+  }, []);
 
   return (
     <Pressable
       testID={testID}
       accessibilityRole="tab"
+      accessibilityState={{ selected: focused }}
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      onPressIn={animateIn}
-      onPressOut={animateOut}
+      onPressIn={handlePressIn}
       style={styles.tabItem}
     >
-      <Animated.View style={[styles.iconWrapper, animatedStyle]}>
+      <View style={styles.iconWrapper}>
+        {focused ? (
+          <View pointerEvents="none" style={styles.activePill} />
+        ) : null}
         {children}
-      </Animated.View>
+      </View>
     </Pressable>
   );
 });
@@ -167,30 +156,62 @@ export function CustomTabBar({
     };
 
     const label = options?.title ?? route.name;
-    const TabIcon = TAB_ICON_COMPONENTS[route.name];
+    const lottieSource = LOTTIE_TAB_ICONS[route.name];
 
-    if (TabIcon) {
+    if (lottieSource) {
       return (
-        <AnimatedTabButton
+        <TabButton
           key={route.key}
           onPress={onPress}
+          focused={focused}
           testID={options?.tabBarButtonTestID}
           accessibilityLabel={label}
         >
-          <TabIcon
-            size={TAB_ICON_SIZE}
-            color={focused ? ACTIVE_TAB_COLOR : INACTIVE_TAB_COLOR}
-            strokeWidth={focused ? 2.15 : 1.75}
+          <LottieView
+            source={lottieSource}
+            autoPlay={false}
+            loop={false}
+            progress={0}
+            renderMode="SOFTWARE"
+            style={{
+              width: LOTTIE_ICON_SIZE,
+              height: LOTTIE_ICON_SIZE,
+            }}
+            colorFilters={[
+              {
+                keypath: "**",
+                color: ACTIVE_TAB_COLOR,
+              },
+            ]}
           />
-        </AnimatedTabButton>
+        </TabButton>
+      );
+    }
+
+    if (route.name === "style-chat") {
+      return (
+        <TabButton
+          key={route.key}
+          onPress={onPress}
+          focused={focused}
+          testID={options?.tabBarButtonTestID}
+          accessibilityLabel={label}
+        >
+          <Image
+            source={require("@/assets/images/wing-logo.png")}
+            style={styles.appIcon}
+            resizeMode="contain"
+          />
+        </TabButton>
       );
     }
 
     if (route.name === "profile") {
       return (
-        <AnimatedTabButton
+        <TabButton
           key={route.key}
           onPress={onPress}
+          focused={focused}
           testID={options?.tabBarButtonTestID}
           accessibilityLabel={label}
         >
@@ -198,9 +219,8 @@ export function CustomTabBar({
             style={[
               styles.avatarRing,
               {
-                borderColor: focused ? ACTIVE_TAB_COLOR : INACTIVE_TAB_COLOR,
-                borderWidth: focused ? 2 : 1.5,
-                opacity: focused ? 1 : 0.75,
+                borderColor: ACTIVE_TAB_COLOR,
+                borderWidth: 2,
               },
             ]}
           >
@@ -215,7 +235,27 @@ export function CustomTabBar({
               cachePolicy="memory-disk"
             />
           </View>
-        </AnimatedTabButton>
+        </TabButton>
+      );
+    }
+
+    const TabIcon = TAB_ICON_COMPONENTS[route.name];
+
+    if (TabIcon) {
+      return (
+        <TabButton
+          key={route.key}
+          onPress={onPress}
+          focused={focused}
+          testID={options?.tabBarButtonTestID}
+          accessibilityLabel={label}
+        >
+          <TabIcon
+            size={TAB_ICON_SIZE}
+            color={ACTIVE_TAB_COLOR}
+            strokeWidth={2.15}
+          />
+        </TabButton>
       );
     }
 
@@ -340,21 +380,33 @@ const styles = StyleSheet.create({
   iconWrapper: {
     alignItems: "center",
     justifyContent: "center",
-    width: 32,
-    height: 32,
+    width: 60,
+    height: 36,
+    borderRadius: 999,
+    overflow: "hidden",
+  },
+  activePill: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 999,
+    overflow: "hidden",
+    backgroundColor: "rgba(255, 255, 255, 0.14)",
   },
   avatarRing: {
     height: 27,
     width: 27,
-    borderRadius: 13.5,
+    borderRadius: 16.5,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1.5,
+    borderWidth: 0.2,
   },
   avatarImage: {
     height: 24,
     width: 24,
     borderRadius: 12,
+  },
+  appIcon: {
+    height: 24,
+    width: 24,
   },
 });

@@ -163,7 +163,8 @@ async function resolveProductPageMetadata(rawUrl: string): Promise<NormalizedPro
 }
 
 async function searchViaSerpApi(query: string, apiKey: string): Promise<NormalizedProduct[]> {
-  const endpoint = `https://serpapi.com/search.json?engine=google_shopping&q=${encodeURIComponent(query)}&api_key=${encodeURIComponent(apiKey)}&num=20`;
+  // The app's product schema stores USD prices, so request US listings.
+  const endpoint = `https://serpapi.com/search.json?engine=google_shopping&gl=us&hl=en&q=${encodeURIComponent(query)}&api_key=${encodeURIComponent(apiKey)}&num=20`;
   const res = await fetchWithTimeout(endpoint, { method: "GET" }, { timeoutMs: 9000, retries: 0 });
   if (!res.ok) return [];
   const json = await res.json();
@@ -230,7 +231,7 @@ async function searchViaSerper(query: string, apiKey: string): Promise<Normalize
         "X-API-KEY": apiKey,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ q: query, num: 20 }),
+      body: JSON.stringify({ q: query, num: 20, gl: "us", hl: "en" }),
     },
     { timeoutMs: 9000, retries: 0 },
   );

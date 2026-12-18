@@ -3,7 +3,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
 export function CalendarDateCard({ data }: { data: any }) {
-  const { title, date, time, day_label, month_label, day_number } = data;
+  const { title, date, time, day_label, month_label, day_number, saved } = data;
 
   return (
     <View style={styles.container}>
@@ -15,10 +15,12 @@ export function CalendarDateCard({ data }: { data: any }) {
         <View style={styles.infoBox}>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.time}>{day_label}, {time || date}</Text>
-          <View style={styles.savedRow}>
-            <IconCheck size={14} color="#00BA7C" strokeWidth={2.5} />
-            <Text style={styles.savedBadge}>Saved to calendar</Text>
-          </View>
+          {saved ? (
+            <View style={styles.savedRow}>
+              <IconCheck size={14} color="#00BA7C" strokeWidth={2.5} />
+              <Text style={styles.savedBadge}>Saved to LookAI calendar</Text>
+            </View>
+          ) : null}
         </View>
       </View>
     </View>

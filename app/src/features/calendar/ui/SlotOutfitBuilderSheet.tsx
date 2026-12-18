@@ -8,7 +8,10 @@ import {
   pickAutoStyledSlots,
   resolveItemSlot,
 } from "@/features/calendar/model/outfit-slots";
-import type { UserClothingItem } from "@/features/wardrobe/model/user-wardrobe-store";
+import type { UserClothingItem, UserOutfit } from "@/features/wardrobe/model/user-wardrobe-store";
+import type { CalendarForecast } from "@/features/calendar/model/calendar-weather";
+import type { CalendarReminderMode } from "@/features/calendar/model/calendar-reminders";
+import type { CalendarOutfitEntry } from "@/features/calendar/model/calendar-plan-store";
 import { OCCASIONS, type Occasion, getOccasionIcon } from "@/shared/constants/occasions";
 import { COLORS } from "@/shared/theme/tokens";
 import { GlassBottomSheet } from "@/shared/ui/GlassBottomSheet";
@@ -29,6 +32,7 @@ import {
 import { Image as ExpoImage } from "expo-image";
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Alert,
   Modal,
   Pressable,
   ScrollView,
@@ -48,6 +52,7 @@ export interface SlotOutfitBuilderResult {
   itemIds: string[];
   occasion: string;
   isPlanned: boolean;
+  reminderMode: CalendarReminderMode;
 }
 
 export interface SlotOutfitBuilderSheetProps {
@@ -63,6 +68,13 @@ export interface SlotOutfitBuilderSheetProps {
   initialOccasions: Occasion[];
   initialTime: Date;
   initialIsPlanned: boolean;
+  initialReminderMode: CalendarReminderMode;
+  forecast: CalendarForecast | null;
+  savedOutfits: UserOutfit[];
+  recentLook: CalendarOutfitEntry | null;
+  onScheduleSavedOutfit: (outfit: UserOutfit) => void;
+  unavailableItemIds: ReadonlySet<string>;
+  onToggleLaundry: (item: UserClothingItem) => void;
   onClose: () => void;
   onPickGalleryPhotos: () => Promise<string[]>;
   onSave: (result: SlotOutfitBuilderResult) => void;
@@ -81,6 +93,13 @@ export function SlotOutfitBuilderSheet({
   initialOccasions,
   initialTime,
   initialIsPlanned,
+  initialReminderMode,
+  forecast,
+  savedOutfits,
+  recentLook,
+  onScheduleSavedOutfit,
+  unavailableItemIds,
+  onToggleLaundry,
   onClose,
   onPickGalleryPhotos,
   onSave,
@@ -93,8 +112,12 @@ export function SlotOutfitBuilderSheet({
     useState<Occasion[]>(initialOccasions);
   const [selectedTime, setSelectedTime] = useState<Date>(initialTime);
   const [isPlanned, setIsPlanned] = useState<boolean>(initialIsPlanned);
+  const [reminderMode, setReminderMode] = useState<CalendarReminderMode>(initialReminderMode);
   const [isTimePickerVisible, setIsTimePickerVisible] = useState(false);
   const [isOccasionVisible, setIsOccasionVisible] = useState(false);
+  const [isReminderVisible, setIsReminderVisible] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
+  const [showSavedOutfits, setShowSavedOutfits] = useState(false);
 
   // Sync draft state whenever sheet opens for a new or edited entry
   useEffect(() => {
@@ -107,7 +130,10 @@ export function SlotOutfitBuilderSheet({
     );
     setSelectedTime(initialTime);
     setIsPlanned(initialIsPlanned);
+    setReminderMode(initialReminderMode);
     setActiveSlot("top");
+    setShowDetails(Boolean(editingEntryId));
+    setShowSavedOutfits(false);
   }, [
     visible,
     initialSlotMap,
@@ -116,6 +142,8 @@ export function SlotOutfitBuilderSheet({
     initialOccasions,
     initialTime,
     initialIsPlanned,
+    initialReminderMode,
+    editingEntryId,
   ]);
 
   const itemsById = useMemo(
@@ -163,6 +191,8 @@ export function SlotOutfitBuilderSheet({
       wardrobeItems,
       selectedDateKey,
       selectedOccasions[0],
+      forecast,
+      unavailableItemIds,
     );
     if (Object.keys(auto).length > 0) {
       setSlotMap(auto);
@@ -177,6 +207,27 @@ export function SlotOutfitBuilderSheet({
   };
 
   const handleSubmit = () => {
+    const selectedUnavailable = Object.values(slotMap).filter(
+      (id): id is string => Boolean(id) && unavailableItemIds.has(id!),
+    );
+    const selectedLaundry = Object.values(slotMap).filter((id) =>
+      wardrobeItems.some((item) => item.id === id && item.annotations?.laundryStatus === "in_laundry"),
+    );
+    if (selectedUnavailable.length || selectedLaundry.length) {
+      Alert.alert(
+        "Check your pieces",
+        `${selectedLaundry.length} in laundry · ${selectedUnavailable.length} already planned for this day. Save anyway?`,
+        [
+          { text: "Review", style: "cancel" },
+          { text: "Save anyway", onPress: submitLook },
+        ],
+      );
+      return;
+    }
+    submitLook();
+  };
+
+  const submitLook = () => {
     const orderedIds: string[] = [];
     const slotImages: string[] = [];
 
@@ -219,43 +270,69 @@ export function SlotOutfitBuilderSheet({
       occasion:
         selectedOccasions.length > 0 ? selectedOccasions.join(", ") : "Casual",
       isPlanned,
+      reminderMode: isPlanned ? reminderMode : "off",
     });
   };
 
   const selectedSlotCount = Object.values(slotMap).filter(Boolean).length;
+  const cannotSave = selectedSlotCount === 0 && extraImages.length === 0;
 
   return (
     <GlassBottomSheet
       visible={visible}
       onClose={onClose}
-      title={editingEntryId ? "Edit Look" : "Build Day Look"}
+      title={editingEntryId ? "Edit outfit" : "Plan outfit"}
       subtitle={readableDate}
       keyboardAvoiding
+      surface="solid"
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.sheetScroll}
       >
-        {/* Editorial Slot Board Header + Auto-Style */}
-        <View style={styles.boardHeader}>
-          <View>
-            <Text style={styles.sectionTitle}>Outfit Board</Text>
-            <Text style={styles.sectionHint}>
-              {selectedSlotCount === 0
-                ? "Tap a slot below to assemble pieces"
-                : `${selectedSlotCount} ${selectedSlotCount === 1 ? "piece" : "pieces"} linked · wear count tracked`}
-            </Text>
+        {forecast ? (
+          <Text style={styles.forecastLine}>
+            {forecast.lowC}–{forecast.highC}° · {forecast.condition} · {forecast.rainChance}% rain
+          </Text>
+        ) : null}
+        <View style={styles.quickStartRow}>
+          <Pressable onPress={handleAutoStyle} accessibilityRole="button" style={styles.quickStartPrimary}>
+            <IconSparkles size={14} color="#0F1419" strokeWidth={2} />
+            <Text style={styles.quickStartPrimaryText}>Auto style</Text>
+          </Pressable>
+          {recentLook ? (
+            <Pressable
+              onPress={() => {
+                onScheduleSavedOutfit({ id: recentLook.id, name: recentLook.title, itemIds: recentLook.itemIds, occasion: recentLook.occasion, createdAt: recentLook.wornTime });
+                onClose();
+              }}
+              accessibilityRole="button"
+              style={styles.quickStartSecondary}
+            >
+              <Text style={styles.quickStartSecondaryText}>Repeat last</Text>
+            </Pressable>
+          ) : null}
+          {savedOutfits.length > 0 ? (
+            <Pressable onPress={() => setShowSavedOutfits((value) => !value)} accessibilityRole="button" accessibilityState={{ expanded: showSavedOutfits }} style={styles.quickStartSecondary}>
+              <Text style={styles.quickStartSecondaryText}>Saved looks</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        {showSavedOutfits ? (
+          <View style={styles.savedList}>
+            {savedOutfits.map((outfit) => (
+              <Pressable key={outfit.id} onPress={() => { onScheduleSavedOutfit(outfit); onClose(); }} style={styles.savedListRow} accessibilityRole="button">
+                <Text numberOfLines={1} style={styles.savedListText}>{outfit.name}</Text>
+                <Text style={styles.savedListMeta}>Schedule</Text>
+              </Pressable>
+            ))}
           </View>
+        ) : null}
 
-          <TouchableOpacity
-            onPress={handleAutoStyle}
-            accessibilityLabel="Auto-Style Look"
-            style={styles.autoStyleBtn}
-          >
-            <IconSparkles size={14} color="#0F1419" strokeWidth={2.2} />
-            <Text style={styles.autoStyleText}>Auto-Style</Text>
-          </TouchableOpacity>
+        <View style={styles.boardHeader}>
+          <Text style={styles.sectionTitle}>Your outfit</Text>
+          <Text style={styles.sectionHint}>{selectedSlotCount} selected</Text>
         </View>
 
         {/* 5-Slot Horizontal Collage Board */}
@@ -318,48 +395,14 @@ export function SlotOutfitBuilderSheet({
           })}
         </ScrollView>
 
-        {/* Slot Filter Pills */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterPillsRow}
-        >
-          {OUTFIT_SLOTS.map((slot) => {
-            const active = activeSlot === slot.id;
-            return (
-              <Pressable
-                key={slot.id}
-                onPress={() => setActiveSlot(slot.id)}
-                style={[styles.filterPill, active && styles.filterPillActive]}
-              >
-                <Text
-                  style={[
-                    styles.filterPillText,
-                    active && styles.filterPillTextActive,
-                  ]}
-                >
-                  {slot.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-          <Pressable
-            onPress={() => setActiveSlot("all")}
-            style={[
-              styles.filterPill,
-              activeSlot === "all" && styles.filterPillActive,
-            ]}
-          >
-            <Text
-              style={[
-                styles.filterPillText,
-                activeSlot === "all" && styles.filterPillTextActive,
-              ]}
-            >
-              All ({wardrobeItems.length})
-            </Text>
+        <View style={styles.wardrobeHeading}>
+          <Text style={styles.wardrobeHeadingText}>
+            {activeSlot === "all" ? "All pieces" : OUTFIT_SLOTS.find((slot) => slot.id === activeSlot)?.label}
+          </Text>
+          <Pressable onPress={() => setActiveSlot(activeSlot === "all" ? "top" : "all")} accessibilityRole="button">
+            <Text style={styles.browseAllText}>{activeSlot === "all" ? "Show selected slot" : "Browse all"}</Text>
           </Pressable>
-        </ScrollView>
+        </View>
 
         {/* Wardrobe Picker Strip */}
         <View style={styles.wardrobeTray}>
@@ -367,7 +410,7 @@ export function SlotOutfitBuilderSheet({
             <View style={styles.wardrobeEmpty}>
               <IconHanger size={20} color="#71767B" strokeWidth={1.6} />
               <Text style={styles.wardrobeEmptyText}>
-                No pieces in this category yet — tap All or attach a photo.
+                No pieces in this category yet.
               </Text>
             </View>
           ) : (
@@ -385,6 +428,8 @@ export function SlotOutfitBuilderSheet({
                   <Pressable
                     key={item.id}
                     onPress={() => handleToggleItem(item)}
+                    onLongPress={() => onToggleLaundry(item)}
+                    accessibilityHint="Long press to change laundry status"
                     style={[
                       styles.wardrobeCard,
                       picked && styles.wardrobeCardPicked,
@@ -418,6 +463,11 @@ export function SlotOutfitBuilderSheet({
                         {getWardrobeItemLabel(item)}
                       </Text>
                     </View>
+                    {item.annotations?.laundryStatus === "in_laundry" || unavailableItemIds.has(item.id) ? (
+                      <Text style={{ color: "#FBBF24", fontSize: 10, paddingHorizontal: 5 }}>
+                        {item.annotations?.laundryStatus === "in_laundry" ? "In laundry" : "Already planned"}
+                      </Text>
+                    ) : null}
                   </Pressable>
                 );
               })}
@@ -425,6 +475,19 @@ export function SlotOutfitBuilderSheet({
           )}
         </View>
 
+        <Text style={styles.laundryHint}>Hold a piece to change its laundry status</Text>
+
+        <Pressable onPress={() => setShowDetails((value) => !value)} accessibilityRole="button" accessibilityState={{ expanded: showDetails }} style={styles.detailsToggle}>
+          <View>
+            <Text style={styles.detailsTitle}>Details</Text>
+            <Text style={styles.detailsSummary}>
+              {selectedOccasions[0] || "Casual"} · {formatTimeShort(selectedTime)}{isPlanned && reminderMode !== "off" ? " · Reminder on" : ""}
+            </Text>
+          </View>
+          <IconChevronDown size={18} color="#8B98A5" style={{ transform: [{ rotate: showDetails ? "180deg" : "0deg" }] }} />
+        </Pressable>
+
+        {showDetails ? <>
         {/* Optional Extra Photo + Status Switch */}
         <View style={styles.quickToolsRow}>
           <TouchableOpacity
@@ -529,6 +592,21 @@ export function SlotOutfitBuilderSheet({
           </View>
         </TouchableOpacity>
 
+        {isPlanned ? (
+          <TouchableOpacity onPress={() => setIsReminderVisible(true)} style={styles.sheetRow} accessibilityRole="button">
+            <View style={styles.sheetRowLeft}>
+              <IconClock size={18} color={COLORS.textPrimary} strokeWidth={1.8} />
+              <Text style={styles.sheetRowLabel}>Reminder</Text>
+            </View>
+            <View style={styles.sheetRowRight}>
+              <Text style={styles.sheetRowValue}>
+                {reminderMode === "off" ? "Off" : reminderMode === "evening" ? "Evening before" : "Morning of"}
+              </Text>
+              <IconChevronDown size={16} color="#8B98A5" />
+            </View>
+          </TouchableOpacity>
+        ) : null}
+
         {/* Notes */}
         <Text style={styles.fieldLabel}>Notes / Look Name</Text>
         <TextInput
@@ -539,12 +617,14 @@ export function SlotOutfitBuilderSheet({
           multiline
           style={styles.captionInput}
         />
+        </> : null}
 
         {/* Save Action */}
         <TouchableOpacity
           onPress={handleSubmit}
-          disabled={isSaving}
-          style={[styles.saveBtn, isSaving && { opacity: 0.7 }]}
+          disabled={isSaving || cannotSave}
+          accessibilityState={{ disabled: isSaving || cannotSave }}
+          style={[styles.saveBtn, (isSaving || cannotSave) && { opacity: 0.45 }]}
         >
           {isSaving ? (
             <InstagramLoader size={22} color="#0F1419" />
@@ -614,6 +694,32 @@ export function SlotOutfitBuilderSheet({
         </View>
       </GlassBottomSheet>
 
+      <GlassBottomSheet
+        visible={isReminderVisible}
+        onClose={() => setIsReminderVisible(false)}
+        title="Outfit reminder"
+        subtitle="Choose when to get a reminder"
+      >
+        <View style={{ paddingHorizontal: 20, paddingBottom: 25 }}>
+          {([
+            ["off", "Off"],
+            ["evening", "Evening before"],
+            ["morning", "Morning of"],
+          ] as const).map(([mode, label]) => (
+            <Pressable
+              key={mode}
+              onPress={() => { setReminderMode(mode); setIsReminderVisible(false); }}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: reminderMode === mode }}
+              style={styles.reminderOption}
+            >
+              <Text style={styles.reminderOptionText}>{label}</Text>
+              {reminderMode === mode ? <IconCheck size={18} color={COLORS.textPrimary} /> : null}
+            </Pressable>
+          ))}
+        </View>
+      </GlassBottomSheet>
+
       {/* Time Picker Modal */}
       <Modal
         visible={isTimePickerVisible}
@@ -663,6 +769,62 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 28,
   },
+  forecastLine: {
+    color: "#9CA3AF",
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    marginBottom: 16,
+  },
+  quickStartRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 20,
+  },
+  quickStartPrimary: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: "#EFF3F4",
+    borderRadius: 12,
+    paddingHorizontal: 11,
+    minHeight: 38,
+  },
+  quickStartPrimaryText: {
+    color: "#0F1419",
+    fontSize: 12,
+    fontFamily: "Inter_700Bold",
+  },
+  quickStartSecondary: {
+    justifyContent: "center",
+    borderRadius: 12,
+    paddingHorizontal: 11,
+    minHeight: 38,
+    backgroundColor: "#202327",
+  },
+  quickStartSecondaryText: {
+    color: "#E7E9EA",
+    fontSize: 12,
+    fontFamily: "Inter_600SemiBold",
+  },
+  savedList: {
+    backgroundColor: "#1A1D22",
+    borderRadius: 14,
+    marginBottom: 18,
+    overflow: "hidden",
+  },
+  savedListRow: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#30343B",
+  },
+  savedListText: { flex: 1, color: "#E7E9EA", fontSize: 13 },
+  savedListMeta: { color: "#9CA3AF", fontSize: 11 },
   boardHeader: {
     flexDirection: "row",
     alignItems: "center",
@@ -678,21 +840,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Inter_400Regular",
     color: "#8B98A5",
-    marginTop: 2,
-  },
-  autoStyleBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    backgroundColor: "#EFF3F4",
-    borderRadius: 999,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-  },
-  autoStyleText: {
-    fontSize: 12,
-    fontFamily: "Inter_700Bold",
-    color: "#0F1419",
   },
   slotBoardRow: {
     gap: 8,
@@ -712,7 +859,7 @@ const styles = StyleSheet.create({
   },
   slotTileFocused: {
     borderStyle: "solid",
-    borderColor: "#7C6AFF",
+    borderColor: "#EFF3F4",
     borderWidth: 1.5,
   },
   slotTileFilled: {
@@ -751,32 +898,17 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
     color: "#8B98A5",
   },
-  filterPillsRow: {
-    gap: 7,
-    paddingTop: 12,
+  wardrobeHeading: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 13,
+    marginBottom: 8,
   },
-  filterPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: "#16181C",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
-  },
-  filterPillActive: {
-    backgroundColor: "#EFF3F4",
-    borderColor: "#EFF3F4",
-  },
-  filterPillText: {
-    fontSize: 12,
-    fontFamily: "Inter_600SemiBold",
-    color: "#8B98A5",
-  },
-  filterPillTextActive: {
-    color: "#0F1419",
-  },
+  wardrobeHeadingText: { color: "#E7E9EA", fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  browseAllText: { color: "#9CA3AF", fontSize: 12, fontFamily: "Inter_500Medium" },
   wardrobeTray: {
-    marginTop: 10,
+    marginTop: 0,
     padding: 10,
     borderRadius: 16,
     backgroundColor: "#101216",
@@ -821,6 +953,34 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+  laundryHint: {
+    color: "#71767B",
+    fontSize: 10.5,
+    marginTop: 7,
+    marginBottom: 15,
+  },
+  detailsToggle: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: 58,
+    paddingVertical: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: "#2F3336",
+    marginBottom: 15,
+  },
+  detailsTitle: { color: "#E7E9EA", fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  detailsSummary: { color: "#8B98A5", fontSize: 11.5, marginTop: 3 },
+  reminderOption: {
+    minHeight: 50,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#2F3336",
+  },
+  reminderOptionText: { color: "#E7E9EA", fontSize: 14 },
   wearPill: {
     backgroundColor: "rgba(0, 0, 0, 0.72)",
     borderRadius: 6,

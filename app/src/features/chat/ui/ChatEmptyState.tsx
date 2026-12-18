@@ -16,6 +16,7 @@ import {
   IconCalendarEvent,
   IconCamera,
   IconHanger,
+  IconShoppingBag,
   IconSparkles,
   IconSun,
 } from "@tabler/icons-react-native";
@@ -61,6 +62,18 @@ const PROMPTS: QuickPrompt[] = [
     label: "Plan an event",
     message: "Ek upcoming event ke liye outfit plan karo.",
     Icon: IconCalendarEvent,
+  },
+  {
+    id: "upcoming",
+    label: "Upcoming plans",
+    message: "Show my upcoming outfit plans.",
+    Icon: IconCalendarEvent,
+  },
+  {
+    id: "shopping",
+    label: "Shop on a budget",
+    message: "Find affordable clothes that would work with my wardrobe.",
+    Icon: IconShoppingBag,
   },
 ];
 

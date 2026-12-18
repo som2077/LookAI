@@ -15,7 +15,6 @@ import {
 } from "@/shared/notifications/firebase-service";
 import { useSupabase } from "@/shared/supabase/use-supabase";
 import { mixpanelAnalytics } from "@/shared/telemetry/mixpanel";
-import { AppGradientBackground } from "@/shared/ui/AppGradientBackground";
 import { InstagramLoader } from "@/shared/ui/InstagramLoader";
 import { SwipeTabWrapper } from "@/shared/ui/navigation/SwipeTabWrapper";
 import { useUIStore } from "@/shared/ui/ui-store";
@@ -79,7 +78,10 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 
 // ─── Shared Components ───────────────────────────────────────────────────────
 
@@ -324,7 +326,8 @@ const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const PROFILE_HEADER_PADDING = 14;
 const GRID_COLUMNS = 3;
 const GRID_GAP = 2;
-const CARD_WIDTH = (SCREEN_WIDTH - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
+const CARD_WIDTH =
+  (SCREEN_WIDTH - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
 const CARD_HEIGHT = Math.round(CARD_WIDTH * (4 / 3));
 
 const formatCompactCount = (count: number): string => {
@@ -374,7 +377,8 @@ const ProfileHeroHeader = ({
   onAddClothes: () => void;
   onEditProfile: () => void;
 }) => {
-  const isJest = typeof process !== "undefined" && Boolean(process.env?.JEST_WORKER_ID);
+  const isJest =
+    typeof process !== "undefined" && Boolean(process.env?.JEST_WORKER_ID);
   const headingOpacity = useSharedValue(isJest ? 1 : 0);
   const headingY = useSharedValue(isJest ? 0 : 12);
 
@@ -470,149 +474,149 @@ const ProfileHeroHeader = ({
       </Animated.View>
 
       {/* 3-Column Centered Stats */}
-    <View
-      style={{
-        flexDirection: "row",
-        justifyContent: "space-evenly",
-        alignItems: "center",
-        width: "100%",
-        paddingHorizontal: 18,
-        marginTop: 18,
-      }}
-    >
-      <View style={{ alignItems: "center", minWidth: 68 }}>
-        <RNText
-          style={{
-            fontSize: 19,
-            fontFamily: "Inter_700Bold",
-            color: "#FFFFFF",
-          }}
-        >
-          {itemsCount}
-        </RNText>
-        <RNText
-          style={{
-            fontSize: 12,
-            fontFamily: "Inter_500Medium",
-            color: "#9CA3AF",
-            marginTop: 2,
-          }}
-        >
-          Items
-        </RNText>
-      </View>
-
-      <View style={{ alignItems: "center", minWidth: 68 }}>
-        <RNText
-          style={{
-            fontSize: 19,
-            fontFamily: "Inter_700Bold",
-            color: "#FFFFFF",
-          }}
-        >
-          {postsCount}
-        </RNText>
-        <RNText
-          style={{
-            fontSize: 12,
-            fontFamily: "Inter_500Medium",
-            color: "#9CA3AF",
-            marginTop: 2,
-          }}
-        >
-          Posts
-        </RNText>
-      </View>
-
-      <View style={{ alignItems: "center", minWidth: 68 }}>
-        <RNText
-          style={{
-            fontSize: 19,
-            fontFamily: "Inter_700Bold",
-            color: "#FFFFFF",
-          }}
-        >
-          {totalWears}
-        </RNText>
-        <RNText
-          style={{
-            fontSize: 12,
-            fontFamily: "Inter_500Medium",
-            color: "#9CA3AF",
-            marginTop: 2,
-          }}
-        >
-          Wears
-        </RNText>
-      </View>
-    </View>
-
-    {/* Two Equal Action Buttons */}
-    <View
-      style={{
-        flexDirection: "row",
-        gap: 10,
-        width: "100%",
-        paddingHorizontal: PROFILE_HEADER_PADDING,
-        marginTop: 18,
-      }}
-    >
-      <Pressable
-        onPress={onAddClothes}
+      <View
         style={{
-          flex: 1,
-          height: 44,
-          borderRadius: 12,
-          backgroundColor: "#E5192D",
+          flexDirection: "row",
+          justifyContent: "space-evenly",
           alignItems: "center",
-          justifyContent: "center",
+          width: "100%",
+          paddingHorizontal: 18,
+          marginTop: 18,
         }}
       >
-        <RNText
-          style={{
-            fontSize: 14,
-            fontFamily: "Inter_700Bold",
-            color: "#FFFFFF",
-          }}
-        >
-          Add Clothes
-        </RNText>
-      </Pressable>
+        <View style={{ alignItems: "center", minWidth: 68 }}>
+          <RNText
+            style={{
+              fontSize: 19,
+              fontFamily: "Inter_700Bold",
+              color: "#FFFFFF",
+            }}
+          >
+            {itemsCount}
+          </RNText>
+          <RNText
+            style={{
+              fontSize: 12,
+              fontFamily: "Inter_500Medium",
+              color: "#9CA3AF",
+              marginTop: 2,
+            }}
+          >
+            Items
+          </RNText>
+        </View>
 
-      <Pressable
-        onPress={onEditProfile}
+        <View style={{ alignItems: "center", minWidth: 68 }}>
+          <RNText
+            style={{
+              fontSize: 19,
+              fontFamily: "Inter_700Bold",
+              color: "#FFFFFF",
+            }}
+          >
+            {postsCount}
+          </RNText>
+          <RNText
+            style={{
+              fontSize: 12,
+              fontFamily: "Inter_500Medium",
+              color: "#9CA3AF",
+              marginTop: 2,
+            }}
+          >
+            Posts
+          </RNText>
+        </View>
+
+        <View style={{ alignItems: "center", minWidth: 68 }}>
+          <RNText
+            style={{
+              fontSize: 19,
+              fontFamily: "Inter_700Bold",
+              color: "#FFFFFF",
+            }}
+          >
+            {totalWears}
+          </RNText>
+          <RNText
+            style={{
+              fontSize: 12,
+              fontFamily: "Inter_500Medium",
+              color: "#9CA3AF",
+              marginTop: 2,
+            }}
+          >
+            Wears
+          </RNText>
+        </View>
+      </View>
+
+      {/* Two Equal Action Buttons */}
+      <View
         style={{
-          flex: 1,
-          height: 44,
-          borderRadius: 12,
-          backgroundColor: "#202226",
-          borderWidth: 1,
-          borderColor: "rgba(255, 255, 255, 0.08)",
-          alignItems: "center",
-          justifyContent: "center",
+          flexDirection: "row",
+          gap: 10,
+          width: "100%",
+          paddingHorizontal: PROFILE_HEADER_PADDING,
+          marginTop: 18,
         }}
       >
-        <RNText
+        <Pressable
+          onPress={onAddClothes}
           style={{
-            fontSize: 14,
-            fontFamily: "Inter_700Bold",
-            color: "#FFFFFF",
+            flex: 1,
+            height: 44,
+            borderRadius: 12,
+            backgroundColor: "#E5192D",
+            alignItems: "center",
+            justifyContent: "center",
           }}
         >
-          Edit Profile
-        </RNText>
-      </Pressable>
-    </View>
+          <RNText
+            style={{
+              fontSize: 14,
+              fontFamily: "Inter_700Bold",
+              color: "#FFFFFF",
+            }}
+          >
+            Add Clothes
+          </RNText>
+        </Pressable>
 
-    <View
-      style={{
-        width: "100%",
-        height: StyleSheet.hairlineWidth,
-        backgroundColor: "rgba(255, 255, 255, 0.10)",
-        marginTop: 16,
-      }}
-    />
-  </View>
+        <Pressable
+          onPress={onEditProfile}
+          style={{
+            flex: 1,
+            height: 44,
+            borderRadius: 12,
+            backgroundColor: "#202226",
+            borderWidth: 1,
+            borderColor: "rgba(255, 255, 255, 0.08)",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <RNText
+            style={{
+              fontSize: 14,
+              fontFamily: "Inter_700Bold",
+              color: "#FFFFFF",
+            }}
+          >
+            Edit Profile
+          </RNText>
+        </Pressable>
+      </View>
+
+      <View
+        style={{
+          width: "100%",
+          height: StyleSheet.hairlineWidth,
+          backgroundColor: "rgba(255, 255, 255, 0.10)",
+          marginTop: 16,
+        }}
+      />
+    </View>
   );
 };
 
@@ -672,7 +676,6 @@ const ProfileScreenUI = ({
   onLogoutPress: () => void;
   searchQuery: string;
 }) => {
-
   const sections = useMemo<SettingsSectionConfig[]>(
     () => [
       {
@@ -684,7 +687,9 @@ const ProfileScreenUI = ({
             title: "Look AI Account",
             subtitle:
               "Personal details, body profile, style preferences & appearance",
-            icon: <IconUserCircle size={24} color="#FFFFFF" strokeWidth={1.7} />,
+            icon: (
+              <IconUserCircle size={24} color="#FFFFFF" strokeWidth={1.7} />
+            ),
             onPress: () => router.push("/(root)/personal-details" as never),
           },
         ],
@@ -752,7 +757,9 @@ const ProfileScreenUI = ({
             title: "All subscriptions",
             icon: <IconReceipt size={23} color="#FFFFFF" strokeWidth={1.7} />,
             onPress: () =>
-              router.push("/(root)/(subscription)/manage-subscription" as never),
+              router.push(
+                "/(root)/(subscription)/manage-subscription" as never,
+              ),
           },
         ],
       },
@@ -841,7 +848,8 @@ const ProfileScreenUI = ({
         rows: sec.rows.filter(
           (r) =>
             r.title.toLowerCase().includes(normalizedQuery) ||
-            (r.subtitle && r.subtitle.toLowerCase().includes(normalizedQuery)) ||
+            (r.subtitle &&
+              r.subtitle.toLowerCase().includes(normalizedQuery)) ||
             sec.title.toLowerCase().includes(normalizedQuery),
         ),
       }))
@@ -1291,7 +1299,9 @@ export default function ProfileScreen() {
             }}
           >
             {item.wears > 0 ? (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+              <View
+                style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+              >
                 <IconEye size={13} color="#FFFFFF" strokeWidth={2} />
                 <RNText
                   numberOfLines={1}
@@ -1334,12 +1344,58 @@ export default function ProfileScreen() {
   );
 
   return (
-    <SwipeTabWrapper tabIndex={4}>
-      <AppGradientBackground>
-        <StatusBar style="light" />
+    <SwipeTabWrapper tabIndex={3}>
+      <View style={{ flex: 1, backgroundColor: "#000000" }}>
+        <StatusBar style="light" translucent backgroundColor="transparent" />
         <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
           {activeTab === "wardrobe" ? (
             <>
+              {/* Profile-adaptive top ambient backdrop fading smoothly to OLED black */}
+              {displayAvatar ? (
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: insets.top + 380,
+                    overflow: "hidden",
+                  }}
+                >
+                  <ExpoImage
+                    source={{ uri: displayAvatar }}
+                    blurRadius={Platform.OS === "ios" ? 90 : 55}
+                    contentFit="cover"
+                    cachePolicy="memory-disk"
+                    style={{
+                      ...StyleSheet.absoluteFillObject,
+                      opacity: 0.62,
+                      transform: [{ scale: 1.25 }],
+                    }}
+                  />
+                  <LinearGradient
+                    colors={["transparent", "rgba(0, 0, 0, 0.45)"]}
+                    start={{ x: 0.1, y: 0 }}
+                    end={{ x: 0.9, y: 0.9 }}
+                    style={StyleSheet.absoluteFillObject}
+                  />
+                  <LinearGradient
+                    colors={[
+                      "rgba(0, 0, 0, 0.24)",
+                      "rgba(0, 0, 0, 0.46)",
+                      "rgba(0, 0, 0, 0.86)",
+                      "#000000",
+                      "#000000",
+                    ]}
+                    locations={[0, 0.36, 0.72, 0.9, 1]}
+                    start={{ x: 0.5, y: 0 }}
+                    end={{ x: 0.5, y: 1 }}
+                    style={StyleSheet.absoluteFillObject}
+                  />
+                </View>
+              ) : null}
+
               {/* Top Action Bar */}
               <View
                 style={{
@@ -1358,9 +1414,9 @@ export default function ProfileScreen() {
                     width: 38,
                     height: 38,
                     borderRadius: 19,
-                    backgroundColor: "#1D1F23",
+                    backgroundColor: "rgba(255, 255, 255, 0.10)",
                     borderWidth: 1,
-                    borderColor: "rgba(255, 255, 255, 0.08)",
+                    borderColor: "rgba(255, 255, 255, 0.12)",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
@@ -1375,9 +1431,9 @@ export default function ProfileScreen() {
                     width: 38,
                     height: 38,
                     borderRadius: 19,
-                    backgroundColor: "#1D1F23",
+                    backgroundColor: "rgba(255, 255, 255, 0.10)",
                     borderWidth: 1,
-                    borderColor: "rgba(255, 255, 255, 0.08)",
+                    borderColor: "rgba(255, 255, 255, 0.12)",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
@@ -1428,7 +1484,11 @@ export default function ProfileScreen() {
                           marginBottom: 14,
                         }}
                       >
-                        <IconHanger size={28} color="#8B98A5" strokeWidth={1.4} />
+                        <IconHanger
+                          size={28}
+                          color="#8B98A5"
+                          strokeWidth={1.4}
+                        />
                       </View>
                       <RNText
                         style={{
@@ -1450,10 +1510,13 @@ export default function ProfileScreen() {
                           marginBottom: 16,
                         }}
                       >
-                        Add your clothes to see your wardrobe grid and build outfits.
+                        Add your clothes to see your wardrobe grid and build
+                        outfits.
                       </RNText>
                       <Pressable
-                        onPress={() => router.push("/(root)/add-clothes" as never)}
+                        onPress={() =>
+                          router.push("/(root)/add-clothes" as never)
+                        }
                         style={{
                           flexDirection: "row",
                           alignItems: "center",
@@ -1672,7 +1735,7 @@ export default function ProfileScreen() {
             isLoggingOut={isLoggingOut}
           />
         </SafeAreaView>
-      </AppGradientBackground>
+      </View>
     </SwipeTabWrapper>
   );
 }
